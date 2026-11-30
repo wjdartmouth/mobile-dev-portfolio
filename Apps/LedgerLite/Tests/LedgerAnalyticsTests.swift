@@ -14,7 +14,7 @@ final class LedgerAnalyticsTests: XCTestCase {
 
     func testEmptySearchKeepsEveryEntryInTheSelectedRange() {
         let summary = LedgerAnalytics.summarize(
-            entries: [entry("a", title: "Coffee", amount: 3, day: 16), entry("b", title: "Rent", amount: 10, day: 2)],
+            entries: [makeEntry("a", title: "Coffee", amount: 3, day: 16), makeEntry("b", title: "Rent", amount: 10, day: 2)],
             filter: .all,
             selectedCategoryID: nil,
             searchText: "   ",
@@ -26,10 +26,10 @@ final class LedgerAnalyticsTests: XCTestCase {
     }
 
     func testThisMonthDropsOtherMonthsAndLastSevenDaysUsesARollingWindow() {
-        let olderThanWindow = entry("old", title: "Old", amount: 1, day: 8, hour: 11)
-        let onBoundary = entry("edge", title: "Edge", amount: 2, day: 9, hour: 12)
-        let thisMonth = entry("now", title: "Now", amount: 4, day: 16)
-        let lastMonth = entry("oct", title: "October", amount: 8, month: 10, day: 20)
+        let olderThanWindow = makeEntry("old", title: "Old", amount: 1, day: 8, hour: 11)
+        let onBoundary = makeEntry("edge", title: "Edge", amount: 2, day: 9, hour: 12)
+        let thisMonth = makeEntry("now", title: "Now", amount: 4, day: 16)
+        let lastMonth = makeEntry("oct", title: "October", amount: 8, month: 10, day: 20)
         let entries = [olderThanWindow, onBoundary, thisMonth, lastMonth]
 
         let month = LedgerAnalytics.summarize(
@@ -54,9 +54,9 @@ final class LedgerAnalyticsTests: XCTestCase {
     }
 
     func testCategoryFilterThenCaseInsensitiveSearch() {
-        let food = entry("food", title: "Coffee", amount: 3, categoryID: "food-id", categoryName: "Food")
-        let note = entry("note", title: "Taxi", amount: 9, note: "Airport", categoryID: "travel-id", categoryName: "Transport")
-        let other = entry("other", title: "Rent", amount: 100, categoryID: "bills-id", categoryName: "Bills")
+        let food = makeEntry("food", title: "Coffee", amount: 3, categoryID: "food-id", categoryName: "Food")
+        let note = makeEntry("note", title: "Taxi", amount: 9, note: "Airport", categoryID: "travel-id", categoryName: "Transport")
+        let other = makeEntry("other", title: "Rent", amount: 100, categoryID: "bills-id", categoryName: "Bills")
 
         let foodOnly = LedgerAnalytics.applyFilters(
             entries: [food, note, other],
@@ -91,10 +91,10 @@ final class LedgerAnalyticsTests: XCTestCase {
 
     func testCategoryTotalsSortDescendingAndNameMissingCategories() {
         let totals = LedgerAnalytics.categoryTotals(for: [
-            entry("1", title: "A", amount: 5, categoryName: "Food", symbol: "fork.knife", hex: "#FF6B6B"),
-            entry("2", title: "B", amount: 1, categoryName: "Food", symbol: "fork.knife", hex: "#FF6B6B"),
-            entry("3", title: "C", amount: 20, categoryName: "Rent", symbol: "house", hex: "#111111"),
-            entry("4", title: "D", amount: 2, categoryName: nil, symbol: nil, hex: nil)
+            makeEntry("1", title: "A", amount: 5, categoryName: "Food", symbol: "fork.knife", hex: "#FF6B6B"),
+            makeEntry("2", title: "B", amount: 1, categoryName: "Food", symbol: "fork.knife", hex: "#FF6B6B"),
+            makeEntry("3", title: "C", amount: 20, categoryName: "Rent", symbol: "house", hex: "#111111"),
+            makeEntry("4", title: "D", amount: 2, categoryName: nil, symbol: nil, hex: nil)
         ])
 
         XCTAssertEqual(totals.map(\.name), ["Rent", "Food", "Uncategorized"])
@@ -104,8 +104,8 @@ final class LedgerAnalyticsTests: XCTestCase {
     }
 
     func testCSVSortsNewestFirstAndQuotesCommasQuotesAndNewlines() {
-        let older = entry("old", title: "Plain", amount: 1.5, day: 1, categoryName: "Food")
-        let newer = entry(
+        let older = makeEntry("old", title: "Plain", amount: 1.5, day: 1, categoryName: "Food")
+        let newer = makeEntry(
             "new",
             title: "Cafe, \"Main\"\nSt",
             amount: 12,
@@ -133,12 +133,12 @@ final class LedgerAnalyticsTests: XCTestCase {
         )
     }
 
-    private func entry(
+    private func makeEntry(
         _ id: String,
         title: String,
         amount: Double,
         month: Int = 11,
-        day: Int,
+        day: Int = 16,
         hour: Int = 12,
         note: String = "",
         categoryID: String? = "cat",
