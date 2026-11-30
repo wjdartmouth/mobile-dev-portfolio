@@ -1,0 +1,139 @@
+# iOS CI for the five portfolio apps.
+#
+# macos-latest moved to macOS 26 in July 2026 (default Xcode 26.x).
+# macos-15 stays on Xcode 16.4 by default, which builds these iOS 17 / Swift 5.9 apps.
+# The destination is an available iPhone UDID from simctl, not a hardcoded name.
+
+name: iOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ios-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  build-or-test:
+    name: ${{ matrix.app }} (${{ matrix.action }})
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: FocusTimer
+            action: test
+          - app: SpotJournal
+            action: build
+          - app: PulseWeather
+            action: test
+          - app: LedgerLite
+            action: test
+          - app: SyncNotes
+            action: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          echo "Xcode bundles:"
+          ls -d /Applications/Xcode*.app
+          chosen="$(python3 "${GITHUB_WORKSPACE}/.github/scripts/select-xcode.py")" || exit 1
+          if [ -z "${chosen}" ]; then
+            echo "::error::Xcode selection returned an empty path."
+            exit 1
+          fi
+          echo "Selecting ${chosen}"
+          sudo xcode-select -s "${chosen}"
+          dev_dir="${chosen}/Contents/Developer"
+          # Later steps are new shells. DEVELOPER_DIR wins over xcode-select.
+          echo "DEVELOPER_DIR=${dev_dir}" >> "${GITHUB_ENV}"
+          export DEVELOPER_DIR="${dev_dir}"
+          if ! xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1; then
+            echo "Running Xcode first-launch setup"
+            sudo xcodebuild -runFirstLaunch
+          fi
+          xcodebuild -version
+          version="$(xcodebuild -version | awk 'NR==1 { print $2 }')"
+          major="${version%%.*}"
+          if [ "${major}" -lt 16 ]; then
+            echo "::error::Selected Xcode ${version} is older than 16. These apps need Xcode 16+ for iOS 17 / Swift 5.9."
+            exit 1
+          fi
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if ! command -v brew >/dev/null 2>&1; then
+            echo "::error::Homebrew is not on PATH. This workflow installs XcodeGen with 'brew install xcodegen' and cannot continue without Homebrew."
+            exit 1
+          fi
+          # Homebrew's xcodegen formula was 2.49.0 on 30 Nov 2026.
+          # Stay on the 2.x line that understands these project.yml files (2.42+).
+          brew install xcodegen
+          raw="$(xcodegen --version)"
+          echo "${raw}"
+          ver="$(printf '%s\n' "${raw}" | sed -n 's/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' | head -n 1)"
+          major="$(printf '%s\n' "${ver}" | cut -d. -f1)"
+          minor="$(printf '%s\n' "${ver}" | cut -d. -f2)"
+          if [ -z "${ver}" ] || [ "${major}" != "2" ] || [ "${minor}" -lt 42 ]; then
+            echo "::error::XcodeGen '${raw}' is not on the pinned 2.42+ line."
+            exit 1
+          fi
+          echo "XcodeGen ${ver} is on the supported 2.x line."
+
+      - name: Generate Xcode project
+        working-directory: Apps/${{ matrix.app }}
+        run: xcodegen generate
+
+      - name: Select an iPhone simulator
+        id: simulator
+        run: |
+          set -euo pipefail
+          echo "Available simulators:"
+          xcrun simctl list devices available
+          xcrun simctl list devices available -j | python3 "${GITHUB_WORKSPACE}/.github/scripts/select-iphone-simulator.py"
+
+      - name: ${{ matrix.action }} ${{ matrix.app }}
+        working-directory: Apps/${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          udid="${{ steps.simulator.outputs.udid }}"
+          echo "Chosen simulator: ${{ steps.simulator.outputs.name }} (${{ steps.simulator.outputs.runtime }}) id=${udid}"
+          if [ -z "${udid}" ]; then
+            echo "::error::Simulator step did not return an iPhone UDID."
+            exit 1
+          fi
+          # Boot explicitly so a missing runtime fails here, with simctl's own error.
+          xcrun simctl boot "${udid}" || true
+          xcrun simctl bootstatus "${udid}" -b
+          # Unsigned simulator build. No Apple Developer team, profile, or secret.
+          # FocusTimer's test action builds FocusTimerTests only (not the widget).
+          xcodebuild "${{ matrix.action }}" \
+            -project "${{ matrix.app }}.xcodeproj" \
+            -scheme "${{ matrix.app }}" \
+            -destination "platform=iOS Simulator,id=${udid}" \
+            -destination-timeout 180 \
+            -derivedDataPath "${RUNNER_TEMP}/DerivedData" \
+            -resultBundlePath "${RUNNER_TEMP}/${{ matrix.app }}.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            COMPILER_INDEX_STORE_ENABLE=NO
+
+      - name: Upload result bundle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-xcresult
+          path: ${{ runner.temp }}/${{ matrix.app }}.xcresult
+          if-no-files-found: ignore

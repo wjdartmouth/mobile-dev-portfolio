@@ -10,6 +10,7 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 | `Android/<App>/` | Standalone Gradle project (`./gradlew` lives in that folder). |
 | `docs/` | Architecture, testing commands, screenshot folders. |
 | `.github/workflows/android.yml` | Android `assembleDebug` + unit tests for all five apps. |
+| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for four apps, unsigned `xcodebuild build` for Spot Journal. |
 
 Package names stay `com.jianwang.portfolio.*`.
 
@@ -24,16 +25,20 @@ xcodegen generate
 open *.xcodeproj
 ```
 
-Domain tests for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes are logic-test bundles. They do not host the app, and Focus Timer’s widget extension does not need to run. From the generated project:
+Domain tests for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes are logic-test bundles. They do not host the app, and Focus Timer’s widget extension does not need to run. From the generated project, pick an available iPhone the way CI does and pass its UDID:
 
 ```bash
+# cwd is Apps/<App> after the generate step above
+UDID=$(xcrun simctl list devices available -j | python3 ../../.github/scripts/select-iphone-simulator.py)
 xcodebuild test \
   -scheme FocusTimer \
-  -destination 'platform=iOS Simulator,name=iPhone 16' \
-  CODE_SIGNING_ALLOWED=NO
+  -destination "platform=iOS Simulator,id=${UDID}" \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY=""
 ```
 
-There is no macOS GitHub Actions workflow yet. Run these on a Mac. See [docs/testing.md](docs/testing.md).
+GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild build` because it has no XCTest target. See [docs/testing.md](docs/testing.md).
 
 ## Android
 
