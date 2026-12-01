@@ -1,0 +1,66 @@
+# How I work in this repo
+
+This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/` and Jetpack Compose under `Android/`. Weekly sprints prefer depth — tests, CI, accessibility, offline behavior — over a new demo app.
+
+## Layout
+
+| Path | What it is |
+|------|------------|
+| `Apps/<App>/` | iOS sources plus an XcodeGen `project.yml`. No `.xcodeproj` is checked in. |
+| `Android/<App>/` | Standalone Gradle project (`./gradlew` lives in that folder). |
+| `docs/` | Architecture, testing commands, screenshot folders. |
+| `.github/workflows/android.yml` | Android `assembleDebug` + unit tests for all five apps. |
+| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for four apps, unsigned `xcodebuild build` for Spot Journal. |
+
+Package names stay `com.jianwang.portfolio.*`.
+
+## iOS
+
+Generate a project, then open it in Xcode 15+ and set your signing team:
+
+```bash
+brew install xcodegen
+cd Apps/FocusTimer   # or SpotJournal / PulseWeather / LedgerLite / SyncNotes
+xcodegen generate
+open *.xcodeproj
+```
+
+Domain tests for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes are logic-test bundles. They do not host the app, and Focus Timer’s widget extension does not need to run. From the generated project, pick an available iPhone the way CI does and pass its UDID:
+
+```bash
+# cwd is Apps/<App> after the generate step above
+UDID=$(xcrun simctl list devices available -j | python3 ../../.github/scripts/select-iphone-simulator.py)
+xcodebuild test \
+  -scheme FocusTimer \
+  -destination "platform=iOS Simulator,id=${UDID}" \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY=""
+```
+
+GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild build` because it has no XCTest target. See [docs/testing.md](docs/testing.md).
+
+## Android
+
+JDK 17 and Android SDK 34:
+
+```bash
+cd Android/FocusTimer   # or SpotJournal / PulseWeather / LedgerLite / SyncNotes
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+```
+
+Spot Journal has no domain unit tests yet. `testDebugUnitTest` still succeeds there (zero tests) so the CI matrix can build every app.
+
+## Do not commit
+
+- `local.properties`
+- `google-services.json` or any other API keys
+- keystores (`.jks`, `.keystore`)
+- APKs, AABs, and `build/` outputs
+- `.idea/` and generated `.xcodeproj` bundles
+
+Firebase for Sync Notes stays off unless you are enabling it locally with your own project.
+
+## Weekly cadence
+
+One meaningful change per week through March 2027. The rotation is in [ROADMAP.md](ROADMAP.md): quality, product polish, sophistication, then the narrative that matches what actually shipped. Do not add a sixth app just to have a commit.
