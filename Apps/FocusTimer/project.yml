@@ -5,12 +5,15 @@ options:
     iOS: "17.0"
   xcodeVersion: "15.0"
   createIntermediateGroups: true
+  developmentLanguage: en
 settings:
   base:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_LANGUAGE: en
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 targets:
   FocusTimer:
     type: application
@@ -20,9 +23,15 @@ targets:
       - path: Shared
     resources:
       - path: Resources/Assets.xcassets
+      - path: Resources/Localizable.xcstrings
+      - path: Resources/InfoPlist.xcstrings
     info:
       path: Resources/Info.plist
       properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+          - ja
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -46,9 +55,15 @@ targets:
       - path: Shared
     resources:
       - path: Resources/Assets.xcassets
+      - path: Resources/Localizable.xcstrings
+      - path: Widgets/InfoPlist.xcstrings
     info:
       path: Widgets/Info.plist
       properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+          - ja
         CFBundleDisplayName: Focus Timer Widgets
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

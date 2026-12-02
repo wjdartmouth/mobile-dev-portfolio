@@ -9,9 +9,9 @@ enum ExpenseFilter: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .all: return "All"
-        case .thisMonth: return "This month"
-        case .last7Days: return "Last 7 days"
+        case .all: return String(localized: "All")
+        case .thisMonth: return String(localized: "This month")
+        case .last7Days: return String(localized: "Last 7 days")
         }
     }
 }

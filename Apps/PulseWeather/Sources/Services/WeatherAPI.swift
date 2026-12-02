@@ -13,10 +13,10 @@ enum WeatherAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .badURL: return "Could not build the request URL."
-        case .badResponse: return "The weather service returned an unexpected response."
-        case .decoding: return "Could not decode weather data."
-        case .emptyQuery: return "Enter a city name to search."
+        case .badURL: return String(localized: "Could not build the request URL.")
+        case .badResponse: return String(localized: "The weather service returned an unexpected response.")
+        case .decoding: return String(localized: "Could not decode weather data.")
+        case .emptyQuery: return String(localized: "Enter a city name to search.")
         }
     }
 }

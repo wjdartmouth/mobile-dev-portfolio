@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,7 +57,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -69,9 +72,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import coil.compose.AsyncImage
+import com.jianwang.portfolio.spotjournal.R
 import com.jianwang.portfolio.spotjournal.data.JournalEntry
 import java.io.File
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 import org.json.JSONArray
@@ -92,14 +96,14 @@ fun SpotJournalRoot(vm: JournalViewModel = viewModel()) {
                     NavigationBarItem(
                         selected = route == "list",
                         onClick = { nav.navigate("list") { launchSingleTop = true } },
-                        icon = { Icon(Icons.Default.List, contentDescription = "List") },
-                        label = { Text("List") }
+                        icon = { Icon(Icons.Default.List, contentDescription = stringResource(R.string.tab_list)) },
+                        label = { Text(stringResource(R.string.tab_list)) }
                     )
                     NavigationBarItem(
                         selected = route == "map",
                         onClick = { nav.navigate("map") { launchSingleTop = true } },
-                        icon = { Icon(Icons.Default.Map, contentDescription = "Map") },
-                        label = { Text("Map") }
+                        icon = { Icon(Icons.Default.Map, contentDescription = stringResource(R.string.tab_map)) },
+                        label = { Text(stringResource(R.string.tab_map)) }
                     )
                 }
             }
@@ -109,7 +113,7 @@ fun SpotJournalRoot(vm: JournalViewModel = viewModel()) {
                 FloatingActionButton(onClick = {
                     vm.startNew()
                     nav.navigate("edit/new")
-                }) { Icon(Icons.Default.Add, contentDescription = "New entry") }
+                }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_new_entry)) }
             }
         }
     ) { padding ->
@@ -144,17 +148,17 @@ private fun ListScreen(
     onDelete: (JournalEntry) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("Spot Journal") })
+        TopAppBar(title = { Text(stringResource(R.string.app_name)) })
         OutlinedTextField(
             value = query,
             onValueChange = onQuery,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text("Search notes, places…") },
+            placeholder = { Text(stringResource(R.string.search_hint)) },
             singleLine = true
         )
         if (entries.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No spots yet. Tap + to capture a place.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.empty_spots), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -168,13 +172,13 @@ private fun ListScreen(
 
 @Composable
 private fun EntryCard(entry: JournalEntry, onOpen: (JournalEntry) -> Unit, onDelete: (JournalEntry) -> Unit) {
-    val fmt = remember { SimpleDateFormat("MMM d, yyyy · HH:mm", Locale.getDefault()) }
+    val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, java.util.Locale.getDefault()) }
     Card(Modifier.fillMaxWidth().clickable { onOpen(entry) }) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (entry.photoPath != null) {
                 AsyncImage(
                     model = File(entry.photoPath),
-                    contentDescription = "Photo for ${entry.title}",
+                    contentDescription = stringResource(R.string.cd_photo, entry.title),
                     modifier = Modifier.size(72.dp).clip(RoundedCornerShape(8.dp)),
                     contentScale = ContentScale.Crop
                 )
@@ -183,10 +187,10 @@ private fun EntryCard(entry: JournalEntry, onOpen: (JournalEntry) -> Unit, onDel
             Column(Modifier.weight(1f)) {
                 Text(entry.title, fontWeight = FontWeight.SemiBold)
                 if (entry.placeLabel != null) Text(entry.placeLabel!!, style = MaterialTheme.typography.bodySmall)
-                Text(fmt.format(Date(entry.createdAt)), style = MaterialTheme.typography.labelSmall)
+                Text(fmt.format(Date(entry.createdAt)), style = MaterialTheme.typography.bodySmall)
             }
             IconButton(onClick = { onDelete(entry) }) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete ${entry.title}")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete, entry.title))
             }
         }
     }
@@ -196,18 +200,24 @@ private fun EntryCard(entry: JournalEntry, onOpen: (JournalEntry) -> Unit, onDel
 private fun MapScreen(entries: List<JournalEntry>, onOpen: (JournalEntry) -> Unit) {
     val withCoords = entries.filter { it.latitude != null && it.longitude != null }
     Column(Modifier.fillMaxSize()) {
-        Text("Map", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(16.dp))
+        Text(
+            stringResource(R.string.map_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(16.dp).semantics { heading() }
+        )
         if (withCoords.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Entries with location appear here.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.map_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             OsmMap(withCoords, Modifier.weight(1f).fillMaxWidth())
             LazyColumn(Modifier.height(160.dp), contentPadding = PaddingValues(8.dp)) {
                 items(withCoords) { e ->
+                    val place = e.placeLabel ?: "${e.latitude}, ${e.longitude}"
                     Text(
-                        "${e.title} · ${e.placeLabel ?: "${e.latitude}, ${e.longitude}"}",
-                        modifier = Modifier.fillMaxWidth().clickable { onOpen(e) }.padding(8.dp)
+                        stringResource(R.string.map_row, e.title, place),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable { onOpen(e) }.padding(vertical = 12.dp, horizontal = 8.dp)
                     )
                 }
             }
@@ -218,8 +228,9 @@ private fun MapScreen(entries: List<JournalEntry>, onOpen: (JournalEntry) -> Uni
 @Composable
 fun OsmMap(entries: List<JournalEntry>, modifier: Modifier = Modifier) {
     val html = remember(entries) { buildLeafletHtml(entries) }
+    val mapLabel = stringResource(R.string.cd_map, entries.size)
     AndroidView(
-        modifier = modifier.semantics { contentDescription = "OpenStreetMap with ${entries.size} pins" },
+        modifier = modifier.semantics { contentDescription = mapLabel },
         factory = { ctx ->
             WebView(ctx).apply {
                 settings.javaScriptEnabled = true
@@ -287,33 +298,33 @@ private fun EditorScreen(vm: JournalViewModel, onBack: () -> Unit, onSaved: () -
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(if (state.id == null) "New spot" else "Edit spot") },
-            navigationIcon = { TextButton(onClick = onBack) { Text("Close") } },
+            title = { Text(stringResource(if (state.id == null) R.string.new_spot else R.string.edit_spot)) },
+            navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.close)) } },
             actions = {
                 TextButton(onClick = { vm.save(onSaved) }, enabled = !state.saving) {
-                    Text(if (state.saving) "Saving…" else "Save")
+                    Text(stringResource(if (state.saving) R.string.saving else R.string.save))
                 }
             }
         )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(state.title, vm::updateTitle, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            OutlinedTextField(state.note, vm::updateNote, label = { Text("Note") }, modifier = Modifier.fillMaxWidth().height(120.dp))
+            OutlinedTextField(state.title, vm::updateTitle, label = { Text(stringResource(R.string.title)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(state.note, vm::updateNote, label = { Text(stringResource(R.string.note)) }, modifier = Modifier.fillMaxWidth().height(120.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { photoPicker.launch("image/*") }) {
-                    Icon(Icons.Default.PhotoLibrary, null); Spacer(Modifier.width(6.dp)); Text("Gallery")
+                Button(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                    Icon(Icons.Default.PhotoLibrary, contentDescription = stringResource(R.string.cd_gallery)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.gallery))
                 }
                 Button(onClick = {
                     val (file, uri) = vm.createCaptureUri()
                     capturePath = file.absolutePath
                     takePicture.launch(uri)
-                }) {
-                    Icon(Icons.Default.CameraAlt, null); Spacer(Modifier.width(6.dp)); Text("Camera")
+                }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                    Icon(Icons.Default.CameraAlt, contentDescription = stringResource(R.string.cd_camera)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.camera))
                 }
             }
             if (state.photoPath != null) {
                 AsyncImage(
                     model = File(state.photoPath!!),
-                    contentDescription = "Selected photo",
+                    contentDescription = stringResource(R.string.cd_selected_photo),
                     modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.Crop
                 )
@@ -325,9 +336,19 @@ private fun EditorScreen(vm: JournalViewModel, onBack: () -> Unit, onSaved: () -
                         Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.ACCESS_COARSE_LOCATION
                     ))
-                }) { Icon(Icons.Default.MyLocation, contentDescription = "Capture location") }
-                if (state.locating) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text(state.placeLabel ?: state.latitude?.let { "${"%.4f".format(it)}, ${"%.4f".format(state.longitude)}" } ?: "No location yet")
+                }) { Icon(Icons.Default.MyLocation, contentDescription = stringResource(R.string.cd_capture_location)) }
+                if (state.locating) {
+                    val locating = stringResource(R.string.cd_locating)
+                    CircularProgressIndicator(
+                        Modifier.size(24.dp).semantics { contentDescription = locating },
+                        strokeWidth = 2.dp
+                    )
+                } else Text(
+                    state.placeLabel ?: state.latitude?.let {
+                        String.format(java.util.Locale.getDefault(), "%.4f, %.4f", it, state.longitude)
+                    } ?: stringResource(R.string.no_location),
+                    style = MaterialTheme.typography.bodyLarge
+                )
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }

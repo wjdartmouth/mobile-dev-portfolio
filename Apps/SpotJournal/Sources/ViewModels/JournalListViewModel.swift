@@ -11,9 +11,9 @@ enum JournalSort: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .newest: return "Newest"
-        case .oldest: return "Oldest"
-        case .title: return "Title"
+        case .newest: return String(localized: "Newest")
+        case .oldest: return String(localized: "Oldest")
+        case .title: return String(localized: "Title")
         }
     }
 }

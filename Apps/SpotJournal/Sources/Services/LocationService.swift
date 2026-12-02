@@ -8,9 +8,9 @@ enum LocationError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .denied: return "Location access is denied. Enable it in Settings."
-        case .unavailable: return "Location is currently unavailable."
-        case .timeout: return "Timed out waiting for a location fix."
+        case .denied: return String(localized: "Location access is denied. Enable it in Settings.")
+        case .unavailable: return String(localized: "Location is currently unavailable.")
+        case .timeout: return String(localized: "Timed out waiting for a location fix.")
         }
     }
 }

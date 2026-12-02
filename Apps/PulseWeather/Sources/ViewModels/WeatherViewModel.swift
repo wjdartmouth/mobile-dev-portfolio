@@ -49,7 +49,7 @@ final class WeatherViewModel {
             try await loadForecast(
                 latitude: coord.latitude,
                 longitude: coord.longitude,
-                placeName: "Current Location"
+                placeName: String(localized: "Current Location")
             )
         } catch {
             if bundle != nil {
@@ -121,6 +121,7 @@ final class WeatherViewModel {
 
     func displayTemp(_ value: Double) -> String {
         let v = useCelsius ? value : (value * 9 / 5 + 32)
-        return String(format: "%.0f°%@", v, useCelsius ? "C" : "F")
+        let number = v.formatted(.number.precision(.fractionLength(0)).locale(.autoupdatingCurrent))
+        return number + (useCelsius ? "°C" : "°F")
     }
 }

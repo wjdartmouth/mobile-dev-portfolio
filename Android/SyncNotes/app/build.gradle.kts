@@ -14,6 +14,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
+        resourceConfigurations += listOf("en", "ja")
         buildConfigField("boolean", "FIREBASE_SYNC_ENABLED", "false")
     }
     buildTypes {

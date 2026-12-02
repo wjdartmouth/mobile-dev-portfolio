@@ -11,6 +11,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.jianwang.portfolio.pulseweather.PulseWeatherApp
+import com.jianwang.portfolio.pulseweather.R
 import com.jianwang.portfolio.pulseweather.data.GeoResult
 import com.jianwang.portfolio.pulseweather.data.WeatherApi
 import com.jianwang.portfolio.pulseweather.data.WeatherBundle
@@ -65,7 +66,7 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
                 _results.value = api.searchCities(_query.value)
             } catch (e: Exception) {
                 _results.value = emptyList()
-                _ui.value = WeatherUi.Error(e.message ?: "Search failed", cache.load(), useF)
+                _ui.value = WeatherUi.Error(e.message ?: getApplication<Application>().getString(R.string.error_search), cache.load(), useF)
             }
         }
     }
@@ -88,10 +89,10 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
             _ui.value = WeatherUi.Loading
             val loc = currentLocation()
             if (loc == null) {
-                _ui.value = WeatherUi.Error("Location permission or fix unavailable", cache.load(), useF)
+                _ui.value = WeatherUi.Error(getApplication<Application>().getString(R.string.error_location), cache.load(), useF)
                 return@launch
             }
-            val name = reverseGeocode(loc.first, loc.second) ?: "Current location"
+            val name = reverseGeocode(loc.first, loc.second) ?: getApplication<Application>().getString(R.string.current_location)
             loadForecast(loc.first, loc.second, name)
         }
     }
@@ -106,7 +107,7 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
                 _results.value = emptyList()
             } catch (e: Exception) {
                 val cached = cache.load()
-                _ui.value = WeatherUi.Error(e.message ?: "Network error", cached, useF)
+                _ui.value = WeatherUi.Error(e.message ?: getApplication<Application>().getString(R.string.error_network), cached, useF)
                 if (cached != null) _ui.value = WeatherUi.Ready(cached.copy(fromCache = true), useF)
             }
         }

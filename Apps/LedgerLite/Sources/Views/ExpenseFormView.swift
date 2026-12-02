@@ -45,7 +45,13 @@ struct ExpenseFormView: View {
                         Text(message)
                             .foregroundStyle(.red)
                             .font(.footnote)
-                            .accessibilityLabel("Validation error: \(message)")
+                            .accessibilityLabel(
+                                String(
+                                    format: String(localized: "Validation error: %@"),
+                                    locale: .current,
+                                    message
+                                )
+                            )
                     }
                 }
             }

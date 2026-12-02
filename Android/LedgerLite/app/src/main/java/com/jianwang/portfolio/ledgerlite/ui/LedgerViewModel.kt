@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.jianwang.portfolio.ledgerlite.LedgerLiteApp
+import com.jianwang.portfolio.ledgerlite.R
 import com.jianwang.portfolio.ledgerlite.data.Expense
 import com.jianwang.portfolio.ledgerlite.data.ExpenseCategory
 import com.jianwang.portfolio.ledgerlite.data.toLedgerLine
@@ -53,8 +54,8 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
         val f = _form.value
         val amount = f.amount.toDoubleOrNull()
         when {
-            f.title.isBlank() -> _form.value = f.copy(error = "Title is required")
-            amount == null || amount <= 0 -> _form.value = f.copy(error = "Enter a valid amount")
+            f.title.isBlank() -> _form.value = f.copy(error = getApplication<Application>().getString(R.string.error_title))
+            amount == null || amount <= 0 -> _form.value = f.copy(error = getApplication<Application>().getString(R.string.error_amount))
             else -> viewModelScope.launch {
                 val now = System.currentTimeMillis()
                 dao.upsert(

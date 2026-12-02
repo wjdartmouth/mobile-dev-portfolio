@@ -49,7 +49,7 @@ final class EntryEditorViewModel {
                 photoData = ImageStore.jpegData(from: image)
             }
         } catch {
-            errorMessage = "Could not load the selected photo."
+            errorMessage = String(localized: "Could not load the selected photo.")
         }
     }
 
@@ -84,7 +84,7 @@ final class EntryEditorViewModel {
 
     func save(into context: ModelContext) throws {
         guard canSave else {
-            errorMessage = "Please add a title."
+            errorMessage = String(localized: "Please add a title.")
             throw ValidationError.emptyTitle
         }
         isSaving = true
@@ -117,6 +117,6 @@ final class EntryEditorViewModel {
 
     enum ValidationError: LocalizedError {
         case emptyTitle
-        var errorDescription: String? { "Title is required." }
+        var errorDescription: String? { String(localized: "Title is required.") }
     }
 }

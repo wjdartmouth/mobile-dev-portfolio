@@ -8,10 +8,10 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("Durations") {
-                    Stepper("Focus: \(settings.focusMinutes) min", value: $settings.focusMinutes, in: 1...90)
-                    Stepper("Short break: \(settings.shortBreakMinutes) min", value: $settings.shortBreakMinutes, in: 1...30)
-                    Stepper("Long break: \(settings.longBreakMinutes) min", value: $settings.longBreakMinutes, in: 5...60)
-                    Stepper("Long break every \(settings.sessionsUntilLongBreak) sessions", value: $settings.sessionsUntilLongBreak, in: 2...8)
+                    Stepper(minuteLabel("Focus: %lld min", settings.focusMinutes), value: $settings.focusMinutes, in: 1...90)
+                    Stepper(minuteLabel("Short break: %lld min", settings.shortBreakMinutes), value: $settings.shortBreakMinutes, in: 1...30)
+                    Stepper(minuteLabel("Long break: %lld min", settings.longBreakMinutes), value: $settings.longBreakMinutes, in: 5...60)
+                    Stepper(minuteLabel("Long break every %lld sessions", settings.sessionsUntilLongBreak), value: $settings.sessionsUntilLongBreak, in: 2...8)
                 }
 
                 Section("Automation") {
@@ -41,5 +41,9 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
         }
+    }
+
+    private func minuteLabel(_ key: String.LocalizationValue, _ value: Int) -> String {
+        String(format: String(localized: key), locale: .current, value)
     }
 }

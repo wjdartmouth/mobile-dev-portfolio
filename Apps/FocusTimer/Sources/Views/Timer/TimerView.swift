@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TimerView: View {
     @Bindable var viewModel: TimerViewModel
+    @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 56
 
     var body: some View {
         NavigationStack {
@@ -39,7 +40,7 @@ struct TimerView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .background(.ultraThinMaterial, in: Capsule())
-            .accessibilityLabel("Current phase: \(viewModel.phase.displayName)")
+            .accessibilityLabel(String(format: String(localized: "Current phase: %@"), locale: .current, viewModel.phase.displayName))
     }
 
     private var ring: some View {
@@ -60,10 +61,13 @@ struct TimerView: View {
 
             VStack(spacing: 6) {
                 Text(viewModel.timeDisplay)
-                    .font(.system(size: 56, weight: .semibold, design: .rounded))
+                    .font(.system(size: timeSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(1)
                     .contentTransition(.numericText())
-                    .accessibilityLabel("Time remaining \(viewModel.timeDisplay)")
+                    .accessibilityLabel(String(format: String(localized: "Time remaining %@"), locale: .current, viewModel.timeDisplay))
+                    .accessibilityAddTraits(.updatesFrequently)
                 Text(viewModel.isRunning ? "Running" : "Paused")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -83,7 +87,8 @@ struct TimerView: View {
                     .frame(width: 56, height: 56)
                     .background(Circle().fill(Color.secondary.opacity(0.15)))
             }
-            .accessibilityLabel("Reset timer")
+            .accessibilityLabel(String(localized: "Reset timer"))
+            .accessibilityHint(String(localized: "Resets the current phase"))
 
             Button {
                 viewModel.toggle()
@@ -95,7 +100,7 @@ struct TimerView: View {
                     .background(Circle().fill(Color.accentColor))
                     .shadow(color: Color.accentColor.opacity(0.4), radius: 12, y: 6)
             }
-            .accessibilityLabel(viewModel.isRunning ? "Pause" : "Start")
+            .accessibilityLabel(viewModel.isRunning ? String(localized: "Pause") : String(localized: "Start"))
 
             Button {
                 viewModel.skip()
@@ -105,7 +110,8 @@ struct TimerView: View {
                     .frame(width: 56, height: 56)
                     .background(Circle().fill(Color.secondary.opacity(0.15)))
             }
-            .accessibilityLabel("Skip to next phase")
+            .accessibilityLabel(String(localized: "Skip to next phase"))
+            .accessibilityHint(String(localized: "Skips to the next phase"))
         }
         .buttonStyle(.plain)
     }
@@ -114,7 +120,7 @@ struct TimerView: View {
         HStack {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
-            Text("\(viewModel.completedFocusCount) focus sessions today")
+            Text(String(format: String(localized: "%lld focus sessions today"), locale: .current, viewModel.completedFocusCount))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

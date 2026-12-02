@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,15 +43,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.jianwang.portfolio.pulseweather.R
 import com.jianwang.portfolio.pulseweather.data.HourlyPoint
 import com.jianwang.portfolio.pulseweather.data.WeatherBundle
-import com.jianwang.portfolio.pulseweather.data.weatherLabel
+import com.jianwang.portfolio.pulseweather.data.weatherLabelRes
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -70,16 +75,16 @@ fun WeatherRoot(vm: WeatherViewModel = viewModel()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Pulse Weather") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = vm::toggleUnit) {
-                        Icon(Icons.Default.Thermostat, contentDescription = "Toggle Celsius Fahrenheit")
+                        Icon(Icons.Default.Thermostat, contentDescription = stringResource(R.string.cd_toggle_unit))
                     }
                     IconButton(onClick = {
                         if (vm.hasLocationPermission()) vm.useDeviceLocation()
                         else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }) { Icon(Icons.Default.MyLocation, contentDescription = "Use device location") }
-                    IconButton(onClick = vm::refresh) { Icon(Icons.Default.Refresh, contentDescription = "Refresh") }
+                    }) { Icon(Icons.Default.MyLocation, contentDescription = stringResource(R.string.cd_location)) }
+                    IconButton(onClick = vm::refresh) { Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.cd_refresh)) }
                 }
             )
         }
@@ -90,10 +95,10 @@ fun WeatherRoot(vm: WeatherViewModel = viewModel()) {
                     value = query,
                     onValueChange = vm::setQuery,
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Search city") },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
                     singleLine = true
                 )
-                IconButton(onClick = vm::search) { Icon(Icons.Default.Search, contentDescription = "Search") }
+                IconButton(onClick = vm::search) { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.cd_search)) }
             }
             if (results.isNotEmpty()) {
                 LazyColumn(Modifier.height(160.dp)) {
@@ -108,10 +113,11 @@ fun WeatherRoot(vm: WeatherViewModel = viewModel()) {
             Spacer(Modifier.height(8.dp))
             when (val state = ui) {
                 WeatherUi.Idle -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Search a city or use your location.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.idle_prompt), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 WeatherUi.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    val loading = stringResource(R.string.cd_loading)
+                    CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
                 }
                 is WeatherUi.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(state.message, color = MaterialTheme.colorScheme.error)
@@ -126,45 +132,75 @@ fun WeatherRoot(vm: WeatherViewModel = viewModel()) {
 private fun WeatherDashboard(bundle: WeatherBundle, useF: Boolean) {
     fun Double.display(): String {
         val v = if (useF) this * 9 / 5 + 32 else this
+        val number = java.text.NumberFormat.getIntegerInstance(Locale.getDefault()).format(v.toInt())
         val unit = if (useF) "°F" else "°C"
-        return "${v.toInt()}$unit"
+        return number + unit
     }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp)) {
                     Text(bundle.placeName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    if (bundle.fromCache) Text("Offline cache", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                    Text(bundle.currentTempC.display(), fontSize = 56.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics { contentDescription = "Current temperature ${bundle.currentTempC.display()}" })
-                    Text(weatherLabel(bundle.weatherCode), style = MaterialTheme.typography.titleMedium)
-                    Text("Wind ${bundle.windspeed.toInt()} km/h · Updated ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(bundle.fetchedAt))}")
+                    if (bundle.fromCache) Text(stringResource(R.string.offline_cache), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    val tempText = bundle.currentTempC.display()
+                    val tempLabel = stringResource(R.string.cd_temperature, tempText)
+                    Text(tempText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, maxLines = 1,
+                        modifier = Modifier.semantics { contentDescription = tempLabel })
+                    Text(stringResource(weatherLabelRes(bundle.weatherCode)), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(
+                            R.string.wind_updated,
+                            bundle.windspeed.toInt(),
+                            DateFormat.getTimeInstance(DateFormat.SHORT, Locale.getDefault()).format(Date(bundle.fetchedAt))
+                        )
+                    )
                 }
             }
         }
         item {
-            Text("Next 24 hours", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.next_24), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             HourlyChart(bundle.hourly, useF)
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(bundle.hourly.take(12)) { h ->
                     Card {
-                        Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(h.time.takeLast(5))
-                            Text(h.tempC.let { if (useF) it * 9 / 5 + 32 else it }.toInt().toString() + "°")
+                        val hourLabel = formatHour(h.time)
+                        val hourTemp = h.tempC.let { if (useF) it * 9 / 5 + 32 else it }.toInt().toString() + "°"
+                        val hourDescription = stringResource(R.string.hour_temp, hourLabel, hourTemp)
+                        Column(
+                            Modifier
+                                .padding(10.dp)
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                .semantics { contentDescription = hourDescription },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(hourLabel, style = MaterialTheme.typography.bodyMedium)
+                            Text(hourTemp, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
             }
         }
         item {
-            Text("7-day forecast", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.forecast_7), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             bundle.daily.forEach { d ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(d.date)
-                    Text(weatherLabel(d.code))
-                    Text("${d.minC.let { if (useF) it * 9 / 5 + 32 else it }.toInt()}° / ${d.maxC.let { if (useF) it * 9 / 5 + 32 else it }.toInt()}°")
+                val day = formatDay(d.date)
+                val condition = stringResource(weatherLabelRes(d.code))
+                val range = stringResource(
+                    R.string.temp_range,
+                    d.minC.let { if (useF) it * 9 / 5 + 32 else it }.toInt(),
+                    d.maxC.let { if (useF) it * 9 / 5 + 32 else it }.toInt()
+                )
+                val rowLabel = stringResource(R.string.day_row, day, condition, range)
+                Row(
+                    Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).semantics { contentDescription = rowLabel },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(day, style = MaterialTheme.typography.bodyLarge)
+                    Text(condition, style = MaterialTheme.typography.bodyLarge)
+                    Text(range, style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
@@ -180,7 +216,8 @@ private fun HourlyChart(points: List<HourlyPoint>, useF: Boolean) {
     val span = max(1.0, maxT - minT)
     val line = MaterialTheme.colorScheme.primary
     Card(Modifier.fillMaxWidth().height(140.dp)) {
-        Canvas(Modifier.fillMaxSize().padding(12.dp).semantics { contentDescription = "Hourly temperature chart" }) {
+        val chartLabel = stringResource(R.string.cd_hourly_chart)
+        Canvas(Modifier.fillMaxSize().padding(12.dp).semantics { contentDescription = chartLabel }) {
             val path = Path()
             points.indices.forEach { i ->
                 val x = size.width * i / max(1, points.lastIndex)
@@ -195,4 +232,16 @@ private fun HourlyChart(points: List<HourlyPoint>, useF: Boolean) {
             }
         }
     }
+}
+
+private fun formatHour(iso: String): String {
+    val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US)
+    val date = parser.parse(iso.take(16)) ?: return iso.takeLast(5)
+    return DateFormat.getTimeInstance(DateFormat.SHORT, Locale.getDefault()).format(date)
+}
+
+private fun formatDay(iso: String): String {
+    val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val date = parser.parse(iso) ?: return iso
+    return DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()).format(date)
 }

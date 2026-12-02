@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.LocalContext
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.provideContent
@@ -16,10 +17,13 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import com.jianwang.portfolio.focustimer.R
 
 class FocusTimerWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -33,23 +37,35 @@ class FocusTimerWidget : GlanceAppWidget() {
 
 @Composable
 private fun WidgetContent() {
-    val phase = WidgetStateHolder.phase.replace('_', ' ')
+    val context = LocalContext.current
+    val phase = context.getString(
+        when (WidgetStateHolder.phase) {
+            "SHORT_BREAK" -> R.string.phase_short_break
+            "LONG_BREAK" -> R.string.phase_long_break
+            else -> R.string.phase_focus
+        }
+    )
     val time = WidgetStateHolder.timeDisplay
-    val running = if (WidgetStateHolder.isRunning) "Running" else "Paused"
+    val running = context.getString(if (WidgetStateHolder.isRunning) R.string.running else R.string.paused)
+    val summary = context.getString(R.string.cd_widget, context.getString(R.string.app_name), time, context.getString(R.string.widget_phase_line, phase, running))
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ColorProvider(Color(0xFF1B4D3E)))
-            .padding(16.dp),
+            .background(ColorProvider(Color(0xFF143028)))
+            .padding(16.dp)
+            .semantics { contentDescription = summary },
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "Focus Timer", style = TextStyle(color = ColorProvider(Color.White), fontSize = 12.sp))
+        Text(text = context.getString(R.string.app_name), style = TextStyle(color = ColorProvider(Color.White), fontSize = 14.sp))
         Text(
             text = time,
             style = TextStyle(color = ColorProvider(Color.White), fontSize = 32.sp, fontWeight = FontWeight.Bold)
         )
-        Text(text = "$phase · $running", style = TextStyle(color = ColorProvider(Color(0xFFE8A838)), fontSize = 14.sp))
+        Text(
+            text = context.getString(R.string.widget_phase_line, phase, running),
+            style = TextStyle(color = ColorProvider(Color(0xFFE8A838)), fontSize = 14.sp)
+        )
     }
 }
 

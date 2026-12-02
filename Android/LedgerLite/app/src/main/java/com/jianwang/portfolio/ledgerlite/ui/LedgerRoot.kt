@@ -43,7 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,13 +53,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.jianwang.portfolio.ledgerlite.R
 import com.jianwang.portfolio.ledgerlite.data.CsvExporter
 import com.jianwang.portfolio.ledgerlite.data.Expense
 import com.jianwang.portfolio.ledgerlite.data.ExpenseCategory
 import com.jianwang.portfolio.ledgerlite.data.toLedgerLine
 import com.jianwang.portfolio.ledgerlite.domain.LedgerAnalytics
+import java.text.DateFormat
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
 import java.util.Currency
 import java.util.Date
 import java.util.Locale
@@ -112,17 +115,17 @@ private fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Ledger Lite") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = onShare) {
-                        Icon(Icons.Default.Share, contentDescription = "Export CSV")
+                        Icon(Icons.Default.Share, contentDescription = stringResource(R.string.cd_export))
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, contentDescription = "Add expense")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_add))
             }
         }
     ) { padding ->
@@ -130,14 +133,14 @@ private fun HomeScreen(
             OutlinedTextField(
                 value = query, onValueChange = onQuery,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                placeholder = { Text("Search expenses") }, singleLine = true
+                placeholder = { Text(stringResource(R.string.search_hint)) }, singleLine = true
             )
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
-                    FilterChip(selected = category == null, onClick = { onCategory(null) }, label = { Text("All") })
+                    FilterChip(selected = category == null, onClick = { onCategory(null) }, label = { Text(stringResource(R.string.filter_all)) })
                 }
                 items(ExpenseCategory.entries) { c ->
-                    FilterChip(selected = category == c, onClick = { onCategory(c) }, label = { Text(c.label) })
+                    FilterChip(selected = category == c, onClick = { onCategory(c) }, label = { Text(stringResource(c.labelRes)) })
                 }
             }
             Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -145,16 +148,17 @@ private fun HomeScreen(
                     DonutChart(byCat, Modifier.size(96.dp))
                     Spacer(Modifier.size(16.dp))
                     Column {
-                        Text("Total", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.total), style = MaterialTheme.typography.labelMedium)
+                        val totalLabel = stringResource(R.string.cd_total, formatMoney(total))
                         Text(formatMoney(total), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.semantics { contentDescription = "Total spending ${formatMoney(total)}" })
-                        Text("${expenses.size} expenses", style = MaterialTheme.typography.bodySmall)
+                            modifier = Modifier.semantics { contentDescription = totalLabel })
+                        Text(stringResource(R.string.expense_count, expenses.size), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
             if (expenses.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No expenses match. Add one!", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -169,7 +173,8 @@ private fun HomeScreen(
 private fun DonutChart(byCat: Map<String, Long>, modifier: Modifier) {
     val total = byCat.values.sum().coerceAtLeast(1)
     val entries = ExpenseCategory.entries
-    Canvas(modifier.semantics { contentDescription = "Spending by category chart" }) {
+    val chartLabel = stringResource(R.string.cd_chart)
+    Canvas(modifier.semantics { contentDescription = chartLabel }) {
         var start = -90f
         entries.forEachIndexed { idx, cat ->
             val value = byCat[cat.name] ?: 0L
@@ -189,16 +194,17 @@ private fun DonutChart(byCat: Map<String, Long>, modifier: Modifier) {
 
 @Composable
 private fun ExpenseRow(expense: Expense, onDelete: (Expense) -> Unit) {
-    val fmt = remember { SimpleDateFormat("MMM d", Locale.getDefault()) }
+    val fmt = remember { DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()) }
+    val categoryLabel = stringResource(expense.categoryRes())
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(expense.title, fontWeight = FontWeight.Medium)
-                Text("${expense.category} · ${fmt.format(Date(expense.spentAt))}", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.row_meta, categoryLabel, fmt.format(Date(expense.spentAt))), style = MaterialTheme.typography.bodyMedium)
             }
             Text(formatMoney(expense.amountCents), fontWeight = FontWeight.SemiBold)
             IconButton(onClick = { onDelete(expense) }) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete ${expense.title}")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete, expense.title))
             }
         }
     }
@@ -209,26 +215,30 @@ private fun ExpenseRow(expense: Expense, onDelete: (Expense) -> Unit) {
 private fun AddExpenseScreen(vm: LedgerViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
     val form by vm.form.collectAsState()
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TopAppBar(title = { Text("Add expense") }, navigationIcon = {
-            TextButton(onClick = onBack) { Text("Cancel") }
+        TopAppBar(title = { Text(stringResource(R.string.add_title)) }, navigationIcon = {
+            TextButton(onClick = onBack) { Text(stringResource(R.string.cancel)) }
         }, actions = {
-            TextButton(onClick = { vm.save(onSaved) }) { Text("Save") }
+            TextButton(onClick = { vm.save(onSaved) }) { Text(stringResource(R.string.save)) }
         })
-        OutlinedTextField(form.title, vm::updateTitle, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(form.amount, vm::updateAmount, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Text("Category")
+        OutlinedTextField(form.title, vm::updateTitle, label = { Text(stringResource(R.string.field_title)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(form.amount, vm::updateAmount, label = { Text(stringResource(R.string.field_amount)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Text(stringResource(R.string.field_category), modifier = Modifier.semantics { heading() })
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(ExpenseCategory.entries) { c ->
-                FilterChip(selected = form.category == c, onClick = { vm.updateCategory(c) }, label = { Text(c.label) })
+                FilterChip(selected = form.category == c, onClick = { vm.updateCategory(c) }, label = { Text(stringResource(c.labelRes)) })
             }
         }
-        OutlinedTextField(form.note, vm::updateNote, label = { Text("Note") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(form.note, vm::updateNote, label = { Text(stringResource(R.string.field_note)) }, modifier = Modifier.fillMaxWidth())
         form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }
 
+/** USD cents, presented with the device locale's currency pattern (symbol placement and separators). */
 private fun formatMoney(cents: Long): String {
-    val fmt = NumberFormat.getCurrencyInstance(Locale.US)
+    val fmt = NumberFormat.getCurrencyInstance(Locale.getDefault())
     fmt.currency = Currency.getInstance("USD")
     return fmt.format(cents / 100.0)
 }
+
+private fun Expense.categoryRes(): Int =
+    ExpenseCategory.entries.firstOrNull { it.name == category }?.labelRes ?: R.string.cat_other

@@ -86,6 +86,7 @@ struct EntryRow: View {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
+                        .accessibilityLabel(String(localized: "Journal photo"))
                 } else {
                     ZStack {
                         Color.secondary.opacity(0.15)

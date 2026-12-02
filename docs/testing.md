@@ -72,3 +72,5 @@ xcodebuild test \
 Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, and `SyncNotes`. For Spot Journal, `xcodegen generate` then `xcodebuild build` with the same destination and signing flags. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
 
 Spot Journal has no XCTest target on iOS. On Android, Gradle reports `:app:testDebugUnitTest` as `NO-SOURCE` there; `assembleDebug` still runs and the build succeeds.
+
+Localization is not covered by these tests. English weather words (`Clear`, `Rain`, `Thunderstorm`, `Unknown`) stay on `weatherLabel` / `WeatherCode.description` so the existing assertions still pass. The apps read Japanese from the string catalog or `values-ja` at the UI layer. A Linux checkout cannot run `xcodebuild`; the iOS CI workflow on the pull request is the compile check for the catalogs.

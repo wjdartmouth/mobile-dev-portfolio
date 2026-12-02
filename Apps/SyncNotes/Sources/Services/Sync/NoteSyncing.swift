@@ -17,12 +17,12 @@ enum AccountSyncStatus: Equatable {
 
     var title: String {
         switch self {
-        case .checking: return "Checking iCloud…"
-        case .available: return "iCloud Ready"
-        case .noAccount: return "No iCloud Account"
-        case .restricted: return "iCloud Restricted"
-        case .couldNotDetermine: return "Status Unknown"
-        case .temporarilyUnavailable: return "Temporarily Unavailable"
+        case .checking: return String(localized: "Checking iCloud…")
+        case .available: return String(localized: "iCloud Ready")
+        case .noAccount: return String(localized: "No iCloud Account")
+        case .restricted: return String(localized: "iCloud Restricted")
+        case .couldNotDetermine: return String(localized: "Status Unknown")
+        case .temporarilyUnavailable: return String(localized: "Temporarily Unavailable")
         case .failed(let message): return message
         }
     }

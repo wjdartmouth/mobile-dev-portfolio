@@ -1,5 +1,7 @@
 package com.jianwang.portfolio.syncnotes.sync
 
+import com.jianwang.portfolio.syncnotes.R
+
 enum class SyncMode { LOCAL_ONLY, FIRESTORE }
 
 enum class AccountSyncStatus {
@@ -12,6 +14,15 @@ enum class AccountSyncStatus {
             NO_ACCOUNT -> "Sign-in required"
             DISABLED -> "Local only"
             FAILED -> "Sync unavailable"
+        }
+
+    val labelRes: Int
+        get() = when (this) {
+            CHECKING -> R.string.status_checking
+            AVAILABLE -> R.string.status_available
+            NO_ACCOUNT -> R.string.status_no_account
+            DISABLED -> R.string.status_disabled
+            FAILED -> R.string.status_failed
         }
 }
 

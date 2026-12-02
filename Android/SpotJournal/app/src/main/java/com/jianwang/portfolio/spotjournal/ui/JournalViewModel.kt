@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.jianwang.portfolio.spotjournal.R
 import com.jianwang.portfolio.spotjournal.SpotJournalApp
 import com.jianwang.portfolio.spotjournal.data.JournalEntry
 import com.jianwang.portfolio.spotjournal.data.LocationHelper
@@ -94,7 +95,7 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
                     placeLabel = loc.label
                 )
             } else {
-                _editor.value.copy(locating = false, error = "Location unavailable. Grant permission or try again.")
+                _editor.value.copy(locating = false, error = getApplication<Application>().getString(R.string.error_location))
             }
         }
     }
@@ -103,7 +104,7 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val e = _editor.value
             if (e.title.isBlank() && e.note.isBlank() && e.photoPath == null) {
-                _editor.value = e.copy(error = "Add a title, note, or photo.")
+                _editor.value = e.copy(error = getApplication<Application>().getString(R.string.error_empty))
                 return@launch
             }
             _editor.value = e.copy(saving = true)
@@ -113,7 +114,7 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
             dao.upsert(
                 JournalEntry(
                     id = id,
-                    title = e.title.ifBlank { "Untitled spot" },
+                    title = e.title.ifBlank { getApplication<Application>().getString(R.string.untitled_spot) },
                     note = e.note,
                     photoPath = e.photoPath,
                     latitude = e.latitude,

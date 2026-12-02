@@ -1,2 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Pulse Weather</string></resources>
+<resources>
+    <!-- English. Default locale. Japanese lives in values-ja. -->
+    <string name="app_name">Pulse Weather</string>
+    <string name="cd_toggle_unit">Toggle Celsius and Fahrenheit</string>
+    <string name="cd_location">Use device location</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="search_hint">Search city</string>
+    <string name="cd_search">Search</string>
+    <string name="idle_prompt">Search a city or use your location.</string>
+    <string name="cd_loading">Loading weather</string>
+    <string name="offline_cache">Offline cache</string>
+    <string name="cd_temperature">Current temperature %1$s</string>
+    <string name="wind_updated">Wind %1$d km/h · Updated %2$s</string>
+    <string name="next_24">Next 24 hours</string>
+    <string name="forecast_7">7-day forecast</string>
+    <string name="cd_hourly_chart">Hourly temperature chart</string>
+    <string name="error_search">Search failed</string>
+    <string name="error_location">Location permission or fix unavailable</string>
+    <string name="current_location">Current location</string>
+    <string name="error_network">Network error</string>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly">Partly cloudy</string>
+    <string name="weather_overcast">Overcast</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_showers">Showers</string>
+    <string name="weather_thunder">Thunderstorm</string>
+    <string name="weather_unknown">Unknown</string>
+    <string name="temp_range">%1$d° / %2$d°</string>
+    <string name="hour_temp">%1$s, %2$s</string>
+    <string name="day_row">%1$s, %2$s, %3$s</string>
+</resources>

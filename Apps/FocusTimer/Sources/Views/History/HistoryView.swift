@@ -41,8 +41,8 @@ struct HistoryView: View {
     private var statsHeader: some View {
         Section {
             HStack {
-                StatCard(title: "Focus min", value: "\(viewModel.totalFocusMinutes)", icon: "clock.fill")
-                StatCard(title: "Streak", value: "\(viewModel.streakDays)d", icon: "flame.fill")
+                StatCard(title: String(localized: "Focus min"), value: "\(viewModel.totalFocusMinutes)", icon: "clock.fill")
+                StatCard(title: String(localized: "Streak"), value: String(format: String(localized: "%lldd"), locale: .current, viewModel.streakDays), icon: "flame.fill")
             }
             .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
             .listRowBackground(Color.clear)
@@ -58,14 +58,15 @@ struct HistoryView: View {
             } else {
                 Chart(recent) { day in
                     BarMark(
-                        x: .value("Day", day.date, unit: .day),
-                        y: .value("Minutes", day.focusMinutes)
+                        x: .value(String(localized: "Day"), day.date, unit: .day),
+                        y: .value(String(localized: "Minutes"), day.focusMinutes)
                     )
                     .foregroundStyle(Color.accentColor.gradient)
                     .cornerRadius(4)
                 }
                 .frame(height: 180)
-                .accessibilityLabel("Focus minutes chart for the last two weeks")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "Focus minutes chart for the last two weeks"))
             }
         }
     }
@@ -80,7 +81,7 @@ struct HistoryView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(session.phase.displayName)
                             .font(.body.weight(.medium))
-                        Text("\(Formatters.shortDate.string(from: session.completedAt)) · \(Formatters.time.string(from: session.completedAt))")
+                        Text("\(Formatters.shortDate().string(from: session.completedAt)) · \(Formatters.time().string(from: session.completedAt))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
