@@ -8,7 +8,7 @@ struct AccountStatusView: View {
         List {
             Section("iCloud") {
                 Label(repository.accountStatus.title, systemImage: repository.accountStatus.systemImage)
-                LabeledContent("Active mode", value: repository.activeMode.rawValue)
+                LabeledContent("Active mode", value: localizedMode(repository.activeMode.rawValue))
                 if let message = repository.syncMessage {
                     Text(message).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -32,4 +32,8 @@ struct AccountStatusView: View {
         }
         .navigationTitle("Account")
     }
+}
+
+private func localizedMode(_ raw: String) -> String {
+    Bundle.main.localizedString(forKey: raw, value: raw, table: nil)
 }

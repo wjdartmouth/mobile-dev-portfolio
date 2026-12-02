@@ -1,2 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">Ledger Lite</string></resources>
+<resources>
+    <!-- English. Default locale. Japanese lives in values-ja. -->
+    <string name="app_name">Ledger Lite</string>
+    <string name="cd_export">Export CSV</string>
+    <string name="cd_add">Add expense</string>
+    <string name="search_hint">Search expenses</string>
+    <string name="filter_all">All</string>
+    <string name="total">Total</string>
+    <string name="cd_total">Total spending %1$s</string>
+    <string name="expense_count">%1$d expenses</string>
+    <string name="empty">No expenses match. Add one!</string>
+    <string name="cd_chart">Spending by category chart</string>
+    <string name="cd_delete">Delete %1$s</string>
+    <string name="add_title">Add expense</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="field_title">Title</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_category">Category</string>
+    <string name="field_note">Note</string>
+    <string name="cat_food">Food</string>
+    <string name="cat_transport">Transport</string>
+    <string name="cat_housing">Housing</string>
+    <string name="cat_entertainment">Entertainment</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_other">Other</string>
+    <string name="error_title">Title is required</string>
+    <string name="error_amount">Enter a valid amount</string>
+    <string name="row_meta">%1$s · %2$s</string>
+</resources>

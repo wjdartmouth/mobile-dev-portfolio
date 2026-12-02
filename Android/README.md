@@ -32,7 +32,7 @@ Part of a mid-level Japan hiring portfolio — readiness target **March 2027**. 
 
 CI: GitHub Actions [`.github/workflows/android.yml`](../.github/workflows/android.yml) runs `assembleDebug` and `testDebugUnitTest` for every app. Domain unit tests cover Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes. Spot Journal’s test task is empty on purpose. Commands: [docs/testing.md](../docs/testing.md).
 
-Still planned (WorkManager, UI tests, JA strings): [ROADMAP.md](../ROADMAP.md).
+English strings are `res/values/strings.xml`. Japanese is `res/values-ja/strings.xml`. Each app limits packaged locales to `en` and `ja` and lists them in `xml/locales_config.xml`. Icons are adaptive mipmaps (background, foreground, monochrome) plus legacy launcher PNGs. Still planned (WorkManager, UI tests): [ROADMAP.md](../ROADMAP.md). Accessibility notes: [docs/accessibility.md](../docs/accessibility.md).
 
 ## Requirements
 

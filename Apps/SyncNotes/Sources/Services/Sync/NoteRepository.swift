@@ -33,18 +33,18 @@ final class NoteRepository {
         if status.isCloudUsable {
             syncService = cloudService
             activeMode = .cloudKit
-            syncMessage = "Using CloudKit private database."
+            syncMessage = String(localized: "Using CloudKit private database.")
         } else {
             syncService = localService
             activeMode = .localOnly
-            syncMessage = "CloudKit unavailable — working in local fallback mode."
+            syncMessage = String(localized: "CloudKit unavailable — working in local fallback mode.")
         }
     }
 
     func forceLocalMode() {
         syncService = localService
         activeMode = .localOnly
-        syncMessage = "Forced local fallback mode."
+        syncMessage = String(localized: "Forced local fallback mode.")
     }
 
     func save(_ note: Note) async {
@@ -83,9 +83,17 @@ final class NoteRepository {
             let remote = try await syncService.fetchChanges(since: lastSyncAt)
             merge(remote, into: modelContext)
             lastSyncAt = .now
-            syncMessage = "Synced \(remote.count) remote change(s)."
+            syncMessage = String(
+                format: String(localized: "Synced %lld remote change(s)."),
+                locale: .current,
+                remote.count
+            )
         } catch {
-            syncMessage = "Sync failed: \(error.localizedDescription)"
+            syncMessage = String(
+                format: String(localized: "Sync failed: %@"),
+                locale: .current,
+                error.localizedDescription
+            )
         }
     }
 
@@ -106,7 +114,11 @@ final class NoteRepository {
         do {
             try await syncService.push(payload)
         } catch {
-            syncMessage = "Push deferred: \(error.localizedDescription)"
+            syncMessage = String(
+                format: String(localized: "Push deferred: %@"),
+                locale: .current,
+                error.localizedDescription
+            )
         }
     }
 

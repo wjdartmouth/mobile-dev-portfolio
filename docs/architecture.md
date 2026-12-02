@@ -71,9 +71,16 @@ The rules unit tests actually call are pure and free of SwiftData, Room, and vie
 
 View models and repositories call those types instead of keeping a second copy of the rule. XCTest targets are logic tests (no host app, so Focus Timer’s widget extension is not required to run them). Android tests are local JVM tests. Commands: [testing.md](testing.md).
 
+## Copy and locale
+
+User-visible strings live in `Localizable.xcstrings` (and `InfoPlist.xcstrings` for permission and display names) on iOS, and in `res/values/strings.xml` (English default) plus `res/values-ja/strings.xml` on Android. XcodeGen 2.42+ puts `.xcstrings` on the resources build phase. Each Android app sets `resourceConfigurations` to `en` and `ja` and ships `xml/locales_config.xml`.
+
+Dates and numbers that the UI already shows use the device locale (`DateFormatter` / `formatted`, `DateFormat`, `NumberFormat`). iOS money uses the device currency. Android ledger amounts stay USD cents and only the presentation pattern follows the locale. CSV text and the timer’s `1:05` / `1h 01m` tokens stay stable so the domain tests keep their assertions. Weather condition *words* are localized in the UI; the Android `weatherLabel()` function stays English because the unit test calls it.
+
 ## Related
 
 - Root [README.md](../README.md)
 - [testing.md](testing.md)
+- [accessibility.md](accessibility.md)
 - [Android/README.md](../Android/README.md)
 - Per-app READMEs under `Apps/*` and `Android/*`

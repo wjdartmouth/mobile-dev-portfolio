@@ -7,9 +7,9 @@ public enum TimerPhase: String, Codable, Sendable, CaseIterable {
 
     public var displayName: String {
         switch self {
-        case .focus: return "Focus"
-        case .shortBreak: return "Short Break"
-        case .longBreak: return "Long Break"
+        case .focus: return String(localized: "Focus")
+        case .shortBreak: return String(localized: "Short Break")
+        case .longBreak: return String(localized: "Long Break")
         }
     }
 

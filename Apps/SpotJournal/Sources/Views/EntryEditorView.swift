@@ -61,11 +61,12 @@ struct EntryEditorView: View {
     private var photoSection: some View {
         Section("Photo") {
             if let image = ImageStore.image(from: viewModel.photoData) {
-                Image(uiImage: image)
+                    Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
                     .frame(maxHeight: 220)
                     .clipped()
+                    .accessibilityLabel(String(localized: "Selected photo"))
                     .listRowInsets(EdgeInsets())
                 Button("Remove photo", role: .destructive, action: viewModel.clearPhoto)
             }
@@ -85,7 +86,7 @@ struct EntryEditorView: View {
             if let place = viewModel.placeName {
                 Label(place, systemImage: "mappin.circle.fill")
                 if let lat = viewModel.latitude, let lon = viewModel.longitude {
-                    Text(String(format: "%.5f, %.5f", lat, lon))
+                    Text(String(format: "%.5f, %.5f", locale: .current, lat, lon))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }

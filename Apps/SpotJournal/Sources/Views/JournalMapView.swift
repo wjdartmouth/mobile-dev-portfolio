@@ -26,7 +26,7 @@ struct JournalMapView: View {
                                             Image(uiImage: image)
                                                 .resizable()
                                                 .scaledToFill()
-                                                .frame(width: 36, height: 36)
+                                                .frame(width: 44, height: 44)
                                                 .clipShape(Circle())
                                                 .overlay(Circle().stroke(.white, lineWidth: 2))
                                         } else {
@@ -36,7 +36,9 @@ struct JournalMapView: View {
                                         }
                                     }
                                 }
+                                .frame(minWidth: 44, minHeight: 44)
                                 .accessibilityLabel(entry.title)
+                                .accessibilityHint(String(localized: "Shows this entry"))
                             }
                         }
                     }

@@ -69,6 +69,7 @@ data class HourlyPoint(val time: String, val tempC: Double, val code: Int)
 @Serializable
 data class DailyPoint(val date: String, val code: Int, val maxC: Double, val minC: Double)
 
+/** English copy locked by unit tests. The UI uses [weatherLabelRes]. */
 fun weatherLabel(code: Int): String = when (code) {
     0 -> "Clear"
     1, 2 -> "Partly cloudy"
@@ -80,4 +81,17 @@ fun weatherLabel(code: Int): String = when (code) {
     80, 81, 82 -> "Showers"
     95, 96, 99 -> "Thunderstorm"
     else -> "Unknown"
+}
+
+fun weatherLabelRes(code: Int): Int = when (code) {
+    0 -> com.jianwang.portfolio.pulseweather.R.string.weather_clear
+    1, 2 -> com.jianwang.portfolio.pulseweather.R.string.weather_partly
+    3 -> com.jianwang.portfolio.pulseweather.R.string.weather_overcast
+    45, 48 -> com.jianwang.portfolio.pulseweather.R.string.weather_fog
+    51, 53, 55 -> com.jianwang.portfolio.pulseweather.R.string.weather_drizzle
+    61, 63, 65 -> com.jianwang.portfolio.pulseweather.R.string.weather_rain
+    71, 73, 75 -> com.jianwang.portfolio.pulseweather.R.string.weather_snow
+    80, 81, 82 -> com.jianwang.portfolio.pulseweather.R.string.weather_showers
+    95, 96, 99 -> com.jianwang.portfolio.pulseweather.R.string.weather_thunder
+    else -> com.jianwang.portfolio.pulseweather.R.string.weather_unknown
 }

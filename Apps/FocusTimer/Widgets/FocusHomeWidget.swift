@@ -39,6 +39,7 @@ struct FocusHomeWidget: Widget {
 
 struct FocusHomeWidgetView: View {
     let entry: FocusEntry
+    @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 34
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -46,11 +47,14 @@ struct FocusHomeWidgetView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             Text(timeString(entry.snapshot.remainingSeconds))
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .font(.system(size: timeSize, weight: .bold, design: .rounded))
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
                 .monospacedDigit()
             HStack {
                 Image(systemName: entry.snapshot.isRunning ? "play.fill" : "pause.fill")
-                Text("\(entry.snapshot.completedFocusToday) today")
+                    .accessibilityHidden(true)
+                Text(String(format: String(localized: "%lld today"), locale: .current, entry.snapshot.completedFocusToday))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

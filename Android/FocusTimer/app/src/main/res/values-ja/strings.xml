@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Japanese (ja). -->
+    <string name="app_name">集中タイマー</string>
+    <string name="widget_description">いまの集中フェーズと残り時間を表示します。</string>
+    <string name="tab_timer">タイマー</string>
+    <string name="tab_history">履歴</string>
+    <string name="tab_settings">設定</string>
+    <string name="phase_focus">集中</string>
+    <string name="phase_short_break">小休憩</string>
+    <string name="phase_long_break">長休憩</string>
+    <string name="running">計測中</string>
+    <string name="paused">一時停止</string>
+    <string name="sessions_today">今日の集中は %1$d 回</string>
+    <string name="cd_timer_progress">タイマーの進行 %1$d パーセント</string>
+    <string name="cd_remaining">残り時間 %1$s</string>
+    <string name="cd_reset">タイマーをリセット</string>
+    <string name="cd_pause">一時停止</string>
+    <string name="cd_start">開始</string>
+    <string name="cd_skip">フェーズをスキップ</string>
+    <string name="history_empty">まだ記録がありません。集中タイマーを始めましょう。</string>
+    <string name="chart_title">集中セッション（最近）</string>
+    <string name="cd_chart">日ごとの最近の集中回数</string>
+    <string name="chart_bar">%1$s、%2$d 回</string>
+    <string name="minutes_short">%1$d分</string>
+    <string name="settings_focus">集中（分）</string>
+    <string name="settings_short">小休憩</string>
+    <string name="settings_long">長休憩</string>
+    <string name="settings_every">長休憩までの回数</string>
+    <string name="settings_autostart">次のフェーズを自動で始める</string>
+    <string name="settings_haptics">触覚フィードバック</string>
+    <string name="cd_duration">%1$s、%2$d</string>
+    <string name="notify_focus_title">集中が終わりました</string>
+    <string name="notify_short_title">休憩が終わりました</string>
+    <string name="notify_long_title">長休憩が終わりました</string>
+    <string name="notify_focus_body">お疲れさまでした。休憩に入りましょう。</string>
+    <string name="notify_break_body">次の集中を始めますか？</string>
+    <string name="widget_phase_line">%1$s · %2$s</string>
+    <string name="cd_widget">%1$s、%2$s、%3$s</string>
+</resources>

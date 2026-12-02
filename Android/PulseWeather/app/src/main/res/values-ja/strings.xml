@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Japanese (ja). -->
+    <string name="app_name">パルス天気</string>
+    <string name="cd_toggle_unit">摂氏と華氏を切り替える</string>
+    <string name="cd_location">端末の位置情報を使う</string>
+    <string name="cd_refresh">更新</string>
+    <string name="search_hint">都市を検索</string>
+    <string name="cd_search">検索</string>
+    <string name="idle_prompt">都市を検索するか、現在地を使ってください。</string>
+    <string name="cd_loading">天気を読み込んでいます</string>
+    <string name="offline_cache">オフラインの保存データ</string>
+    <string name="cd_temperature">現在の気温 %1$s</string>
+    <string name="wind_updated">風速 %1$d km/h · %2$s 更新</string>
+    <string name="next_24">これからの24時間</string>
+    <string name="forecast_7">7日間の予報</string>
+    <string name="cd_hourly_chart">1時間ごとの気温のグラフ</string>
+    <string name="error_search">検索に失敗しました</string>
+    <string name="error_location">位置情報の許可がないか、現在地を取得できません</string>
+    <string name="current_location">現在地</string>
+    <string name="error_network">ネットワークエラー</string>
+    <string name="weather_clear">晴れ</string>
+    <string name="weather_partly">曇りがち</string>
+    <string name="weather_overcast">曇り</string>
+    <string name="weather_fog">霧</string>
+    <string name="weather_drizzle">霧雨</string>
+    <string name="weather_rain">雨</string>
+    <string name="weather_snow">雪</string>
+    <string name="weather_showers">にわか雨</string>
+    <string name="weather_thunder">雷雨</string>
+    <string name="weather_unknown">不明</string>
+    <string name="temp_range">%1$d° / %2$d°</string>
+    <string name="hour_temp">%1$s、%2$s</string>
+    <string name="day_row">%1$s、%2$s、%3$s</string>
+</resources>

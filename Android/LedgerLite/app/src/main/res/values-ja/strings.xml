@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Japanese (ja). -->
+    <string name="app_name">家計簿ライト</string>
+    <string name="cd_export">CSVを書き出す</string>
+    <string name="cd_add">支出を追加</string>
+    <string name="search_hint">支出を検索</string>
+    <string name="filter_all">すべて</string>
+    <string name="total">合計</string>
+    <string name="cd_total">支出の合計 %1$s</string>
+    <string name="expense_count">支出 %1$d 件</string>
+    <string name="empty">該当する支出がありません。追加しましょう。</string>
+    <string name="cd_chart">カテゴリ別の支出グラフ</string>
+    <string name="cd_delete">%1$s を削除</string>
+    <string name="add_title">支出を追加</string>
+    <string name="cancel">キャンセル</string>
+    <string name="save">保存</string>
+    <string name="field_title">タイトル</string>
+    <string name="field_amount">金額</string>
+    <string name="field_category">カテゴリ</string>
+    <string name="field_note">メモ</string>
+    <string name="cat_food">食費</string>
+    <string name="cat_transport">交通</string>
+    <string name="cat_housing">住居</string>
+    <string name="cat_entertainment">娯楽</string>
+    <string name="cat_health">医療・健康</string>
+    <string name="cat_shopping">買い物</string>
+    <string name="cat_other">その他</string>
+    <string name="error_title">タイトルを入力してください</string>
+    <string name="error_amount">正しい金額を入力してください</string>
+    <string name="row_meta">%1$s · %2$s</string>
+</resources>

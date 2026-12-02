@@ -19,12 +19,16 @@ final class NotificationService {
         guard seconds > 0 else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "\(phase.displayName) complete"
+        content.title = String(
+            format: String(localized: "%1$@ complete"),
+            locale: .current,
+            phase.displayName
+        )
         switch phase {
         case .focus:
-            content.body = "Nice work. Time for a break."
+            content.body = String(localized: "Nice work. Time for a break.")
         case .shortBreak, .longBreak:
-            content.body = "Break over — ready to focus again?"
+            content.body = String(localized: "Break over — ready to focus again?")
         }
         content.sound = .default
 

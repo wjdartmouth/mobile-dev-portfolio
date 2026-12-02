@@ -101,7 +101,13 @@ struct NotesRootView: View {
                     .foregroundStyle(.secondary)
             }
             if let last = repository.lastSyncAt {
-                Text("Last sync \(last.formatted(date: .abbreviated, time: .shortened))")
+                Text(
+                    String(
+                        format: String(localized: "Last sync %@"),
+                        locale: .current,
+                        last.formatted(date: .abbreviated, time: .shortened)
+                    )
+                )
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -115,9 +121,9 @@ struct NotesRootView: View {
     private var modeCopy: String {
         switch repository.activeMode {
         case .cloudKit:
-            return "Mode: CloudKit — private DB, last-writer-wins by revision."
+            return String(localized: "Mode: CloudKit — private DB, last-writer-wins by revision.")
         case .localOnly:
-            return "Mode: Local fallback — identical API, no remote writes."
+            return String(localized: "Mode: Local fallback — identical API, no remote writes.")
         }
     }
 }
@@ -134,7 +140,7 @@ struct NoteRow: View {
                     .accessibilityLabel("Pinned")
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(note.title.isEmpty ? "Untitled" : note.title)
+                Text(note.title.isEmpty ? String(localized: "Untitled") : note.title)
                     .font(.headline)
                     .lineLimit(1)
                 Text(note.preview)

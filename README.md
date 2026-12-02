@@ -21,7 +21,7 @@ Five production-shaped apps, each implemented on **iOS (SwiftUI)** and **Android
 | **準備完了目標** | **2027年3月**までに面接で語れる完成度 |
 | **構成** | 同一コンセプトのアプリを **iOS 5本 + Android 5本**（計10プロジェクト） |
 | **技術** | iOS: Swift / SwiftUI / SwiftData / WidgetKit など · Android: Kotlin / Compose / Room / Glance など |
-| **方針** | デモ止まりではなく、永続化・同期・オフライン・アクセシビリティ・テスト／CI まで段階的に厚くする |
+| **方針** | デモ止まりではなく、永続化・同期・オフライン・日英の文言・アクセシビリティ・テスト／CI まで段階的に厚くする |
 | **テスト / CI** | Android は単体テスト + `assembleDebug` の CI。iOS は未署名シミュレータで XCTest（4アプリ）と Spot Journal のビルド CI（2026-11-30）。実機署名は Mac 上の Team ID が必要 |
 | **ロードマップ** | 詳細は [ROADMAP.md](ROADMAP.md)（2026年11月 → 2027年3月） |
 
@@ -36,7 +36,7 @@ Five production-shaped apps, each implemented on **iOS (SwiftUI)** and **Android
 | **Audience** | Recruiters and hiring engineers evaluating mid-level mobile candidates in Japan |
 | **Career target** | Mid-level iOS / Android / cross-platform mobile roles (May 2027 applications) |
 | **Portfolio deadline** | Feature freeze + screenshots + interview notes by **March 2027** |
-| **Languages** | Product UIs trending bilingual (EN + JA strings); docs English-primary with JP hiring summary |
+| **Languages** | Product UIs ship English and Japanese (`Localizable.xcstrings`, `values/strings.xml` + `values-ja`). Docs stay English-primary with a JP hiring summary |
 
 This repo exists so a hiring manager can open it, run an app in under 15 minutes, and have a concrete technical conversation — not a slide deck of screenshots alone.
 
@@ -47,7 +47,7 @@ This repo exists so a hiring manager can open it, run an app in under 15 minutes
 1. **Depth over quantity** — Five paired apps beat fifteen half-finished demos. Each app owns a clear pillar (widgets, maps/media, networking, structured data, sync).
 2. **Production patterns** — MVVM, protocol-backed services, offline-first where it matters, loading / empty / error UI, privacy strings, no hardcoded API secrets.
 3. **Parity with intent** — iOS and Android share product intent; implementations use platform-idiomatic APIs (SwiftData vs Room, WidgetKit vs Glance, CloudKit vs optional Firestore).
-4. **Honest limitations** — Signing, CloudKit containers, Firebase `google-services.json`, and missing app icons are documented instead of papered over.
+4. **Honest limitations** — Signing, CloudKit containers, Firebase `google-services.json`, and what accessibility was not device-checked are documented instead of papered over.
 5. **Continuous sophistication** — From Nov 2026 → Mar 2027 the weekly cadence hardens tests, CI, a11y, localization, and one additional sophisticated app (see [ROADMAP.md](ROADMAP.md)).
 
 ---
@@ -191,7 +191,7 @@ Deeper bullets live in each app’s README (`Interview talking points` sections 
 |-------|---------|
 | **iOS build verification** | GitHub Actions (`.github/workflows/ios.yml`) on `macos-15` runs unsigned simulator CI: XCTest for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes, and `xcodebuild build` for Spot Journal. Those four test actions compile the logic-test bundles, so the app target and the Focus Timer widget are not signed or installed. Device runs and App Store signing still use a Team ID on a Mac. |
 | **Android build verification** | GitHub Actions runs `assembleDebug` and `testDebugUnitTest` for all five apps. Emulator/device UX still needs human QA screenshots. |
-| **App icons** | Asset catalogs / mipmaps exist; replace placeholders with final PNGs before March 2027 freeze. |
+| **App icons** | Each app has a committed icon: iOS 1024 pt default, dark, and tinted PNGs, plus Android adaptive foreground / background / monochrome mipmaps. They are original geometric marks (timer arc, map pin, sun and pulse, ledger, overlapping notes), not a trademark. |
 | **Widgets / Live Activities** | Need correct signing, App Groups, and (for Live Activities) capable hardware. |
 | **CloudKit (Sync Notes iOS)** | Requires Apple Developer Program + iCloud container. Local fallback is the default demo path. |
 | **Firebase (Sync Notes Android)** | Off by default. Enabling needs your own Firebase project + `google-services.json` (never commit secrets). |
@@ -215,7 +215,9 @@ Full plan with concrete work items: **[ROADMAP.md](ROADMAP.md)**.
 
 A recurring routine drives weekly commits (tests, polish, or a sophistication slice) so the repo keeps looking like active, experienced ownership — not a one-shot dump.
 
-**30 Nov 2026 (Asia/Hong_Kong), Week A — Quality, continued:** iOS GitHub Actions CI for all five apps (unsigned simulator, dynamic iPhone destination). XCTest for four apps; Spot Journal is compile-only. **Next is Week B product polish:** Japanese strings (`Localizable.xcstrings` / `strings.xml`), an accessibility checklist, and/or real app icons. Still Phase 1 (Nov–Dec 2026). A sixth app stays in Phase 2.
+**2 Dec 2026 (Asia/Hong_Kong), Week B — Product polish:** Japanese and English strings in all five apps (`Localizable.xcstrings` / `InfoPlist.xcstrings`, Android `values` + `values-ja`), an accessibility checklist that is also applied in the UIs ([docs/accessibility.md](docs/accessibility.md)), and original app icons on both platforms. Spot Journal still has no unit tests. Widgets and Live Activities are still outside CI. Device and App Store signing still need a Team ID. This Linux environment cannot run `xcodebuild`; GitHub Actions on the PR is the iOS check. Still Phase 1. A sixth app stays in Phase 2.
+
+**30 Nov 2026 (Asia/Hong_Kong), Week A — Quality, continued:** iOS GitHub Actions CI for all five apps (unsigned simulator, dynamic iPhone destination). XCTest for four apps; Spot Journal is compile-only.
 
 **16 Nov 2026 (Asia/Hong_Kong), Week A — Quality:** domain policies extracted for the timer, weather decode, ledger aggregates, and note merge; unit tests on iOS and Android for those four apps; Android CI matrix for all five. Icons, Japanese strings, WorkManager, UI tests, and a sixth app were not part of that pass. How the repo is worked: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -239,6 +241,7 @@ Android/              # Android Compose — standalone Gradle projects
 docs/
   architecture.md
   testing.md          # how to run XCTest and Gradle unit tests
+  accessibility.md    # VoiceOver / TalkBack checklist and what is still unchecked
   screenshots/        # per-app folders for PNGs
 .github/workflows/    # Android CI and iOS CI (unsigned simulator)
 CONTRIBUTING.md       # layout, generate, test, what not to commit
@@ -259,4 +262,4 @@ MIT — see [LICENSE](LICENSE). Code may be referenced in portfolios and intervi
 
 ---
 
-*Last documentation pass: 30 November 2026 (Asia/Hong_Kong) · Target readiness: March 2027*
+*Last documentation pass: 2 December 2026 (Asia/Hong_Kong) · Target readiness: March 2027*

@@ -19,7 +19,7 @@ final class ExpenseFormViewModel {
         existing = expense
         if let expense {
             title = expense.title
-            amountText = String(format: "%.2f", expense.amount)
+            amountText = Self.amountField(expense.amount)
             date = expense.date
             note = expense.note
             selectedCategory = expense.category
@@ -32,12 +32,11 @@ final class ExpenseFormViewModel {
         validationMessage = nil
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            validationMessage = "Title is required."
+            validationMessage = String(localized: "Title is required.")
             return nil
         }
-        let normalized = amountText.replacingOccurrences(of: ",", with: ".")
-        guard let amount = Double(normalized), amount > 0, amount < 1_000_000_000 else {
-            validationMessage = "Enter a valid amount greater than 0."
+        guard let amount = Self.parseAmount(amountText), amount > 0, amount < 1_000_000_000 else {
+            validationMessage = String(localized: "Enter a valid amount greater than 0.")
             return nil
         }
         return amount
@@ -69,8 +68,33 @@ final class ExpenseFormViewModel {
             try context.save()
             return true
         } catch {
-            validationMessage = "Couldn't save: \(error.localizedDescription)"
+            validationMessage = String(
+                format: String(localized: "Couldn't save: %@"),
+                locale: .current,
+                error.localizedDescription
+            )
             return false
         }
+    }
+
+    private static func amountField(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = .autoupdatingCurrent
+        formatter.usesGroupingSeparator = false
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        return formatter.string(from: NSNumber(value: value))
+            ?? String(format: "%.2f", locale: .autoupdatingCurrent, value)
+    }
+
+    private static func parseAmount(_ text: String) -> Double? {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = .autoupdatingCurrent
+        if let number = formatter.number(from: text) {
+            return number.doubleValue
+        }
+        return Double(text.replacingOccurrences(of: ",", with: "."))
     }
 }

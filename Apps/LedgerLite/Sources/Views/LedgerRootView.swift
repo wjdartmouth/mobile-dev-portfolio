@@ -79,8 +79,21 @@ struct LedgerRootView: View {
                     .accessibilityHidden(true)
                 Text(MoneyFormat.string(from: viewModel.totalAmount))
                     .font(.largeTitle.bold())
-                    .accessibilityLabel("Total \(MoneyFormat.string(from: viewModel.totalAmount))")
-                Text("\(viewModel.expenses.count) expenses · \(viewModel.filter.label)")
+                    .accessibilityLabel(
+                        String(
+                            format: String(localized: "Total %@"),
+                            locale: .current,
+                            MoneyFormat.string(from: viewModel.totalAmount)
+                        )
+                    )
+                Text(
+                    String(
+                        format: String(localized: "%lld expenses · %@"),
+                        locale: .current,
+                        viewModel.expenses.count,
+                        viewModel.filter.label
+                    )
+                )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -97,13 +110,14 @@ struct LedgerRootView: View {
             } else {
                 CategoryChartView(totals: viewModel.categoryTotals)
                     .frame(height: 200)
-                    .accessibilityLabel("Spending by category chart")
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(String(localized: "Spending by category chart"))
                 ForEach(viewModel.categoryTotals) { item in
                     HStack {
                         Image(systemName: item.symbol)
                             .foregroundStyle(Color(hex: item.colorHex))
                             .frame(width: 24)
-                        Text(item.name)
+                        Text(CategoryCopy.name(item.name))
                         Spacer()
                         Text(MoneyFormat.string(from: item.total))
                             .fontWeight(.medium)
@@ -132,7 +146,7 @@ struct LedgerRootView: View {
                     }
                     ForEach(viewModel.categories, id: \.id) { category in
                         FilterChip(
-                            title: category.name,
+                            title: CategoryCopy.name(category.name),
                             selected: viewModel.selectedCategoryID == category.id,
                             color: category.color
                         ) {

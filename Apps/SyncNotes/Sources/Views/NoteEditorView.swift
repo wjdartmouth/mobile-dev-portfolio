@@ -26,7 +26,14 @@ struct NoteEditorView: View {
                         if let note {
                             LabeledContent("Revision", value: "\(note.revision)")
                             LabeledContent("Record", value: note.cloudRecordName ?? "—")
-                            LabeledContent("Mode", value: repository.activeMode.rawValue)
+                            LabeledContent(
+                                "Mode",
+                                value: Bundle.main.localizedString(
+                                    forKey: repository.activeMode.rawValue,
+                                    value: repository.activeMode.rawValue,
+                                    table: nil
+                                )
+                            )
                         }
                     }
                 }

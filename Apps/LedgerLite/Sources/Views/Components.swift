@@ -28,7 +28,15 @@ struct ExpenseRow: View {
                 .foregroundStyle(.primary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(expense.title), \(MoneyFormat.string(from: expense.amount)), \(expense.category?.name ?? "Uncategorized")")
+        .accessibilityLabel(
+            String(
+                format: String(localized: "%1$@, %2$@, %3$@"),
+                locale: .current,
+                expense.title,
+                MoneyFormat.string(from: expense.amount),
+                CategoryCopy.name(expense.category?.name)
+            )
+        )
     }
 }
 
@@ -44,6 +52,7 @@ struct FilterChip: View {
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
+                .frame(minHeight: 44)
                 .background(
                     Capsule().fill(selected ? color.opacity(0.25) : Color.secondary.opacity(0.12))
                 )

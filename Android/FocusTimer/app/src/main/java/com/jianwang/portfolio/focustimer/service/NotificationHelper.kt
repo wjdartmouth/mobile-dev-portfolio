@@ -12,22 +12,23 @@ import com.jianwang.portfolio.focustimer.data.TimerPhase
 
 object NotificationHelper {
     fun notifySessionEnd(context: Context, phase: TimerPhase) {
-        val title = when (phase) {
-            TimerPhase.FOCUS -> "Focus complete"
-            TimerPhase.SHORT_BREAK -> "Break over"
-            TimerPhase.LONG_BREAK -> "Long break over"
-        }
-        val body = when (phase) {
-            TimerPhase.FOCUS -> "Nice work — time for a break."
-            else -> "Ready to focus again?"
-        }
+        val title = context.getString(
+            when (phase) {
+                TimerPhase.FOCUS -> R.string.notify_focus_title
+                TimerPhase.SHORT_BREAK -> R.string.notify_short_title
+                TimerPhase.LONG_BREAK -> R.string.notify_long_title
+            }
+        )
+        val body = context.getString(
+            if (phase == TimerPhase.FOCUS) R.string.notify_focus_body else R.string.notify_break_body
+        )
         val intent = Intent(context, MainActivity::class.java)
         val pi = PendingIntent.getActivity(
             context, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, FocusTimerApp.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setContentIntent(pi)

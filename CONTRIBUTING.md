@@ -8,7 +8,7 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 |------|------------|
 | `Apps/<App>/` | iOS sources plus an XcodeGen `project.yml`. No `.xcodeproj` is checked in. |
 | `Android/<App>/` | Standalone Gradle project (`./gradlew` lives in that folder). |
-| `docs/` | Architecture, testing commands, screenshot folders. |
+| `docs/` | Architecture, testing commands, the accessibility checklist, screenshot folders. |
 | `.github/workflows/android.yml` | Android `assembleDebug` + unit tests for all five apps. |
 | `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for four apps, unsigned `xcodebuild build` for Spot Journal. |
 
@@ -25,7 +25,7 @@ xcodegen generate
 open *.xcodeproj
 ```
 
-Domain tests for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes are logic-test bundles. They do not host the app, and Focus Timer’s widget extension does not need to run. From the generated project, pick an available iPhone the way CI does and pass its UDID:
+Domain tests for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes are logic-test bundles. They do not host the app, and Focus Timer’s widget extension does not need to run. String catalogs are not copied into those test bundles, so `String(localized:)` falls back to the English key under test. From the generated project, pick an available iPhone the way CI does and pass its UDID:
 
 ```bash
 # cwd is Apps/<App> after the generate step above

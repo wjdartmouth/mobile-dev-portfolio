@@ -3,6 +3,7 @@ package com.jianwang.portfolio.syncnotes.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.jianwang.portfolio.syncnotes.R
 import com.jianwang.portfolio.syncnotes.SyncNotesApp
 import com.jianwang.portfolio.syncnotes.data.NoteEntity
 import com.jianwang.portfolio.syncnotes.sync.AccountSyncStatus
@@ -54,7 +55,7 @@ class NotesViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             settings.setSyncMode(mode)
             if (mode == SyncMode.FIRESTORE && !com.jianwang.portfolio.syncnotes.BuildConfig.FIREBASE_SYNC_ENABLED) {
-                _message.value = "Firebase is not enabled in this build. App stays in local-only mode. See README."
+                _message.value = getApplication<Application>().getString(R.string.firebase_disabled)
             }
         }
     }
@@ -67,7 +68,8 @@ class NotesViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _status.value = AccountSyncStatus.CHECKING
             _status.value = repo.syncNow()
-            _message.value = "Sync finished (${_status.value.title})"
+            val statusLabel = getApplication<Application>().getString(_status.value.labelRes)
+            _message.value = getApplication<Application>().getString(R.string.sync_finished, statusLabel)
         }
     }
 

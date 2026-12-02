@@ -18,24 +18,26 @@ enum WeatherCode {
         }
     }
 
+    /// English keys match the XCTest fixtures. `Localizable.xcstrings` supplies `ja`.
+    /// The logic-test bundle does not embed the catalog, so a missing lookup returns the key.
     static func description(for code: Int) -> String {
         switch code {
-        case 0: return "Clear"
-        case 1: return "Mainly clear"
-        case 2: return "Partly cloudy"
-        case 3: return "Overcast"
-        case 45, 48: return "Fog"
-        case 51, 53, 55: return "Drizzle"
-        case 56, 57: return "Freezing drizzle"
-        case 61, 63, 65: return "Rain"
-        case 66, 67: return "Freezing rain"
-        case 71, 73, 75: return "Snow"
-        case 77: return "Snow grains"
-        case 80, 81, 82: return "Rain showers"
-        case 85, 86: return "Snow showers"
-        case 95: return "Thunderstorm"
-        case 96, 99: return "Thunderstorm with hail"
-        default: return "Unknown"
+        case 0: return String(localized: "Clear")
+        case 1: return String(localized: "Mainly clear")
+        case 2: return String(localized: "Partly cloudy")
+        case 3: return String(localized: "Overcast")
+        case 45, 48: return String(localized: "Fog")
+        case 51, 53, 55: return String(localized: "Drizzle")
+        case 56, 57: return String(localized: "Freezing drizzle")
+        case 61, 63, 65: return String(localized: "Rain")
+        case 66, 67: return String(localized: "Freezing rain")
+        case 71, 73, 75: return String(localized: "Snow")
+        case 77: return String(localized: "Snow grains")
+        case 80, 81, 82: return String(localized: "Rain showers")
+        case 85, 86: return String(localized: "Snow showers")
+        case 95: return String(localized: "Thunderstorm")
+        case 96, 99: return String(localized: "Thunderstorm with hail")
+        default: return String(localized: "Unknown")
         }
     }
 

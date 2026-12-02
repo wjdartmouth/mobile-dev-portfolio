@@ -1,16 +1,17 @@
 package com.jianwang.portfolio.ledgerlite.data
 
 import androidx.room.Entity
+import com.jianwang.portfolio.ledgerlite.R
 import androidx.room.PrimaryKey
 
-enum class ExpenseCategory(val label: String) {
-    FOOD("Food"),
-    TRANSPORT("Transport"),
-    HOUSING("Housing"),
-    ENTERTAINMENT("Entertainment"),
-    HEALTH("Health"),
-    SHOPPING("Shopping"),
-    OTHER("Other")
+enum class ExpenseCategory(val label: String, val labelRes: Int) {
+    FOOD("Food", R.string.cat_food),
+    TRANSPORT("Transport", R.string.cat_transport),
+    HOUSING("Housing", R.string.cat_housing),
+    ENTERTAINMENT("Entertainment", R.string.cat_entertainment),
+    HEALTH("Health", R.string.cat_health),
+    SHOPPING("Shopping", R.string.cat_shopping),
+    OTHER("Other", R.string.cat_other);
 }
 
 @Entity(tableName = "expenses")

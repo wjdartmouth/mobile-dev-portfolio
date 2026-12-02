@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -49,7 +50,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,8 +63,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.jianwang.portfolio.focustimer.R
 import com.jianwang.portfolio.focustimer.data.FocusSession
 import com.jianwang.portfolio.focustimer.data.TimerPhase
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,20 +83,20 @@ fun FocusTimerRoot(vm: TimerViewModel = viewModel()) {
                 NavigationBarItem(
                     selected = route == "timer",
                     onClick = { nav.navigate("timer") { launchSingleTop = true } },
-                    icon = { Icon(Icons.Default.Timer, contentDescription = "Timer") },
-                    label = { Text("Timer") }
+                    icon = { Icon(Icons.Default.Timer, contentDescription = stringResource(R.string.tab_timer)) },
+                    label = { Text(stringResource(R.string.tab_timer)) }
                 )
                 NavigationBarItem(
                     selected = route == "history",
                     onClick = { nav.navigate("history") { launchSingleTop = true } },
-                    icon = { Icon(Icons.Default.History, contentDescription = "History") },
-                    label = { Text("History") }
+                    icon = { Icon(Icons.Default.History, contentDescription = stringResource(R.string.tab_history)) },
+                    label = { Text(stringResource(R.string.tab_history)) }
                 )
                 NavigationBarItem(
                     selected = route == "settings",
                     onClick = { nav.navigate("settings") { launchSingleTop = true } },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings") }
+                    icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.tab_settings)) },
+                    label = { Text(stringResource(R.string.tab_settings)) }
                 )
             }
         }
@@ -112,16 +118,13 @@ private fun TimerScreen(vm: TimerViewModel) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = when (state.phase) {
-                TimerPhase.FOCUS -> "Focus"
-                TimerPhase.SHORT_BREAK -> "Short Break"
-                TimerPhase.LONG_BREAK -> "Long Break"
-            },
+            text = phaseName(state.phase),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() }
         )
         Text(
-            text = "${state.completedFocusCount} focus sessions today",
+            text = stringResource(R.string.sessions_today, state.completedFocusCount),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -129,7 +132,7 @@ private fun TimerScreen(vm: TimerViewModel) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(260.dp)) {
             val track = MaterialTheme.colorScheme.surfaceVariant
             val progressColor = MaterialTheme.colorScheme.primary
-            Canvas(Modifier.fillMaxSize().semantics { contentDescription = "Timer progress ${ (state.progress * 100).toInt() } percent" }) {
+            Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
                 val stroke = 18.dp.toPx()
                 drawArc(
                     color = track,
@@ -148,27 +151,29 @@ private fun TimerScreen(vm: TimerViewModel) {
                     size = Size(size.minDimension, size.minDimension)
                 )
             }
+            val remaining = stringResource(R.string.cd_remaining, state.timeDisplay)
             Text(
                 text = state.timeDisplay,
-                fontSize = 56.sp,
+                style = MaterialTheme.typography.displayLarge,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { contentDescription = "Remaining time ${state.timeDisplay}" }
+                maxLines = 1,
+                modifier = Modifier.semantics { contentDescription = remaining }
             )
         }
         Spacer(Modifier.height(36.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedIconButton(onClick = vm::reset, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Default.Refresh, contentDescription = "Reset timer")
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.cd_reset))
             }
             FilledIconButton(onClick = vm::toggle, modifier = Modifier.size(72.dp)) {
                 Icon(
                     if (state.isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (state.isRunning) "Pause" else "Start",
+                    contentDescription = stringResource(if (state.isRunning) R.string.cd_pause else R.string.cd_start),
                     modifier = Modifier.size(36.dp)
                 )
             }
             OutlinedIconButton(onClick = vm::skip, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Default.SkipNext, contentDescription = "Skip phase")
+                Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.cd_skip))
             }
         }
     }
@@ -180,10 +185,10 @@ private fun HistoryScreen(vm: TimerViewModel) {
     val sessions by vm.history.collectAsState()
     val focusSessions = sessions.filter { it.phase == "FOCUS" && it.wasCompleted }
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("History") })
+        TopAppBar(title = { Text(stringResource(R.string.tab_history)) })
         if (sessions.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No sessions yet. Start a focus timer!", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.history_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             DailyChart(focusSessions)
@@ -209,17 +214,25 @@ private fun DailyChart(sessions: List<FocusSession>) {
     val maxCount = max(1, byDay.maxOf { it.second })
     Card(Modifier.fillMaxWidth().padding(16.dp)) {
         Column(Modifier.padding(16.dp)) {
-            Text("Focus sessions (recent)", style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.chart_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() }
+            )
             Spacer(Modifier.height(12.dp))
             Row(
-                Modifier.fillMaxWidth().height(120.dp),
+                Modifier.fillMaxWidth().heightIn(min = 120.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.Bottom
             ) {
                 byDay.forEach { pair ->
                     val day = pair.first
                     val count = pair.second
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val barLabel = stringResource(R.string.chart_bar, day, count)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.semantics { contentDescription = barLabel }
+                    ) {
                         val barColor = MaterialTheme.colorScheme.primary
                         val barHeight = (90f * count / maxCount).coerceAtLeast(4f).dp
                         Canvas(Modifier.size(width = 28.dp, height = barHeight)) {
@@ -236,18 +249,20 @@ private fun DailyChart(sessions: List<FocusSession>) {
 
 @Composable
 private fun SessionRow(session: FocusSession) {
-    val fmt = remember { SimpleDateFormat("MMM d · HH:mm", Locale.getDefault()) }
+    val fmt = remember {
+        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.getDefault())
+    }
     Card(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text(session.phase.replace('_', ' '), fontWeight = FontWeight.Medium)
+                Text(phaseName(session.phase), fontWeight = FontWeight.Medium)
                 Text(fmt.format(Date(session.completedAt)), style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                "${session.completedSeconds / 60}m",
+                stringResource(R.string.minutes_short, session.completedSeconds / 60),
                 color = if (session.wasCompleted) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -261,37 +276,37 @@ private fun SettingsScreen(vm: TimerViewModel) {
     val state by vm.ui.collectAsState()
     val s = state.settings
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("Settings") })
+        TopAppBar(title = { Text(stringResource(R.string.tab_settings)) })
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                DurationSlider("Focus (minutes)", s.focusMinutes, 5..60) {
+                DurationSlider(stringResource(R.string.settings_focus), s.focusMinutes, 5..60) {
                     vm.updateSettings { cur -> cur.copy(focusMinutes = it) }
                 }
             }
             item {
-                DurationSlider("Short break", s.shortBreakMinutes, 1..30) {
+                DurationSlider(stringResource(R.string.settings_short), s.shortBreakMinutes, 1..30) {
                     vm.updateSettings { cur -> cur.copy(shortBreakMinutes = it) }
                 }
             }
             item {
-                DurationSlider("Long break", s.longBreakMinutes, 5..45) {
+                DurationSlider(stringResource(R.string.settings_long), s.longBreakMinutes, 5..45) {
                     vm.updateSettings { cur -> cur.copy(longBreakMinutes = it) }
                 }
             }
             item {
-                DurationSlider("Sessions until long break", s.sessionsUntilLongBreak, 2..8) {
+                DurationSlider(stringResource(R.string.settings_every), s.sessionsUntilLongBreak, 2..8) {
                     vm.updateSettings { cur -> cur.copy(sessionsUntilLongBreak = it) }
                 }
             }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Auto-start next phase")
+                    Text(stringResource(R.string.settings_autostart))
                     Switch(checked = s.autoStartNext, onCheckedChange = { v -> vm.updateSettings { it.copy(autoStartNext = v) } })
                 }
             }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Haptics")
+                    Text(stringResource(R.string.settings_haptics))
                     Switch(checked = s.hapticsEnabled, onCheckedChange = { v -> vm.updateSettings { it.copy(hapticsEnabled = v) } })
                 }
             }
@@ -307,12 +322,26 @@ private fun DurationSlider(label: String, value: Int, range: IntRange, onChange:
             Text(label)
             Text("$local")
         }
+        val sliderLabel = stringResource(R.string.cd_duration, label, local)
         Slider(
             value = local.toFloat(),
             onValueChange = { local = it.toInt() },
             onValueChangeFinished = { onChange(local) },
             valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = range.last - range.first - 1
+            steps = range.last - range.first - 1,
+            modifier = Modifier.semantics { contentDescription = sliderLabel }
         )
     }
 }
+
+@Composable
+private fun phaseName(phase: TimerPhase): String = phaseName(phase.name)
+
+@Composable
+private fun phaseName(raw: String): String = stringResource(
+    when (raw) {
+        "SHORT_BREAK" -> R.string.phase_short_break
+        "LONG_BREAK" -> R.string.phase_long_break
+        else -> R.string.phase_focus
+    }
+)

@@ -3,6 +3,8 @@ import Charts
 
 struct WeatherDashboardView: View {
     @Bindable var viewModel: WeatherViewModel
+    @ScaledMetric(relativeTo: .largeTitle) private var tempSize: CGFloat = 52
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 64
 
     var body: some View {
         ScrollView {
@@ -17,7 +19,13 @@ struct WeatherDashboardView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
-                    Text("Updated \(bundle.fetchedAt.formatted(date: .abbreviated, time: .shortened)) · Open-Meteo")
+                    Text(
+                        String(
+                            format: String(localized: "Updated %@ · Open-Meteo"),
+                            locale: .current,
+                            bundle.fetchedAt.formatted(date: .abbreviated, time: .shortened)
+                        )
+                    )
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -35,16 +43,24 @@ struct WeatherDashboardView: View {
             HStack(alignment: .top, spacing: 16) {
                 Image(systemName: WeatherCode.symbol(for: bundle.current.weatherCode, isDay: bundle.current.isDay == 1))
                     .symbolRenderingMode(.hierarchical)
-                    .font(.system(size: 64))
+                    .font(.system(size: symbolSize))
                     .foregroundStyle(WeatherCode.tint(for: bundle.current.weatherCode))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading) {
                     Text(viewModel.displayTemp(bundle.current.temperature))
-                        .font(.system(size: 52, weight: .bold, design: .rounded))
+                        .font(.system(size: tempSize, weight: .bold, design: .rounded))
+                        .minimumScaleFactor(0.4)
+                        .lineLimit(1)
                     Text(WeatherCode.description(for: bundle.current.weatherCode))
                         .font(.title3)
                         .foregroundStyle(.secondary)
-                    Text("Feels like \(viewModel.displayTemp(bundle.current.apparentTemperature))")
+                    Text(
+                        String(
+                            format: String(localized: "Feels like %@"),
+                            locale: .current,
+                            viewModel.displayTemp(bundle.current.apparentTemperature)
+                        )
+                    )
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -55,8 +71,20 @@ struct WeatherDashboardView: View {
 
     private func metrics(_ bundle: WeatherBundle) -> some View {
         HStack(spacing: 12) {
-            MetricTile(icon: "humidity", title: "Humidity", value: "\(bundle.current.relativeHumidity)%")
-            MetricTile(icon: "wind", title: "Wind", value: String(format: "%.0f km/h", bundle.current.windSpeed))
+            MetricTile(
+                icon: "humidity",
+                title: String(localized: "Humidity"),
+                value: bundle.current.relativeHumidity.formatted(.number.locale(.autoupdatingCurrent)) + "%"
+            )
+            MetricTile(
+                icon: "wind",
+                title: String(localized: "Wind"),
+                value: String(
+                    format: String(localized: "%@ km/h"),
+                    locale: .current,
+                    bundle.current.windSpeed.formatted(.number.precision(.fractionLength(0)).locale(.autoupdatingCurrent))
+                )
+            )
         }
     }
 
@@ -68,19 +96,21 @@ struct WeatherDashboardView: View {
                     ForEach(bundle.nextHours.prefix(12)) { hour in
                         VStack(spacing: 6) {
                             Text(shortHour(hour.time))
-                                .font(.caption2)
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
                             Image(systemName: WeatherCode.symbol(for: hour.weatherCode))
                                 .foregroundStyle(WeatherCode.tint(for: hour.weatherCode))
+                                .accessibilityHidden(true)
                             Text(viewModel.displayTemp(hour.temperature))
                                 .font(.caption.weight(.semibold))
                             if let p = hour.precipChance {
-                                Text("\(p)%")
-                                    .font(.caption2)
+                                Text(p.formatted(.number.locale(.autoupdatingCurrent)) + "%")
+                                    .font(.caption)
                                     .foregroundStyle(.blue)
                             }
                         }
-                        .frame(width: 62)
+                        .frame(minWidth: 62, minHeight: 44)
+                        .accessibilityElement(children: .combine)
                         .padding(.vertical, 10)
                         .background(RoundedRectangle(cornerRadius: 14).fill(.ultraThinMaterial))
                     }
@@ -88,19 +118,20 @@ struct WeatherDashboardView: View {
             }
             Chart(bundle.nextHours.prefix(12)) { hour in
                 LineMark(
-                    x: .value("Hour", shortHour(hour.time)),
-                    y: .value("Temp", hour.temperature)
+                    x: .value(String(localized: "Hour"), shortHour(hour.time)),
+                    y: .value(String(localized: "Temp"), hour.temperature)
                 )
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(Color.accentColor)
                 AreaMark(
-                    x: .value("Hour", shortHour(hour.time)),
-                    y: .value("Temp", hour.temperature)
+                    x: .value(String(localized: "Hour"), shortHour(hour.time)),
+                    y: .value(String(localized: "Temp"), hour.temperature)
                 )
                 .foregroundStyle(Color.accentColor.opacity(0.15))
             }
             .frame(height: 140)
-            .accessibilityLabel("Hourly temperature chart")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Hourly temperature chart"))
         }
     }
 
@@ -139,16 +170,29 @@ struct WeatherDashboardView: View {
     }
 
     private func shortHour(_ iso: String) -> String {
-        // "2024-01-01T15:00" → "15:00"
-        if let t = iso.split(separator: "T").last { return String(t.prefix(5)) }
-        return iso
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        let stamp = String(iso.prefix(16))
+        guard let date = parser.date(from: stamp) else {
+            if let t = iso.split(separator: "T").last { return String(t.prefix(5)) }
+            return iso
+        }
+        let out = DateFormatter()
+        out.locale = .autoupdatingCurrent
+        out.timeStyle = .short
+        out.dateStyle = .none
+        return out.string(from: date)
     }
 
     private func shortDay(_ iso: String) -> String {
         let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         if let date = f.date(from: iso) {
             let out = DateFormatter()
+            out.locale = .autoupdatingCurrent
+            out.calendar = .autoupdatingCurrent
             out.setLocalizedDateFormatFromTemplate("EEE d")
             return out.string(from: date)
         }

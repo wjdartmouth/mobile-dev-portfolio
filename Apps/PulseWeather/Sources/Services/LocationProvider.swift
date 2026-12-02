@@ -39,7 +39,7 @@ final class LocationProvider: NSObject, ObservableObject {
 
     enum LocationFailure: LocalizedError {
         case denied
-        var errorDescription: String? { "Location permission denied." }
+        var errorDescription: String? { String(localized: "Location permission denied.") }
     }
 }
 

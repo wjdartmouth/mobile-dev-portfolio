@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -48,9 +49,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.jianwang.portfolio.syncnotes.R
 import com.jianwang.portfolio.syncnotes.data.NoteEntity
 import com.jianwang.portfolio.syncnotes.sync.SyncMode
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -74,7 +76,7 @@ fun NotesRoot(vm: NotesViewModel = viewModel()) {
         NavHost(nav, startDestination = "list", modifier = Modifier.padding(padding)) {
             composable("list") {
                 ListScreen(
-                    notes, mode, status.title,
+                    notes, mode, stringResource(status.labelRes),
                     onMode = vm::setMode,
                     onSync = vm::syncNow,
                     onAdd = { vm.startNew(); nav.navigate("edit") },
@@ -106,17 +108,17 @@ private fun ListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Sync Notes") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = onSync) {
-                        Icon(Icons.Default.Sync, contentDescription = "Sync now")
+                        Icon(Icons.Default.Sync, contentDescription = stringResource(R.string.cd_sync))
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, contentDescription = "New note")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_new))
             }
         }
     ) { padding ->
@@ -126,25 +128,28 @@ private fun ListScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(
                             if (mode == SyncMode.LOCAL_ONLY) Icons.Default.CloudOff else Icons.Default.Cloud,
-                            contentDescription = null
+                            contentDescription = stringResource(
+                                if (mode == SyncMode.LOCAL_ONLY) R.string.cd_local else R.string.cd_cloud
+                            )
                         )
+                        val statusLabel = stringResource(R.string.cd_status, statusTitle)
                         Text(statusTitle, fontWeight = FontWeight.Medium,
-                            modifier = Modifier.semantics { contentDescription = "Sync status $statusTitle" })
+                            modifier = Modifier.semantics { contentDescription = statusLabel })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = mode == SyncMode.LOCAL_ONLY,
                             onClick = { onMode(SyncMode.LOCAL_ONLY) },
-                            label = { Text("Local only") }
+                            label = { Text(stringResource(R.string.mode_local)) }
                         )
                         FilterChip(
                             selected = mode == SyncMode.FIRESTORE,
                             onClick = { onMode(SyncMode.FIRESTORE) },
-                            label = { Text("Firestore") }
+                            label = { Text(stringResource(R.string.mode_firestore)) }
                         )
                     }
                     Text(
-                        "Room always persists locally. Firestore sync is optional and disabled until google-services.json is added.",
+                        stringResource(R.string.mode_explainer),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -152,7 +157,7 @@ private fun ListScreen(
             }
             if (notes.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No notes yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -172,20 +177,23 @@ private fun NoteCard(
     onDelete: (NoteEntity) -> Unit,
     onPin: (NoteEntity) -> Unit
 ) {
-    val fmt = remember { SimpleDateFormat("MMM d · HH:mm", Locale.getDefault()) }
+    val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, java.util.Locale.getDefault()) }
     Card(Modifier.fillMaxWidth().clickable { onOpen(note) }) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(note.title, fontWeight = FontWeight.SemiBold)
                 Text(note.body.take(80), style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                Text("rev ${note.revision} · ${fmt.format(Date(note.updatedAt))}", style = MaterialTheme.typography.labelSmall)
+                Text(
+                    stringResource(R.string.rev_line, note.revision, fmt.format(Date(note.updatedAt))),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             IconButton(onClick = { onPin(note) }) {
-                Icon(Icons.Default.PushPin, contentDescription = if (note.isPinned) "Unpin" else "Pin",
+                Icon(Icons.Default.PushPin, contentDescription = stringResource(if (note.isPinned) R.string.cd_unpin else R.string.cd_pin),
                     tint = if (note.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = { onDelete(note) }) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete ${note.title}")
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete, note.title))
             }
         }
     }
@@ -197,14 +205,14 @@ private fun EditorScreen(vm: NotesViewModel, onBack: () -> Unit, onSaved: () -> 
     val editor by vm.editor.collectAsState()
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TopAppBar(
-            title = { Text(if (editor.id == null) "New note" else "Edit note") },
-            navigationIcon = { TextButton(onClick = onBack) { Text("Close") } },
+            title = { Text(stringResource(if (editor.id == null) R.string.new_note else R.string.edit_note)) },
+            navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.close)) } },
             actions = {
-                TextButton(onClick = vm::togglePinEditor) { Text(if (editor.pinned) "Unpin" else "Pin") }
-                TextButton(onClick = { vm.save(onSaved) }) { Text("Save") }
+                TextButton(onClick = vm::togglePinEditor) { Text(stringResource(if (editor.pinned) R.string.cd_unpin else R.string.cd_pin)) }
+                TextButton(onClick = { vm.save(onSaved) }) { Text(stringResource(R.string.save)) }
             }
         )
-        OutlinedTextField(editor.title, vm::updateTitle, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(editor.body, vm::updateBody, label = { Text("Body") }, modifier = Modifier.fillMaxWidth().height(240.dp))
+        OutlinedTextField(editor.title, vm::updateTitle, label = { Text(stringResource(R.string.field_title)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(editor.body, vm::updateBody, label = { Text(stringResource(R.string.field_body)) }, modifier = Modifier.fillMaxWidth().height(240.dp))
     }
 }
