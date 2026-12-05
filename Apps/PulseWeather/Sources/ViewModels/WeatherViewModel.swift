@@ -25,11 +25,12 @@ final class WeatherViewModel {
     init(
         api: any WeatherServing = OpenMeteoClient(),
         cache: WeatherCache = .shared,
-        location: LocationProvider = LocationProvider()
+        location: LocationProvider? = nil
     ) {
         self.api = api
         self.cache = cache
-        self.location = location
+        // LocationProvider is @MainActor. A default argument would be evaluated off the actor.
+        self.location = location ?? LocationProvider()
     }
 
     func bootstrap() async {

@@ -20,8 +20,9 @@ final class NotesListViewModel {
         var descriptor = FetchDescriptor<Note>(
             predicate: #Predicate { $0.isDeleted == false },
             sortBy: [
-                SortDescriptor(\.isPinned, order: .reverse),
-                SortDescriptor(\.updatedAt, order: .reverse)
+                // Foundation.SortDescriptor(Bool) requires NSObject. These are SwiftData sorts.
+                SwiftData.SortDescriptor(\.isPinned, order: .reverse),
+                SwiftData.SortDescriptor(\.updatedAt, order: .reverse)
             ]
         )
         let all = (try? modelContext.fetch(descriptor)) ?? []
