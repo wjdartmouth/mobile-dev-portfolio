@@ -48,6 +48,9 @@ jobs:
           - app: LedgerLite
             scheme: LedgerLiteUI
             action: test
+          - app: PulseWeather
+            scheme: PulseWeatherUI
+            action: test
     steps:
       - name: Checkout
         uses: actions/checkout@v4
