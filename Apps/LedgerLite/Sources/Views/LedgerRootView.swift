@@ -68,6 +68,7 @@ struct LedgerRootView: View {
             }
             .onAppear { viewModel.attach(context: modelContext) }
         }
+        .accessibilityIdentifier("ledger-root")
     }
 
     private var summarySection: some View {

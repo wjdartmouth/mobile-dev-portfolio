@@ -11,6 +11,6 @@ class LedgerLiteApp : Application() {
     override fun onCreate() {
         super.onCreate()
         database = AppDatabase.get(this)
-        CoroutineScope(Dispatchers.IO).launch { SeedData.seedIfEmpty(database) }
+        CoroutineScope(Dispatchers.IO).launch { SeedData.seedIfEmpty(this@LedgerLiteApp, database) }
     }
 }

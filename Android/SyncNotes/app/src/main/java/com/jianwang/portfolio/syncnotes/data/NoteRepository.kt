@@ -24,12 +24,12 @@ class NoteRepository(
 
     suspend fun accountStatus(): AccountSyncStatus = sync.accountStatus()
 
-    suspend fun upsert(title: String, body: String, existingId: String?, pinned: Boolean): NoteEntity {
+    suspend fun upsert(title: String, body: String, existingId: String?, pinned: Boolean, untitled: String): NoteEntity {
         val now = System.currentTimeMillis()
         val existing = existingId?.let { dao.get(it) }
         val note = NoteEntity(
             id = existing?.id ?: UUID.randomUUID().toString(),
-            title = title.ifBlank { "Untitled" },
+            title = title.ifBlank { untitled },
             body = body,
             createdAt = existing?.createdAt ?: now,
             updatedAt = now,
@@ -53,8 +53,8 @@ class NoteRepository(
         sync.delete(note.id)
     }
 
-    suspend fun togglePin(note: NoteEntity) {
-        upsert(note.title, note.body, note.id, !note.isPinned)
+    suspend fun togglePin(note: NoteEntity, untitled: String) {
+        upsert(note.title, note.body, note.id, !note.isPinned, untitled)
     }
 
     /**

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -213,6 +212,12 @@ private fun EditorScreen(vm: NotesViewModel, onBack: () -> Unit, onSaved: () -> 
             }
         )
         OutlinedTextField(editor.title, vm::updateTitle, label = { Text(stringResource(R.string.field_title)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(editor.body, vm::updateBody, label = { Text(stringResource(R.string.field_body)) }, modifier = Modifier.fillMaxWidth().height(240.dp))
+        OutlinedTextField(
+            editor.body,
+            vm::updateBody,
+            label = { Text(stringResource(R.string.field_body)) },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 6
+        )
     }
 }

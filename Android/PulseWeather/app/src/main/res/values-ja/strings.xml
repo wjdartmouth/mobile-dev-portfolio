@@ -16,6 +16,7 @@
     <string name="forecast_7">7日間の予報</string>
     <string name="cd_hourly_chart">1時間ごとの気温のグラフ</string>
     <string name="error_search">検索に失敗しました</string>
+    <string name="error_empty_query">検索する都市名を入力してください。</string>
     <string name="error_location">位置情報の許可がないか、現在地を取得できません</string>
     <string name="current_location">現在地</string>
     <string name="error_network">ネットワークエラー</string>

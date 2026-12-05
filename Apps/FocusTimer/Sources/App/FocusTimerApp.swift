@@ -14,8 +14,11 @@ struct FocusTimerApp: App {
             fatalError("Failed to create ModelContainer: \(error)")
         }
 
-        Task { @MainActor in
-            _ = await NotificationService.shared.requestAuthorization()
+        // Screenshot captures pass this so the system alert does not cover the timer.
+        if !ProcessInfo.processInfo.arguments.contains("-SkipNotificationPrompt") {
+            Task { @MainActor in
+                _ = await NotificationService.shared.requestAuthorization()
+            }
         }
     }
 

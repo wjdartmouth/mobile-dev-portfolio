@@ -17,13 +17,6 @@ interface JournalDao {
     @Query("SELECT * FROM journal_entries ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<JournalEntry>>
 
-    @Query("""
-        SELECT * FROM journal_entries
-        WHERE title LIKE '%' || :q || '%' OR note LIKE '%' || :q || '%' OR placeLabel LIKE '%' || :q || '%'
-        ORDER BY createdAt DESC
-    """)
-    fun search(q: String): Flow<List<JournalEntry>>
-
     @Query("SELECT * FROM journal_entries WHERE id = :id LIMIT 1")
     suspend fun get(id: String): JournalEntry?
 

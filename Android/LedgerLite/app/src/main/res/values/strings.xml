@@ -29,4 +29,13 @@
     <string name="error_title">Title is required</string>
     <string name="error_amount">Enter a valid amount</string>
     <string name="row_meta">%1$s · %2$s</string>
+    <string name="share_chooser">Share CSV</string>
+    <string name="export_subject">Ledger Lite export</string>
+    <string name="seed_grocery">Grocery run</string>
+    <string name="seed_metro">Metro card</string>
+    <string name="seed_rent">Rent share</string>
+    <string name="seed_rent_note">Nov</string>
+    <string name="seed_cinema">Cinema</string>
+    <string name="seed_pharmacy">Pharmacy</string>
+    <string name="seed_headphones">Headphones</string>
 </resources>

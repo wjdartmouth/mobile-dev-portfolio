@@ -50,6 +50,21 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
+  LedgerLiteUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: LedgerLite
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.jianwang.portfolio.ledgerlite.uitests
+        TEST_TARGET_NAME: LedgerLite
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
 schemes:
   LedgerLite:
     build:
@@ -62,3 +77,14 @@ schemes:
       config: Debug
       targets:
         - name: LedgerLiteTests
+  LedgerLiteUI:
+    build:
+      targets:
+        LedgerLite: [run, test]
+        LedgerLiteUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: LedgerLiteUITests

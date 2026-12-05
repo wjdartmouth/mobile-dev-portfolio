@@ -3,14 +3,16 @@ package com.jianwang.portfolio.pulseweather.data
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class WeatherApi {
     suspend fun searchCities(query: String): List<GeoResult> = withContext(Dispatchers.IO) {
         val q = query.trim()
-        require(q.isNotEmpty()) { "Enter a city name" }
-        val url = "https://geocoding-api.open-meteo.com/v1/search?name=${URLEncoder.encode(q, "UTF-8")}&count=8&language=en&format=json"
+        require(q.isNotEmpty())
+        val language = if (Locale.getDefault().language == "ja") "ja" else "en"
+        val url = "https://geocoding-api.open-meteo.com/v1/search?name=${URLEncoder.encode(q, "UTF-8")}&count=8&language=$language&format=json"
         val body = httpGet(url)
         OpenMeteoDecoding.decodeCities(body)
     }

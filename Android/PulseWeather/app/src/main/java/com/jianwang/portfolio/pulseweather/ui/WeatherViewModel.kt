@@ -62,11 +62,22 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun search() {
         viewModelScope.launch {
+            val app = getApplication<Application>()
+            if (_query.value.isBlank()) {
+                _results.value = emptyList()
+                _ui.value = WeatherUi.Error(app.getString(R.string.error_empty_query), cache.load(), useF)
+                return@launch
+            }
             try {
                 _results.value = api.searchCities(_query.value)
             } catch (e: Exception) {
                 _results.value = emptyList()
-                _ui.value = WeatherUi.Error(e.message ?: getApplication<Application>().getString(R.string.error_search), cache.load(), useF)
+                val message = if (e is IllegalArgumentException) {
+                    app.getString(R.string.error_empty_query)
+                } else {
+                    e.message ?: app.getString(R.string.error_search)
+                }
+                _ui.value = WeatherUi.Error(message, cache.load(), useF)
             }
         }
     }

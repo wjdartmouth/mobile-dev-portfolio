@@ -21,6 +21,11 @@ enum WeatherAPIError: LocalizedError {
     }
 }
 
+/// Open-Meteo place names follow this code. Japanese UI asks for `ja`; anything else stays `en`.
+func geocodingLanguage(languageCode: String? = Locale.current.language.languageCode?.identifier) -> String {
+    languageCode == "ja" ? "ja" : "en"
+}
+
 struct OpenMeteoClient: WeatherServing {
     private let session: URLSession
 
@@ -36,7 +41,7 @@ struct OpenMeteoClient: WeatherServing {
         components.queryItems = [
             URLQueryItem(name: "name", value: trimmed),
             URLQueryItem(name: "count", value: "8"),
-            URLQueryItem(name: "language", value: "en"),
+            URLQueryItem(name: "language", value: geocodingLanguage()),
             URLQueryItem(name: "format", value: "json")
         ]
         guard let url = components.url else { throw WeatherAPIError.badURL }

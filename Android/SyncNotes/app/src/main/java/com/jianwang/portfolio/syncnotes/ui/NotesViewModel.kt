@@ -84,12 +84,16 @@ class NotesViewModel(app: Application) : AndroidViewModel(app) {
     fun save(onDone: () -> Unit) {
         viewModelScope.launch {
             val e = _editor.value
-            repo.upsert(e.title, e.body, e.id, e.pinned)
+            repo.upsert(e.title, e.body, e.id, e.pinned, getApplication<Application>().getString(R.string.untitled))
             onDone()
         }
     }
 
     fun delete(note: NoteEntity) { viewModelScope.launch { repo.delete(note) } }
-    fun togglePin(note: NoteEntity) { viewModelScope.launch { repo.togglePin(note) } }
+    fun togglePin(note: NoteEntity) {
+        viewModelScope.launch {
+            repo.togglePin(note, getApplication<Application>().getString(R.string.untitled))
+        }
+    }
     fun clearMessage() { _message.value = null }
 }

@@ -7,15 +7,6 @@ enum class SyncMode { LOCAL_ONLY, FIRESTORE }
 enum class AccountSyncStatus {
     CHECKING, AVAILABLE, NO_ACCOUNT, DISABLED, FAILED;
 
-    val title: String
-        get() = when (this) {
-            CHECKING -> "Checking…"
-            AVAILABLE -> "Cloud ready"
-            NO_ACCOUNT -> "Sign-in required"
-            DISABLED -> "Local only"
-            FAILED -> "Sync unavailable"
-        }
-
     val labelRes: Int
         get() = when (this) {
             CHECKING -> R.string.status_checking
