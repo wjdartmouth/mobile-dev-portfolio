@@ -75,7 +75,7 @@ xcodebuild test \
 
 Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, `SyncNotes`, and `SpotJournal`. For the Ledger Lite UI smoke test, use `-scheme LedgerLiteUI` in `Apps/LedgerLite`. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
 
-The exact simulator name is whatever `select-iphone-simulator.py` prints on that Mac. This Linux checkout cannot run `xcodebuild`, so this document does not invent one.
+On 5 Dec 2026, `macos-15` with Xcode 16.4 (16F6) selected **iPhone 17 Pro Max**, **iOS 26.2**, UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`. Runs [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) and [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) completed the five domain-test jobs and the Ledger Lite UI smoke test. The first of those runs also saved Focus Timer, Spot Journal, and Ledger Lite screenshots. Pulse Weather and Sync Notes failed to compile as app targets in that screenshot job. `main` later fixed those two builds and moved capture to `.github/workflows/ios-screenshots.yml`, which is `workflow_dispatch` only and has not been run. A Linux checkout cannot run `xcodebuild`.
 
 ### Android UI smoke test (not in CI)
 
