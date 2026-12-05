@@ -77,6 +77,8 @@ User-visible strings live in `Localizable.xcstrings` (and `InfoPlist.xcstrings` 
 
 Dates and numbers that the UI already shows use the device locale (`DateFormatter` / `formatted`, `DateFormat`, `NumberFormat`). iOS money uses the device currency. Android ledger amounts stay USD cents and only the presentation pattern follows the locale. CSV text and the timer’s `1:05` / `1h 01m` tokens stay stable so the domain tests keep their assertions. Weather condition *words* are localized in the UI; the Android `weatherLabel()` function stays English because the unit test calls it.
 
+The complete Sync Notes conflict policy and cloud enablement guide is [sync-notes-sync.md](sync-notes-sync.md).
+
 ## Related
 
 - Root [README.md](../README.md)
