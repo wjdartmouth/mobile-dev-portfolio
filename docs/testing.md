@@ -75,7 +75,7 @@ xcodebuild test \
 
 Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, `SyncNotes`, and `SpotJournal`. For the Ledger Lite UI smoke test, use `-scheme LedgerLiteUI` in `Apps/LedgerLite`. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
 
-The exact simulator name is whatever `select-iphone-simulator.py` prints on that Mac. This Linux checkout cannot run `xcodebuild`, so this document does not invent one.
+On 5 Dec 2026 the pull-request run [47464323373](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47464323373) selected **iPhone 17 Pro Max**, **iOS 26.2**, UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`, with Xcode 16.4 (16F6) on `macos-15`. The Focus Timer, Pulse Weather, Ledger Lite, Sync Notes, and Ledger Lite UI jobs completed successfully. The Spot Journal test job was cancelled before it finished. A Linux checkout cannot run `xcodebuild`.
 
 ### Android UI smoke test (not in CI)
 
