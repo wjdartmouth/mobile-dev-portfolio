@@ -18,6 +18,8 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 
 ## Success criteria (March 2027 checklist)
 
+**5 Dec 2026 — Sync Notes sync documentation:** Added [docs/sync-notes-sync.md](docs/sync-notes-sync.md) with the local-first flow, deterministic revision/timestamp conflict policy, CloudKit setup, Firebase setup, and interview talking points.
+
 - [ ] All five iOS apps open via XcodeGen, build, and run on simulator with your Team
 - [x] All five Android apps `assembleDebug` green in CI (unsigned `assembleRelease` still open)
 - [x] Unit tests for domain logic on both platforms for all 5 apps (Spot Journal added 5 Dec 2026)
@@ -27,7 +29,7 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 - [x] Real app icons (iOS 1024 set + Android adaptive mipmaps). Android emulator screenshots are in `docs/screenshots/` (5 Dec 2026). iOS simulator screenshots depend on the `macos-15` job
 - [x] Japanese + English strings for the user-visible copy in all five apps
 - [x] Accessibility pass in code (labels, Dynamic Type / font scale, hit targets) plus [docs/accessibility.md](docs/accessibility.md). A device VoiceOver / TalkBack pass is still open
-- [ ] Sync Notes cloud path documented with a 5-minute enable guide (CloudKit / Firebase)
+- [x] Sync Notes cloud path documented with a 5-minute enable guide (CloudKit / Firebase)
 - [ ] Root README + this roadmap + per-app READMEs current; sample interview Q&A added
 - [ ] Optional 6th “sophisticated” app (or major module) demonstrating senior-leaning depth
 - [ ] Public repo looks actively maintained (weekly commits through the freeze)
@@ -189,7 +191,7 @@ If a week slips, prefer closing a quality debt over starting a new feature.
 - [ ] Macrobenchmark / Instruments notes in `docs/performance.md`  
 - [x] App icon set + adaptive icons (2 Dec 2026)
 - [x] Accessibility checklist — code plus [docs/accessibility.md](docs/accessibility.md). 5 Dec 2026 added an emulator font-scale check and a TalkBack service bind. VoiceOver, Dynamic Type, and a TalkBack gesture pass are still open
-- [ ] Conflict-resolution diagram for Sync Notes  
+- [x] Conflict-resolution diagram for Sync Notes  
 - [ ] 6th sophisticated app (see Phase 2)
 
 ### Nice to have (post-freeze or stretch)
