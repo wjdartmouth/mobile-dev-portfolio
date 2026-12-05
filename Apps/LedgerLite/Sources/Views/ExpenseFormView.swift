@@ -33,7 +33,7 @@ struct ExpenseFormView: View {
                     } else {
                         Picker("Category", selection: $viewModel.selectedCategory) {
                             ForEach(categories, id: \.id) { category in
-                                Label(category.name, systemImage: category.symbol).tag(Optional(category))
+                                Label(CategoryCopy.name(category.name), systemImage: category.symbol).tag(Optional(category))
                             }
                         }
                         .accessibilityLabel("Category picker")

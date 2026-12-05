@@ -14,7 +14,7 @@ final class JournalEntry {
     var placeName: String?
     @Attribute(.externalStorage) var photoData: Data?
 
-    var hasCoordinate: Bool { latitude != nil && longitude != nil }
+    var hasCoordinate: Bool { JournalPin.hasCoordinate(latitude: latitude, longitude: longitude) }
 
     var coordinate: CLLocationCoordinate2D? {
         guard let latitude, let longitude else { return nil }

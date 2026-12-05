@@ -1,22 +1,5 @@
 import Foundation
 import SwiftData
-import SwiftUI
-
-enum JournalSort: String, CaseIterable, Identifiable {
-    case newest
-    case oldest
-    case title
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .newest: return String(localized: "Newest")
-        case .oldest: return String(localized: "Oldest")
-        case .title: return String(localized: "Title")
-        }
-    }
-}
 
 @MainActor
 @Observable
@@ -34,26 +17,12 @@ final class JournalListViewModel {
 
     func reload() {
         guard let modelContext else { return }
-        var descriptor = FetchDescriptor<JournalEntry>()
-        switch sort {
-        case .newest:
-            descriptor.sortBy = [SortDescriptor(\.createdAt, order: .reverse)]
-        case .oldest:
-            descriptor.sortBy = [SortDescriptor(\.createdAt, order: .forward)]
-        case .title:
-            descriptor.sortBy = [SortDescriptor(\.title, order: .forward)]
-        }
+        let descriptor = FetchDescriptor<JournalEntry>()
         let all = (try? modelContext.fetch(descriptor)) ?? []
-        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if q.isEmpty {
-            entries = all
-        } else {
-            entries = all.filter {
-                $0.title.lowercased().contains(q)
-                    || $0.note.lowercased().contains(q)
-                    || ($0.placeName?.lowercased().contains(q) ?? false)
-            }
+        let matched = all.filter {
+            JournalQuery.matches(title: $0.title, note: $0.note, placeName: $0.placeName, query: searchText)
         }
+        entries = JournalQuery.ordered(matched, by: sort, createdAt: \.createdAt, title: \.title)
     }
 
     func delete(_ entry: JournalEntry) {

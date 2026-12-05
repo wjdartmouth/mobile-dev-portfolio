@@ -28,4 +28,5 @@
     <string name="sync_finished">Sync finished (%1$s)</string>
     <string name="cd_cloud">Cloud sync</string>
     <string name="cd_local">Local only</string>
+    <string name="untitled">Untitled</string>
 </resources>

@@ -10,7 +10,7 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 | `Android/<App>/` | Standalone Gradle project (`./gradlew` lives in that folder). |
 | `docs/` | Architecture, testing commands, the accessibility checklist, screenshot folders. |
 | `.github/workflows/android.yml` | Android `assembleDebug` + unit tests for all five apps. |
-| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for four apps, unsigned `xcodebuild build` for Spot Journal. |
+| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus a Ledger Lite UI smoke scheme and a screenshot job. |
 
 Package names stay `com.jianwang.portfolio.*`.
 
@@ -38,7 +38,7 @@ xcodebuild test \
   CODE_SIGN_IDENTITY=""
 ```
 
-GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild build` because it has no XCTest target. See [docs/testing.md](docs/testing.md).
+GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild test` (`SpotJournalTests`). Ledger Lite’s UI smoke test is scheme `LedgerLiteUI`, separate from the logic tests. See [docs/testing.md](docs/testing.md).
 
 ## Android
 
@@ -49,7 +49,7 @@ cd Android/FocusTimer   # or SpotJournal / PulseWeather / LedgerLite / SyncNotes
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
-Spot Journal has no domain unit tests yet. `testDebugUnitTest` still succeeds there (zero tests) so the CI matrix can build every app.
+Spot Journal’s domain tests run in the same `testDebugUnitTest` task as the other apps. Focus Timer also has `connectedDebugAndroidTest`, which needs an emulator and is not part of CI.
 
 ## Do not commit
 

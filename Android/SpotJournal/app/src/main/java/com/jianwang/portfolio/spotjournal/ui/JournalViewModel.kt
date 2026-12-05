@@ -9,13 +9,14 @@ import com.jianwang.portfolio.spotjournal.SpotJournalApp
 import com.jianwang.portfolio.spotjournal.data.JournalEntry
 import com.jianwang.portfolio.spotjournal.data.LocationHelper
 import com.jianwang.portfolio.spotjournal.data.PhotoStore
+import com.jianwang.portfolio.spotjournal.domain.JournalDraft
+import com.jianwang.portfolio.spotjournal.domain.JournalQuery
 import java.util.UUID
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -32,7 +33,6 @@ data class EditorState(
     val error: String? = null
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class JournalViewModel(app: Application) : AndroidViewModel(app) {
     private val dao = (app as SpotJournalApp).database.journal()
     private val photos = PhotoStore(app)
@@ -41,8 +41,8 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
     private val query = MutableStateFlow("")
     val searchQuery: StateFlow<String> = query.asStateFlow()
 
-    val entries = query.flatMapLatest { q ->
-        if (q.isBlank()) dao.observeAll() else dao.search(q.trim())
+    val entries = combine(dao.observeAll(), query) { all, raw ->
+        JournalQuery.filter(all, raw, { it.title }, { it.note }, { it.placeLabel })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _editor = MutableStateFlow(EditorState())
@@ -103,7 +103,7 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
     fun save(onDone: () -> Unit) {
         viewModelScope.launch {
             val e = _editor.value
-            if (e.title.isBlank() && e.note.isBlank() && e.photoPath == null) {
+            if (!JournalDraft.canSave(e.title, e.note, e.photoPath != null)) {
                 _editor.value = e.copy(error = getApplication<Application>().getString(R.string.error_empty))
                 return@launch
             }
@@ -114,7 +114,7 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
             dao.upsert(
                 JournalEntry(
                     id = id,
-                    title = e.title.ifBlank { getApplication<Application>().getString(R.string.untitled_spot) },
+                    title = JournalDraft.resolvedTitle(e.title, getApplication<Application>().getString(R.string.untitled_spot)),
                     note = e.note,
                     photoPath = e.photoPath,
                     latitude = e.latitude,

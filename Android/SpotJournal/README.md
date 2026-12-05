@@ -12,5 +12,7 @@ Photo + note + map-pin journal. Uses Room, Photo Picker / Camera, Fused Location
 Android Studio → Open → `Android/SpotJournal`
 
 ```bash
-cd Android/SpotJournal && ./gradlew :app:assembleDebug
+cd Android/SpotJournal && ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
+
+Screenshots from AVD `portfolio_api34` (5 Dec 2026): [`docs/screenshots/spot-journal/`](../../docs/screenshots/spot-journal/).

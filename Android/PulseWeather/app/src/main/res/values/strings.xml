@@ -16,6 +16,7 @@
     <string name="forecast_7">7-day forecast</string>
     <string name="cd_hourly_chart">Hourly temperature chart</string>
     <string name="error_search">Search failed</string>
+    <string name="error_empty_query">Enter a city name to search.</string>
     <string name="error_location">Location permission or fix unavailable</string>
     <string name="current_location">Current location</string>
     <string name="error_network">Network error</string>

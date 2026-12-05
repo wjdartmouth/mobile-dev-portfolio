@@ -23,7 +23,7 @@ final class EntryEditorViewModel {
     private let locationService: LocationService
 
     var canSave: Bool {
-        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        JournalDraft.canSave(title: title)
     }
 
     var isEditing: Bool { existing != nil }
@@ -90,8 +90,8 @@ final class EntryEditorViewModel {
         isSaving = true
         defer { isSaving = false }
 
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedTitle = JournalDraft.normalizedTitle(title)
+        let trimmedNote = JournalDraft.normalizedNote(note)
 
         if let existing {
             existing.title = trimmedTitle

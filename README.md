@@ -22,7 +22,7 @@ Five production-shaped apps, each implemented on **iOS (SwiftUI)** and **Android
 | **構成** | 同一コンセプトのアプリを **iOS 5本 + Android 5本**（計10プロジェクト） |
 | **技術** | iOS: Swift / SwiftUI / SwiftData / WidgetKit など · Android: Kotlin / Compose / Room / Glance など |
 | **方針** | デモ止まりではなく、永続化・同期・オフライン・日英の文言・アクセシビリティ・テスト／CI まで段階的に厚くする |
-| **テスト / CI** | Android は単体テスト + `assembleDebug` の CI。iOS は未署名シミュレータで XCTest（4アプリ）と Spot Journal のビルド CI（2026-11-30）。実機署名は Mac 上の Team ID が必要 |
+| **テスト / CI** | Android は 5 アプリの単体テスト + `assembleDebug`（Spot Journal を含む）。iOS は未署名シミュレータで XCTest（5 アプリのドメイン）と Ledger Lite の UI スモーク。実機署名は Mac 上の Team ID が必要 |
 | **ロードマップ** | 詳細は [ROADMAP.md](ROADMAP.md)（2026年11月 → 2027年3月） |
 
 コードをそのままクローンして Xcode / Android Studio で動かせます。CloudKit・Firebase・実機署名など環境依存の部分は各 README に正直に書いてあります。
@@ -84,7 +84,7 @@ Per-app feature READMEs live next to the source (both platforms).
 | CSV / share sheet export | | | | ✅ | |
 | CloudKit sync layer | | | | | ✅ |
 | Accessibility + Dark Mode | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Unit tests (domain) | ✅ cycle + duration | | ✅ Open-Meteo decode | ✅ filter, totals, CSV | ✅ last-write-wins |
+| Unit tests (domain) | ✅ cycle + duration | ✅ save, search, pin, photo scale | ✅ Open-Meteo decode | ✅ filter, totals, CSV | ✅ last-write-wins |
 
 ### Android (Kotlin · Jetpack Compose · minSdk 26 · targetSdk 34)
 
@@ -101,7 +101,7 @@ Per-app feature READMEs live next to the source (both platforms).
 | CSV share via Intent | | | | ✅ | |
 | Optional Firestore sync | | | | | ✅ (off by default) |
 | Material 3 + contentDescriptions | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Unit tests (domain, JVM) | ✅ cycle + duration | | ✅ Open-Meteo decode | ✅ filter, totals, CSV | ✅ last-write-wins |
+| Unit tests (domain, JVM) | ✅ cycle + duration | ✅ save, search, pin | ✅ Open-Meteo decode | ✅ filter, totals, CSV | ✅ last-write-wins |
 
 Cross-cutting details: [docs/architecture.md](docs/architecture.md).
 
@@ -128,7 +128,7 @@ App entry → ViewModels → Services (protocols) → Persistence / Network
 
 Interview angle: explain *why* Pulse Weather uses a file cache instead of SwiftData/Room, and *why* Sync Notes stays usable with cloud disabled.
 
-Domain rules that hiring loops like to probe now have direct tests on both platforms: Focus Timer’s phase cycle and duration formatting, Pulse Weather’s Open-Meteo decoding and WMO copy, Ledger Lite’s filters / totals / category buckets / CSV, and Sync Notes’ revision-then-`updatedAt` merge. Commands are in [docs/testing.md](docs/testing.md). Android CI runs `assembleDebug` and those unit tests for all five apps. iOS CI runs the same four XCTest bundles on an unsigned simulator, and compiles Spot Journal. Spot Journal still has no unit tests on either platform.
+Domain rules that hiring loops like to probe now have direct tests on both platforms: Focus Timer’s phase cycle and duration formatting, Spot Journal’s save / search / pin rules (and the iOS photo longest-side fit), Pulse Weather’s Open-Meteo decoding and WMO copy, Ledger Lite’s filters / totals / category buckets / CSV, and Sync Notes’ revision-then-`updatedAt` merge. The two Spot Journal save rules are not the same: iOS requires a trimmed title, and Android accepts a title, a note, or a photo. Commands are in [docs/testing.md](docs/testing.md). Android CI runs `assembleDebug` and those unit tests for all five apps. iOS CI runs the five XCTest bundles on an unsigned simulator, plus a separate Ledger Lite UI smoke scheme. This Linux checkout cannot run `xcodebuild`.
 
 ---
 
@@ -185,18 +185,47 @@ Deeper bullets live in each app’s README (`Interview talking points` sections 
 
 ---
 
+## Screenshots
+
+Android frames below were taken with `adb exec-out screencap` from a running debug build. They are not mockups.
+
+| | |
+|--|--|
+| **AVD** | `portfolio_api34` |
+| **Device profile** | `pixel_6` (Google) |
+| **System image** | `system-images;android-34;google_apis;x86_64` |
+| **Reported model** | `sdk_gphone64_x86_64`, Android 14, API 34, ABI `x86_64` |
+| **Host** | Linux cloud VM with KVM. Emulator 37.3.10.0, `-gpu swiftshader_indirect`, no window |
+| **Size** | 1080×2400 |
+
+English (`en-US` app locale) and Japanese (`ja-JP` app locale) are both in each folder. `android-en-font-1.3.png` is font scale 1.3, not a display-size change.
+
+| App | English | Japanese |
+|-----|---------|----------|
+| Focus Timer | [android-en.png](docs/screenshots/focus-timer/android-en.png) | [android-ja.png](docs/screenshots/focus-timer/android-ja.png) |
+| Spot Journal | [android-en.png](docs/screenshots/spot-journal/android-en.png) | [android-ja.png](docs/screenshots/spot-journal/android-ja.png) |
+| Pulse Weather | [android-en.png](docs/screenshots/pulse-weather/android-en.png) | [android-ja.png](docs/screenshots/pulse-weather/android-ja.png) |
+| Ledger Lite | [android-en.png](docs/screenshots/ledger-lite/android-en.png) | [android-ja.png](docs/screenshots/ledger-lite/android-ja.png) |
+| Sync Notes | [android-en.png](docs/screenshots/sync-notes/android-en.png) | [android-ja.png](docs/screenshots/sync-notes/android-ja.png) |
+
+![Focus Timer, English, AVD portfolio_api34](docs/screenshots/focus-timer/android-en.png)
+
+![Ledger Lite, Japanese, AVD portfolio_api34](docs/screenshots/ledger-lite/android-ja.png)
+
+iOS screenshots are not in this commit. The `iOS screenshots` job in [`.github/workflows/ios.yml`](.github/workflows/ios.yml) builds each app on `macos-15`, installs it on the iPhone chosen by [`.github/scripts/select-iphone-simulator.py`](.github/scripts/select-iphone-simulator.py), and uploads PNGs. That job replaces entitlements with [`.github/scripts/empty.entitlements`](.github/scripts/empty.entitlements) so the unsigned simulator can install Focus Timer and Sync Notes. The product projects still ship their real entitlements. This Linux VM did not run `xcodebuild`, and no iOS image was invented to fill the gap.
+
 ## Honest limitations
 
 | Topic | Reality |
 |-------|---------|
-| **iOS build verification** | GitHub Actions (`.github/workflows/ios.yml`) on `macos-15` runs unsigned simulator CI: XCTest for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes, and `xcodebuild build` for Spot Journal. Those four test actions compile the logic-test bundles, so the app target and the Focus Timer widget are not signed or installed. Device runs and App Store signing still use a Team ID on a Mac. |
-| **Android build verification** | GitHub Actions runs `assembleDebug` and `testDebugUnitTest` for all five apps. Emulator/device UX still needs human QA screenshots. |
+| **iOS build verification** | GitHub Actions (`.github/workflows/ios.yml`) on `macos-15` runs unsigned simulator CI: XCTest for all five apps, plus a separate Ledger Lite UI smoke scheme. The domain-test actions compile the logic-test bundles, so those app targets and the Focus Timer widget are not signed or installed. The UI scheme installs Ledger Lite. Device runs and App Store signing still use a Team ID on a Mac. This Linux agent VM did not run `xcodebuild`. |
+| **Android build verification** | On 5 Dec 2026, `testDebugUnitTest` passed locally for all five apps (OpenJDK 17.0.21.1, compile SDK 34, build-tools 34.0.0). GitHub Actions runs the same `assembleDebug` and `testDebugUnitTest` tasks. Focus Timer’s instrumentation smoke test passed on the emulator below; it is not in that CI job. |
 | **App icons** | Each app has a committed icon: iOS 1024 pt default, dark, and tinted PNGs, plus Android adaptive foreground / background / monochrome mipmaps. They are original geometric marks (timer arc, map pin, sun and pulse, ledger, overlapping notes), not a trademark. |
 | **Widgets / Live Activities** | Need correct signing, App Groups, and (for Live Activities) capable hardware. |
 | **CloudKit (Sync Notes iOS)** | Requires Apple Developer Program + iCloud container. Local fallback is the default demo path. |
 | **Firebase (Sync Notes Android)** | Off by default. Enabling needs your own Firebase project + `google-services.json` (never commit secrets). |
-| **Screenshots** | Folders under [`docs/screenshots/`](docs/screenshots/) are ready; drop device PNGs before applications. |
-| **Tests / CI** | Android unit tests and an `assembleDebug` matrix are on GitHub Actions. iOS XCTest and an unsigned simulator compile are on GitHub Actions too (see [docs/testing.md](docs/testing.md)). XCTest and JUnit cover domain logic for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes. Spot Journal has no unit-test sources; Android still assembles it, and iOS CI runs `xcodebuild build`. Parity gap: Android CI compiles every app, while iOS CI compiles Spot Journal and runs logic tests for the other four without building those app targets or the Focus Timer widget. Full signing and a device install still need a Team ID on a Mac. |
+| **Screenshots** | Android PNGs in [`docs/screenshots/`](docs/screenshots/) were captured from AVD `portfolio_api34` (see below). iOS frames are not in the tree until the `macos-15` screenshot job’s artifact is downloaded and committed. No generated mockups. |
+| **Tests / CI** | Android unit tests and an `assembleDebug` matrix are on GitHub Actions, including Spot Journal. iOS XCTest for all five apps, plus the Ledger Lite UI smoke scheme, is on the same `macos-15` workflow (see [docs/testing.md](docs/testing.md)). The Focus Timer Android instrumentation test is in the project and was run on the emulator; it is not in CI. Domain-test actions still do not install those apps or the Focus Timer widget. Full signing and a device install still need a Team ID on a Mac. |
 
 ---
 
@@ -215,7 +244,9 @@ Full plan with concrete work items: **[ROADMAP.md](ROADMAP.md)**.
 
 A recurring routine drives weekly commits (tests, polish, or a sophistication slice) so the repo keeps looking like active, experienced ownership — not a one-shot dump.
 
-**2 Dec 2026 (Asia/Hong_Kong), Week B — Product polish:** Japanese and English strings in all five apps (`Localizable.xcstrings` / `InfoPlist.xcstrings`, Android `values` + `values-ja`), an accessibility checklist that is also applied in the UIs ([docs/accessibility.md](docs/accessibility.md)), and original app icons on both platforms. Spot Journal still has no unit tests. Widgets and Live Activities are still outside CI. Device and App Store signing still need a Team ID. This Linux environment cannot run `xcodebuild`; GitHub Actions on the PR is the iOS check. Still Phase 1. A sixth app stays in Phase 2.
+**5 Dec 2026, Polish and evidence:** Spot Journal domain tests on both platforms, a Ledger Lite iOS UI smoke scheme, and a Focus Timer Android instrumentation test. Android screenshots (English, Japanese, and font scale 1.3) came from emulator AVD `portfolio_api34`. Remaining hardcoded main-flow strings were localized. VoiceOver was not run. TalkBack 14.2.0 was enabled on the emulator and then turned off; there was no gesture walk. iOS was not compiled on this Linux VM. Widgets and Live Activities are still outside CI. A sixth app was not added.
+
+**2 Dec 2026 (Asia/Hong_Kong), Week B — Product polish:** Japanese and English strings in all five apps (`Localizable.xcstrings` / `InfoPlist.xcstrings`, Android `values` + `values-ja`), an accessibility checklist that is also applied in the UIs ([docs/accessibility.md](docs/accessibility.md)), and original app icons on both platforms. Widgets and Live Activities are still outside CI. Device and App Store signing still need a Team ID.
 
 **30 Nov 2026 (Asia/Hong_Kong), Week A — Quality, continued:** iOS GitHub Actions CI for all five apps (unsigned simulator, dynamic iPhone destination). XCTest for four apps; Spot Journal is compile-only.
 
@@ -262,4 +293,4 @@ MIT — see [LICENSE](LICENSE). Code may be referenced in portfolios and intervi
 
 ---
 
-*Last documentation pass: 2 December 2026 (Asia/Hong_Kong) · Target readiness: March 2027*
+*Last documentation pass: 5 December 2026 · Target readiness: March 2027*

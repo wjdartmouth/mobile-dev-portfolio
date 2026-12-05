@@ -29,4 +29,13 @@
     <string name="error_title">タイトルを入力してください</string>
     <string name="error_amount">正しい金額を入力してください</string>
     <string name="row_meta">%1$s · %2$s</string>
+    <string name="share_chooser">CSVを共有</string>
+    <string name="export_subject">Ledger Lite の書き出し</string>
+    <string name="seed_grocery">食料品</string>
+    <string name="seed_metro">交通系IC</string>
+    <string name="seed_rent">家賃の分担</string>
+    <string name="seed_rent_note">11月</string>
+    <string name="seed_cinema">映画</string>
+    <string name="seed_pharmacy">薬局</string>
+    <string name="seed_headphones">ヘッドホン</string>
 </resources>

@@ -40,10 +40,28 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.jianwang.portfolio.spotjournal
         INFOPLIST_KEY_CFBundleDisplayName: Spot Journal
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  SpotJournalTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+      - path: Sources/Domain
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.jianwang.portfolio.spotjournal.tests
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
 schemes:
   SpotJournal:
     build:
       targets:
-        SpotJournal: all
+        SpotJournal: [run, profile, analyze, archive]
+        SpotJournalTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: SpotJournalTests

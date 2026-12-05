@@ -74,6 +74,7 @@ import androidx.navigation.navArgument
 import coil.compose.AsyncImage
 import com.jianwang.portfolio.spotjournal.R
 import com.jianwang.portfolio.spotjournal.data.JournalEntry
+import com.jianwang.portfolio.spotjournal.domain.JournalPin
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -198,7 +199,7 @@ private fun EntryCard(entry: JournalEntry, onOpen: (JournalEntry) -> Unit, onDel
 
 @Composable
 private fun MapScreen(entries: List<JournalEntry>, onOpen: (JournalEntry) -> Unit) {
-    val withCoords = entries.filter { it.latitude != null && it.longitude != null }
+    val withCoords = entries.filter { JournalPin.hasCoordinate(it.latitude, it.longitude) }
     Column(Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.map_title),
@@ -308,7 +309,13 @@ private fun EditorScreen(vm: JournalViewModel, onBack: () -> Unit, onSaved: () -
         )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(state.title, vm::updateTitle, label = { Text(stringResource(R.string.title)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            OutlinedTextField(state.note, vm::updateNote, label = { Text(stringResource(R.string.note)) }, modifier = Modifier.fillMaxWidth().height(120.dp))
+            OutlinedTextField(
+                state.note,
+                vm::updateNote,
+                label = { Text(stringResource(R.string.note)) },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 4
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = stringResource(R.string.cd_gallery)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.gallery))
