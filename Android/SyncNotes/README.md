@@ -1,5 +1,7 @@
 # Sync Notes (Android)
 
+See the full [Sync Notes sync guide](../../docs/sync-notes-sync.md) for the conflict diagram, CloudKit/Firebase setup, and local-first behavior.
+
 Notes app with **Room always on**, last-write-wins by revision, and an optional Firestore sync layer.
 
 ## Default behavior
