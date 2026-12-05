@@ -48,6 +48,8 @@ Without a team / container / account, the app **fully works** in local fallback 
 
 This is intentional LWW (last-writer-wins) — simple to explain in interviews. For production you might add merge UI for title/body conflicts.
 
+See the full [Sync Notes sync guide](../../docs/sync-notes-sync.md) for the conflict diagram, CloudKit setup, and local-first behavior.
+
 ## Requirements
 
 - iOS 17.0+
