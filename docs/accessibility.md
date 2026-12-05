@@ -2,7 +2,44 @@
 
 Checklist for the five portfolio apps on iOS and Android. The same pass that added this file also changed the apps. A checklist with no code behind it would not be useful in an interview.
 
-Device checks (VoiceOver, TalkBack, the largest Dynamic Type / font scale, and real contrast under both appearances) were **not** run here. This environment is a Linux cloud VM. It cannot run Xcode, a simulator, or an Android emulator UI. GitHub Actions on the pull request is the iOS compile check. Android `assembleDebug` and unit tests can run on Linux; they do not drive TalkBack.
+## What was actually run (5 Dec 2026)
+
+This environment is a Linux cloud VM. It cannot run Xcode, an iOS simulator, VoiceOver, or Dynamic Type.
+
+### Android emulator
+
+| | |
+|--|--|
+| AVD | `portfolio_api34` |
+| Profile | `pixel_6` |
+| Image | `system-images;android-34;google_apis;x86_64` |
+| `getprop` | `sdk_gphone64_x86_64`, Android 14, API 34, ABI `x86_64` |
+| Host | Linux VM, `/dev/kvm`, emulator 37.3.10.0, `-gpu swiftshader_indirect`, no window |
+
+English and Japanese screenshots are in [`docs/screenshots/`](screenshots/). App locale was set with `adb shell cmd locale set-app-locales <package> --locales en-US` or `ja-JP`.
+
+**Font scale.** `adb shell settings put system font_scale 1.3`, which is the top of the standard Android font-size slider. Display size was not changed, and a scale above 1.3 was not used.
+
+- Focus Timer at 1.3 still shows `25:00`, the three controls, and the tabs. Frame: [`android-en-font-1.3.png`](screenshots/focus-timer/android-en-font-1.3.png).
+- Ledger Lite at 1.3 makes rows taller. Health and Shopping stay on the horizontal chip row (scroll sideways). The sixth expense starts under the add button; after a scroll, Headphones and its delete control sit fully above the button. The list bottom padding is 88 dp so that scroll can clear the button. Frame: [`android-en-font-1.3.png`](screenshots/ledger-lite/android-en-font-1.3.png).
+
+**TalkBack.** `com.google.android.marvin.talkback` `versionName=14.2.0.618048417` is on this image. It was enabled (`enabled_accessibility_services` set, `touchExplorationEnabled=true`, service bound as TalkBack). The focused window was the system dialog “Allow Android Accessibility Suite to send you notifications?”. There was no TalkBack gesture walk of the five apps, and spoken output was not checked. The service was turned off afterward. This is not a TalkBack pass.
+
+**Node dump.** `uiautomator dump` of each English first screen, with TalkBack off:
+
+| App | Content descriptions seen |
+|-----|---------------------------|
+| Focus Timer | Remaining time 25:00, Reset timer, Start, Skip phase |
+| Spot Journal | New entry |
+| Pulse Weather | Search, Toggle Celsius and Fahrenheit, Use device location, Refresh |
+| Ledger Lite | Spending by category chart, Total spending $1,011.09, Delete plus each title, Export CSV, Add expense |
+| Sync Notes | Local only, Sync status Local only, Sync now, New note |
+
+The map tab was not opened, so the Leaflet WebView was not dumped again.
+
+### iOS
+
+No VoiceOver run. No Dynamic Type run. No simulator screenshot in this commit. The screenshot job on `macos-15` is the attempt to capture those frames. Do not treat a missing PNG as a pass.
 
 ## Checklist
 
@@ -27,11 +64,12 @@ Device checks (VoiceOver, TalkBack, the largest Dynamic Type / font scale, and r
 
 ## Honest gaps
 
-- **No device pass.** VoiceOver rotor order, TalkBack focus order, and screenshots at the largest text size are still open. Do that on a Mac and a phone before the March 2027 freeze.
+- **No real device.** Nothing here was a phone in a hand. VoiceOver was not run. Dynamic Type was not run. TalkBack was only switched on long enough to see the service bind and a permission dialog; there was no screen-by-screen pass and no check of what it spoke.
+- **Font scale 1.3 is the standard slider maximum, not “largest display size.”** A scale of 2.0 and a density change were not tried.
 - **Widgets and Live Activities are not in CI.** Focus Timer’s iOS test action does not build the widget extension. The home-screen widget uses `@ScaledMetric` for the clock, but Lock Screen families are system-sized and were not exercised. The Android Glance widget uses `sp` (it scales) and a single content description; TalkBack on a launcher was not run.
 - **Charts are summaries.** VoiceOver / TalkBack get one description for a chart, not a bar or a point. Focus Timer on Android is the exception: each recent-day column has its own description.
 - **Spot Journal’s map is a WebView** (Leaflet). TalkBack sees one node for the map (`OpenStreetMap with N pins`). Markers inside the page are not separate accessibility nodes. The list under the map is.
-- **Fixed-height editor fields.** The note editors use a fixed height for the multiline field (`120.dp` / `240.dp`, and a max height on the iOS photo). Very large text can scroll inside the field, but the field itself does not grow with Dynamic Type.
+- **Editor fields.** Android note and body fields use `minLines` (4 and 6) instead of a fixed `120.dp` / `240.dp` height, so the field can grow with the font. The iOS photo still has a max height. Very large Dynamic Type on iOS was not run.
 - **Timer ring and weather symbol** are drawn, not text. The number next to them scales. The ring diameter stays 260 pt / 260 dp, so an extremely large clock shrinks via `minimumScaleFactor` / `maxLines` rather than pushing the controls off screen. That tradeoff was not checked on a device.
 - **CSV stays English.** Ledger headers and the word used for a missing category inside the file are the stable export, not UI copy. Domain tests lock that text.
 - **Duration tokens stay numeric** (`1:05`, `1h 01m`, `%02d:%02d`). Those strings are asserted by the timer tests. The labels around them are localized.

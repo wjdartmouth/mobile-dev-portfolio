@@ -161,7 +161,10 @@ private fun HomeScreen(
                     Text(stringResource(R.string.empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     items(expenses, key = { it.id }) { e -> ExpenseRow(e, onDelete) }
                 }
             }

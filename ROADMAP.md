@@ -9,7 +9,8 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 
 ## Progress
 
-- **2 Dec 2026 (Week B — Product polish):** English and Japanese copy for all five apps (`Apps/*/Resources/Localizable.xcstrings` and `InfoPlist.xcstrings`; Android `values/strings.xml` and `values-ja/strings.xml`, with `resourceConfigurations` and `locales_config.xml`). Accessibility labels, scalable type, and 44 pt / 48 dp targets landed with [docs/accessibility.md](docs/accessibility.md). Original icons replaced the empty iOS slots and the generic Android vectors. Not done: device VoiceOver / TalkBack, store screenshots, Spot Journal unit tests, widget / Live Activity CI, a Team ID for signing. A 6th app was not started. Still Phase 1.
+- **5 Dec 2026 (Polish and evidence):** Spot Journal unit tests on iOS and Android. Ledger Lite iOS UI smoke scheme. Focus Timer Android instrumentation test, run on emulator AVD `portfolio_api34` and kept out of CI. Android screenshots (en, ja, font scale 1.3) from that AVD. Not done: VoiceOver, a TalkBack gesture pass, Dynamic Type, iOS screenshots until the `macos-15` job artifact is committed, widget / Live Activity CI, a Team ID. A 6th app was not started.
+- **2 Dec 2026 (Week B — Product polish):** English and Japanese copy for all five apps (`Apps/*/Resources/Localizable.xcstrings` and `InfoPlist.xcstrings`; Android `values/strings.xml` and `values-ja/strings.xml`, with `resourceConfigurations` and `locales_config.xml`). Accessibility labels, scalable type, and 44 pt / 48 dp targets landed with [docs/accessibility.md](docs/accessibility.md). Original icons replaced the empty iOS slots and the generic Android vectors. A 6th app was not started. Still Phase 1.
 - **30 Nov 2026 (Week A — Quality, continued):** iOS GitHub Actions (`.github/workflows/ios.yml`) on `macos-15` with Xcode 16. The workflow picks an available iPhone simulator by UDID, uses no signing secrets, runs XCTest for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes, and runs `xcodebuild build` for Spot Journal. Spot Journal still has no unit tests. The Focus Timer test action does not build or sign the widget / Live Activity.
 - **16 Nov 2026 (Week A — Quality):** Extracted pure domain policies for the focus cycle, Open-Meteo decode, ledger filter/totals/CSV, and note last-write-wins on iOS and Android. XCTest and JUnit cover Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes. GitHub Actions runs `assembleDebug` and `testDebugUnitTest` for all five Android apps. iOS CI was still a Mac-local `xcodebuild test` at the end of that week. Icons, JA strings, WorkManager, UI tests, and a 6th app were unchanged.
 
@@ -19,11 +20,11 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 
 - [ ] All five iOS apps open via XcodeGen, build, and run on simulator with your Team
 - [x] All five Android apps `assembleDebug` green in CI (unsigned `assembleRelease` still open)
-- [x] Unit tests for domain logic on both platforms for 4 apps (Focus Timer, Pulse Weather, Ledger Lite, Sync Notes). Spot Journal still has no unit tests
+- [x] Unit tests for domain logic on both platforms for all 5 apps (Spot Journal added 5 Dec 2026)
 - [ ] UI smoke tests for ≥2 apps
 - [x] GitHub Actions: Android Gradle CI (`assembleDebug` + unit tests, all five apps)
 - [x] GitHub Actions: iOS on `macos-15` (unsigned simulator; device signing still needs a Team ID on a Mac)
-- [x] Real app icons (iOS 1024 set + Android adaptive mipmaps). Store-quality screenshots in `docs/screenshots/` are still open
+- [x] Real app icons (iOS 1024 set + Android adaptive mipmaps). Android emulator screenshots are in `docs/screenshots/` (5 Dec 2026). iOS simulator screenshots depend on the `macos-15` job
 - [x] Japanese + English strings for the user-visible copy in all five apps
 - [x] Accessibility pass in code (labels, Dynamic Type / font scale, hit targets) plus [docs/accessibility.md](docs/accessibility.md). A device VoiceOver / TalkBack pass is still open
 - [ ] Sync Notes cloud path documented with a 5-minute enable guide (CloudKit / Firebase)
@@ -179,7 +180,7 @@ If a week slips, prefer closing a quality debt over starting a new feature.
 **Next (still Phase 1, after Week B):** UI smoke tests or WorkManager, not a 6th app. Strings, icons, and the accessibility checklist landed on 2 Dec 2026.
 
 - [x] GitHub Actions Android matrix (16 Nov 2026)
-- [x] XCTest / JUnit for domain logic (16 Nov 2026; four apps, Spot Journal still has none)
+- [x] XCTest / JUnit for domain logic (16 Nov 2026 for four apps; Spot Journal on 5 Dec 2026)
 - [x] GitHub Actions iOS matrix (30 Nov 2026; unsigned simulator, dynamic iPhone UDID)
 - [ ] Compose UI tests / XCUITest smoke  
 - [ ] WorkManager scheduled refresh  
@@ -187,7 +188,7 @@ If a week slips, prefer closing a quality debt over starting a new feature.
 - [ ] Design system module  
 - [ ] Macrobenchmark / Instruments notes in `docs/performance.md`  
 - [x] App icon set + adaptive icons (2 Dec 2026)
-- [x] Accessibility checklist (VoiceOver / TalkBack labels, Dynamic Type / font scale) — code and [docs/accessibility.md](docs/accessibility.md); device pass still open
+- [x] Accessibility checklist — code plus [docs/accessibility.md](docs/accessibility.md). 5 Dec 2026 added an emulator font-scale check and a TalkBack service bind. VoiceOver, Dynamic Type, and a TalkBack gesture pass are still open
 - [ ] Conflict-resolution diagram for Sync Notes  
 - [ ] 6th sophisticated app (see Phase 2)
 

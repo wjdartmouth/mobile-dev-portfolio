@@ -1,6 +1,6 @@
 # Running tests
 
-Domain policies are pure (no SwiftData, Room, or UI). View models and repositories call them. Coverage today is Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes. Spot Journal has no unit-test sources. Gradle marks its test task `NO-SOURCE`, and the build still succeeds, so CI can assemble that app too.
+Domain policies are pure (no SwiftData, Room, or UI). View models and repositories call them. Coverage is all five apps. Spot Journal’s iOS and Android save rules differ, and the tests lock that difference instead of inventing one shared rule.
 
 ## Android (required CI path)
 
@@ -24,8 +24,11 @@ What the tests lock in:
 | Pulse Weather | Open-Meteo forecast + geocoding fixtures, missing `results` / `precipitation_probability` / current weather, codes 0 Clear, 61 Rain, 95 Thunderstorm, unknown → Unknown |
 | Ledger Lite | Blank search, category + case-insensitive search, totals, category buckets sorted by total, CSV comma handling |
 | Sync Notes | Higher revision wins, equal revision uses `updatedAt`, equal timestamp keeps local, missing local loses, deleted remote wins only when revision or time wins |
+| Spot Journal | Blank draft rejected; title, note, or photo can save; blank title uses the untitled fallback; whitespace query keeps order; case-insensitive title / note / place match; a pin needs both coordinates, including `(0, 0)` |
 
 Android CSV still replaces commas with spaces (the exporter that shipped). iOS CSV quotes commas, quotes, and newlines. Tests follow each platform’s exporter.
+
+On 5 Dec 2026 these five `testDebugUnitTest` tasks passed on this Linux VM: OpenJDK `17.0.21.1`, `ANDROID_HOME` with `platforms;android-34` and `build-tools;34.0.0`. Spot Journal was 4 tests, 0 failures.
 
 ## iOS
 
@@ -35,7 +38,7 @@ The workflow:
 
 - Selects Xcode 16.4 when `/Applications/Xcode_16.4.app` exists, otherwise the newest Xcode 16, otherwise the newest Xcode 16 or newer. `macos-latest` is macOS 26 as of July 2026, so the workflow pins `macos-15` and its Xcode 16.4 default.
 - Installs XcodeGen with Homebrew (`brew install xcodegen`) and fails if `brew` is missing. The supported line is XcodeGen 2.x at 2.42 or newer (Homebrew was on 2.49.0 on 30 Nov 2026).
-- Runs a matrix of the five apps with `fail-fast: false`.
+- Runs a matrix with `fail-fast: false`: domain tests for all five apps, plus scheme `LedgerLiteUI`. A separate job builds and screenshots the apps.
 - Picks a simulator with `.github/scripts/select-iphone-simulator.py`. That script reads `xcrun simctl list devices available -j`, keeps available iPhones, and chooses the newest iOS runtime, then the newest iPhone (Pro Max, then Pro, then Plus, then the plain model). It logs the name, runtime, and UDID. If no iPhone exists, the job fails with that message. Destinations are `platform=iOS Simulator,id=<UDID>`, so a missing or ambiguous `name=iPhone 16` cannot select the wrong runtime.
 - Passes `CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""`. No Apple Developer team, provisioning profile, certificate, or repository secret.
 
@@ -45,7 +48,8 @@ The workflow:
 | PulseWeather | `xcodebuild test -scheme PulseWeather` | Logic tests over the Open-Meteo decoder. No host app. |
 | LedgerLite | `xcodebuild test -scheme LedgerLite` | Logic tests over filter, totals, and CSV. No host app. |
 | SyncNotes | `xcodebuild test -scheme SyncNotes` | Logic tests over last-write-wins. The CloudKit entitlements stay on the app target, which this test action does not build. |
-| SpotJournal | `xcodebuild build -scheme SpotJournal` | There is no XCTest target. CI compiles the app for the simulator. |
+| SpotJournal | `xcodebuild test -scheme SpotJournal` | Logic tests (`SpotJournalTests`) for save, search, order, pins, and photo scale. No host app. |
+| LedgerLite UI | `xcodebuild test -scheme LedgerLiteUI` | UI smoke test. Separate scheme so a launch failure does not fail `LedgerLiteTests`. The test forces English and expects the “Ledger Lite” navigation bar plus accessibility id `ledger-root`. |
 
 Result bundles go to the runner temp directory (`-resultBundlePath`). A failed job uploads that `.xcresult`.
 
@@ -69,8 +73,18 @@ xcodebuild test \
   CODE_SIGN_IDENTITY=""
 ```
 
-Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, and `SyncNotes`. For Spot Journal, `xcodegen generate` then `xcodebuild build` with the same destination and signing flags. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
+Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, `SyncNotes`, and `SpotJournal`. For the Ledger Lite UI smoke test, use `-scheme LedgerLiteUI` in `Apps/LedgerLite`. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
 
-Spot Journal has no XCTest target on iOS. On Android, Gradle reports `:app:testDebugUnitTest` as `NO-SOURCE` there; `assembleDebug` still runs and the build succeeds.
+The exact simulator name is whatever `select-iphone-simulator.py` prints on that Mac. This Linux checkout cannot run `xcodebuild`, so this document does not invent one.
 
-Localization is not covered by these tests. English weather words (`Clear`, `Rain`, `Thunderstorm`, `Unknown`) stay on `weatherLabel` / `WeatherCode.description` so the existing assertions still pass. The apps read Japanese from the string catalog or `values-ja` at the UI layer. A Linux checkout cannot run `xcodebuild`; the iOS CI workflow on the pull request is the compile check for the catalogs.
+### Android UI smoke test (not in CI)
+
+Focus Timer has one instrumentation test that launches `MainActivity` and asserts the focus-phase string from resources:
+
+```bash
+cd Android/FocusTimer && ./gradlew :app:connectedDebugAndroidTest
+```
+
+That needs a running emulator or device. On 5 Dec 2026 it passed: `1 tests` on AVD `portfolio_api34` (Android 14). GitHub Actions does not start an emulator for it. The unit-test job stays `testDebugUnitTest` only.
+
+Localization is not covered by the domain tests. English weather words (`Clear`, `Rain`, `Thunderstorm`, `Unknown`) stay on `weatherLabel` / `WeatherCode.description` so the existing assertions still pass. The apps read Japanese from the string catalog or `values-ja` at the UI layer. A Linux checkout cannot run `xcodebuild`; the iOS CI workflow on the pull request is the compile check for the catalogs.
