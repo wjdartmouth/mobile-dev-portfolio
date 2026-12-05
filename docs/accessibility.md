@@ -39,7 +39,7 @@ The map tab was not opened, so the Leaflet WebView was not dumped again.
 
 ### iOS
 
-No VoiceOver run. No Dynamic Type run. Launch screenshots, not accessibility passes, exist for Focus Timer, Spot Journal, and Ledger Lite on an iPhone 17 Pro Max, iOS 26.2 (UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`), Xcode 16.4, `macos-15`, from [run 47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132). Pulse Weather and Sync Notes were not captured in that run because the app targets failed to compile.
+No VoiceOver run. No Dynamic Type run. Launch screenshots, not accessibility passes, exist for Focus Timer, Spot Journal, and Ledger Lite on an iPhone 17 Pro Max, iOS 26.2 (UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`), Xcode 16.4, `macos-15`, from [run 47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132). Pulse Weather and Sync Notes were not captured. The later green test run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) did not take screenshots. The manual workflow `.github/workflows/ios-screenshots.yml` has not been run.
 
 ## Checklist
 

@@ -17,15 +17,16 @@ final class NotesListViewModel {
 
     func reload() {
         guard let modelContext else { return }
-        var descriptor = FetchDescriptor<Note>(
-            predicate: #Predicate { $0.isDeleted == false },
-            sortBy: [
-                // Foundation.SortDescriptor(Bool) requires NSObject. These are SwiftData sorts.
-                SwiftData.SortDescriptor(\.isPinned, order: .reverse),
-                SwiftData.SortDescriptor(\.updatedAt, order: .reverse)
-            ]
+        let descriptor = FetchDescriptor<Note>(
+            predicate: #Predicate { $0.isDeleted == false }
         )
-        let all = (try? modelContext.fetch(descriptor)) ?? []
+        let fetched = (try? modelContext.fetch(descriptor)) ?? []
+        let all = fetched.sorted {
+            if $0.isPinned != $1.isPinned {
+                return $0.isPinned && !$1.isPinned
+            }
+            return $0.updatedAt > $1.updatedAt
+        }
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if q.isEmpty {
             notes = all

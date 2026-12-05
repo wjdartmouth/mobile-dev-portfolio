@@ -23,13 +23,12 @@ final class WeatherViewModel {
     private let location: LocationProvider
 
     init(
-        api: any WeatherServing = OpenMeteoClient(),
-        cache: WeatherCache = .shared,
+        api: (any WeatherServing)? = nil,
+        cache: WeatherCache? = nil,
         location: LocationProvider? = nil
     ) {
-        self.api = api
-        self.cache = cache
-        // LocationProvider is @MainActor. A default argument would be evaluated off the actor.
+        self.api = api ?? OpenMeteoClient()
+        self.cache = cache ?? .shared
         self.location = location ?? LocationProvider()
     }
 

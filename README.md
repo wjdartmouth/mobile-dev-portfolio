@@ -229,10 +229,10 @@ The screenshot build passes `CODE_SIGN_ENTITLEMENTS` pointing at `.github/script
 | Focus Timer | [ios.png](docs/screenshots/focus-timer/ios.png) |
 | Spot Journal | [ios.png](docs/screenshots/spot-journal/ios.png) |
 | Ledger Lite | [ios.png](docs/screenshots/ledger-lite/ios.png) |
-| Pulse Weather | Not captured. App target failed: `LocationProvider()` in a default argument is main-actor isolated. |
-| Sync Notes | Not captured. App target failed: `SortDescriptor(\.isPinned)` resolved to `Foundation.SortDescriptor`, which requires `NSObject`. |
+| Pulse Weather | Not captured. The app target failed to compile in that job (`LocationProvider()` as a default argument). |
+| Sync Notes | Not captured. The app target failed to compile in that job (`SortDescriptor(\.isPinned)` bound to Foundation). |
 
-Those two compile errors are fixed in the app sources. The logic-test jobs never compiled those app targets, so they stayed green. No stand-in images were added for the two missing apps.
+Those two app-target errors are fixed on `main` (`79f0cdc`, `6293f79`). Screenshot capture is no longer part of `ios.yml`. It is the manual workflow `.github/workflows/ios-screenshots.yml` (`workflow_dispatch` only). That workflow has not been run, so there is still no Pulse Weather or Sync Notes iOS PNG. No stand-in images were added. The green iOS CI run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) is the six test jobs only.
 
 ![Focus Timer, iPhone 17 Pro Max, iOS 26.2](docs/screenshots/focus-timer/ios.png)
 
@@ -244,13 +244,13 @@ Those two compile errors are fixed in the app sources. The logic-test jobs never
 
 | Topic | Reality |
 |-------|---------|
-| **iOS build verification** | Run [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) on `macos-15`, Xcode 16.4, iPhone 17 Pro Max, iOS 26.2 (UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`) completed the five domain-test jobs and the Ledger Lite UI smoke test successfully. The screenshot job on that run failed to compile the Pulse Weather and Sync Notes app targets; those lines are fixed here and were not covered by the logic-test bundles. Domain-test actions still do not install those apps or the Focus Timer widget. Device signing still needs a Team ID. This Linux VM did not run `xcodebuild`. |
+| **iOS build verification** | Run [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) and run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) on `macos-15`, Xcode 16.4, iPhone 17 Pro Max, iOS 26.2 (UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`) completed the five domain-test jobs and the Ledger Lite UI smoke test. The second run did not include screenshot capture. Domain-test actions still do not install those apps or the Focus Timer widget. Device signing still needs a Team ID. This Linux VM did not run `xcodebuild`. |
 | **Android build verification** | On 5 Dec 2026, `testDebugUnitTest` passed locally for all five apps (OpenJDK 17.0.21.1, compile SDK 34, build-tools 34.0.0). GitHub Actions runs the same `assembleDebug` and `testDebugUnitTest` tasks. Focus Timer’s instrumentation smoke test passed on the emulator below; it is not in that CI job. |
 | **App icons** | Each app has a committed icon: iOS 1024 pt default, dark, and tinted PNGs, plus Android adaptive foreground / background / monochrome mipmaps. They are original geometric marks (timer arc, map pin, sun and pulse, ledger, overlapping notes), not a trademark. |
 | **Widgets / Live Activities** | Need correct signing, App Groups, and (for Live Activities) capable hardware. |
 | **CloudKit (Sync Notes iOS)** | Requires Apple Developer Program + iCloud container. Local fallback is the default demo path. |
 | **Firebase (Sync Notes Android)** | Off by default. Enabling needs your own Firebase project + `google-services.json` (never commit secrets). |
-| **Screenshots** | Android PNGs are from AVD `portfolio_api34`. iOS PNGs for Focus Timer, Spot Journal, and Ledger Lite are from the iPhone 17 Pro Max / iOS 26.2 simulator named above. Pulse Weather and Sync Notes were not captured: their app targets failed to compile in that job. No mockups. |
+| **Screenshots** | Android PNGs are from AVD `portfolio_api34`. iOS PNGs for Focus Timer, Spot Journal, and Ledger Lite are from the iPhone 17 Pro Max / iOS 26.2 simulator named above. Pulse Weather and Sync Notes have no iOS PNG. The manual workflow `.github/workflows/ios-screenshots.yml` has not been run. No mockups. |
 | **Tests / CI** | Android unit tests and an `assembleDebug` matrix are on GitHub Actions, including Spot Journal. iOS XCTest for all five apps, plus the Ledger Lite UI smoke scheme, is on the same `macos-15` workflow (see [docs/testing.md](docs/testing.md)). The Focus Timer Android instrumentation test is in the project and was run on the emulator; it is not in CI. Domain-test actions still do not install those apps or the Focus Timer widget. Full signing and a device install still need a Team ID on a Mac. |
 
 ---
