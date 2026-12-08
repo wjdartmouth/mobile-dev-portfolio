@@ -54,10 +54,11 @@ jobs:
           SIM_NAME: ${{ steps.simulator.outputs.name }}
           SIM_RUNTIME: ${{ steps.simulator.outputs.runtime }}
 
-      - name: Upload screenshots
+      - name: Upload screenshot evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-screenshots
+          name: ios-screenshot-evidence-${{ github.run_id }}
           path: ios-screenshot-out/**
-          if-no-files-found: ignore
+          if-no-files-found: error
+          retention-days: 30
