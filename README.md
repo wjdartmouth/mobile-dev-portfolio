@@ -181,7 +181,7 @@ Use these as talking-point anchors (expand with code walkthroughs):
 | **Ledger Lite** | Model structured domain data (categories, filters, aggregates), charts, and CSV export / share. |
 | **Sync Notes** | Design sync as a *layer*: local-first, conflict policy, cloud optional — defend CloudKit vs Firestore tradeoffs for JP product contexts. |
 
-Deeper bullets live in each app’s README (`Interview talking points` sections on iOS).
+Deeper bullets live in each app’s README (`Interview talking points` sections on iOS). The rehearsal packet is [docs/interview-qa.md](docs/interview-qa.md), with 18 app-specific questions, Japanese summaries, and explicit evidence limits.
 
 ---
 
@@ -297,6 +297,7 @@ Android/              # Android Compose — standalone Gradle projects
   SyncNotes/
 docs/
   architecture.md
+  interview-qa.md       # bilingual interview rehearsal packet
   testing.md          # how to run XCTest and Gradle unit tests
   accessibility.md    # VoiceOver / TalkBack checklist and what is still unchecked
   screenshots/        # per-app folders for PNGs

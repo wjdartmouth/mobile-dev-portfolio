@@ -9,6 +9,8 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 
 ## Progress
 
+- **14 Dec 2026 (Interview packet):** Added [docs/interview-qa.md](docs/interview-qa.md) with 18 app-specific questions, Japanese summaries, and explicit boundaries for CI, screenshots, accessibility, performance, offline behavior, and cloud credentials. The iOS screenshot workflow remains manual and has not been run.
+
 - **5 Dec 2026 (Polish and evidence):** Spot Journal unit tests on iOS and Android. Ledger Lite iOS UI smoke scheme. Focus Timer Android instrumentation test, run on emulator AVD `portfolio_api34` and kept out of CI. Android screenshots (en, ja, font scale 1.3) from that AVD. Not done: VoiceOver, a TalkBack gesture pass, Dynamic Type, iOS screenshots until the `macos-15` job artifact is committed, widget / Live Activity CI, a Team ID. A 6th app was not started.
 - **2 Dec 2026 (Week B — Product polish):** English and Japanese copy for all five apps (`Apps/*/Resources/Localizable.xcstrings` and `InfoPlist.xcstrings`; Android `values/strings.xml` and `values-ja/strings.xml`, with `resourceConfigurations` and `locales_config.xml`). Accessibility labels, scalable type, and 44 pt / 48 dp targets landed with [docs/accessibility.md](docs/accessibility.md). Original icons replaced the empty iOS slots and the generic Android vectors. A 6th app was not started. Still Phase 1.
 - **30 Nov 2026 (Week A — Quality, continued):** iOS GitHub Actions (`.github/workflows/ios.yml`) on `macos-15` with Xcode 16. The workflow picks an available iPhone simulator by UDID, uses no signing secrets, runs XCTest for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes, and runs `xcodebuild build` for Spot Journal. Spot Journal still has no unit tests. The Focus Timer test action does not build or sign the widget / Live Activity.
@@ -30,7 +32,8 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 - [x] Japanese + English strings for the user-visible copy in all five apps
 - [x] Accessibility pass in code (labels, Dynamic Type / font scale, hit targets) plus [docs/accessibility.md](docs/accessibility.md). A device VoiceOver / TalkBack pass is still open
 - [x] Sync Notes cloud path documented with a 5-minute enable guide (CloudKit / Firebase)
-- [ ] Root README + this roadmap + per-app READMEs current; sample interview Q&A added
+- [ ] Root README + this roadmap + per-app READMEs current
+- [x] Sample interview Q&A added in [docs/interview-qa.md](docs/interview-qa.md)
 - [ ] Optional 6th “sophisticated” app (or major module) demonstrating senior-leaning depth
 - [ ] Public repo looks actively maintained (weekly commits through the freeze)
 
@@ -188,7 +191,7 @@ If a week slips, prefer closing a quality debt over starting a new feature.
 - [ ] WorkManager scheduled refresh  
 - [x] Japanese `strings.xml` / `Localizable.xcstrings` (2 Dec 2026)
 - [ ] Design system module  
-- [ ] Macrobenchmark / Instruments notes in `docs/performance.md`  
+- [ ] Macrobenchmark / Instruments notes in `docs/performance.md` (next sprint)  
 - [x] App icon set + adaptive icons (2 Dec 2026)
 - [x] Accessibility checklist — code plus [docs/accessibility.md](docs/accessibility.md). 5 Dec 2026 added an emulator font-scale check and a TalkBack service bind. VoiceOver, Dynamic Type, and a TalkBack gesture pass are still open
 - [x] Conflict-resolution diagram for Sync Notes  
