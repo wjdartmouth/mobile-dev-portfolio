@@ -298,6 +298,7 @@ Android/              # Android Compose — standalone Gradle projects
 docs/
   architecture.md
   interview-qa.md       # bilingual interview rehearsal packet
+  performance.md        # measurement protocol and evidence template
   testing.md          # how to run XCTest and Gradle unit tests
   accessibility.md    # VoiceOver / TalkBack checklist and what is still unchecked
   screenshots/        # per-app folders for PNGs
@@ -320,4 +321,4 @@ MIT — see [LICENSE](LICENSE). Code may be referenced in portfolios and intervi
 
 ---
 
-*Last documentation pass: 5 December 2026 · Target readiness: March 2027*
+*Last documentation pass: 21 December 2026 · Target readiness: March 2027*
