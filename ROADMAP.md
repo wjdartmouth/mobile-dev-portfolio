@@ -9,6 +9,8 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 
 ## Progress
 
+- **21 Dec 2026 (Performance evidence protocol):** Added [docs/performance.md](docs/performance.md) with repeatable iOS/Android scenarios, debug-only instrumentation examples, measurement rules, and an evidence table. No performance numbers are claimed until the scenarios are run.
+
 - **14 Dec 2026 (Interview packet):** Added [docs/interview-qa.md](docs/interview-qa.md) with 18 app-specific questions, Japanese summaries, and explicit boundaries for CI, screenshots, accessibility, performance, offline behavior, and cloud credentials. The iOS screenshot workflow remains manual and has not been run.
 
 - **5 Dec 2026 (Polish and evidence):** Spot Journal unit tests on iOS and Android. Ledger Lite iOS UI smoke scheme. Focus Timer Android instrumentation test, run on emulator AVD `portfolio_api34` and kept out of CI. Android screenshots (en, ja, font scale 1.3) from that AVD. Not done: VoiceOver, a TalkBack gesture pass, Dynamic Type, iOS screenshots until the `macos-15` job artifact is committed, widget / Live Activity CI, a Team ID. A 6th app was not started.
@@ -191,7 +193,7 @@ If a week slips, prefer closing a quality debt over starting a new feature.
 - [ ] WorkManager scheduled refresh  
 - [x] Japanese `strings.xml` / `Localizable.xcstrings` (2 Dec 2026)
 - [ ] Design system module  
-- [ ] Macrobenchmark / Instruments notes in `docs/performance.md` (next sprint)  
+- [x] Macrobenchmark / Instruments measurement protocol in [docs/performance.md](docs/performance.md); observed measurements remain open  
 - [x] App icon set + adaptive icons (2 Dec 2026)
 - [x] Accessibility checklist — code plus [docs/accessibility.md](docs/accessibility.md). 5 Dec 2026 added an emulator font-scale check and a TalkBack service bind. VoiceOver, Dynamic Type, and a TalkBack gesture pass are still open
 - [x] Conflict-resolution diagram for Sync Notes  
@@ -224,4 +226,4 @@ If a week slips, prefer closing a quality debt over starting a new feature.
 
 ---
 
-*Living document. Update the checklist as work lands. Last plan revision: 2 December 2026.*
+*Living document. Update the checklist as work lands. Last plan revision: 21 December 2026.*
