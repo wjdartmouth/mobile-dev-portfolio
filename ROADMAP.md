@@ -9,6 +9,8 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 
 ## Progress
 
+- **28 Dec 2026 (Readiness packaging):** Added [docs/readiness.md](docs/readiness.md), an evidence index separating CI-verified work from pending iOS screenshots, device accessibility, performance measurements, sync walkthrough, and final release notes. No new test or screenshot success is claimed.
+
 - **21 Dec 2026 (Performance evidence protocol):** Added [docs/performance.md](docs/performance.md) with repeatable iOS/Android scenarios, debug-only instrumentation examples, measurement rules, and an evidence table. No performance numbers are claimed until the scenarios are run.
 
 - **14 Dec 2026 (Interview packet):** Added [docs/interview-qa.md](docs/interview-qa.md) with 18 app-specific questions, Japanese summaries, and explicit boundaries for CI, screenshots, accessibility, performance, offline behavior, and cloud credentials. The iOS screenshot workflow remains manual and has not been run.
@@ -35,6 +37,7 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 - [x] Accessibility pass in code (labels, Dynamic Type / font scale, hit targets) plus [docs/accessibility.md](docs/accessibility.md). A device VoiceOver / TalkBack pass is still open
 - [x] Sync Notes cloud path documented with a 5-minute enable guide (CloudKit / Firebase)
 - [ ] Root README + this roadmap + per-app READMEs current
+- [x] Readiness evidence index added in [docs/readiness.md](docs/readiness.md)
 - [x] Sample interview Q&A added in [docs/interview-qa.md](docs/interview-qa.md)
 - [ ] Optional 6th “sophisticated” app (or major module) demonstrating senior-leaning depth
 - [ ] Public repo looks actively maintained (weekly commits through the freeze)
@@ -226,4 +229,4 @@ If a week slips, prefer closing a quality debt over starting a new feature.
 
 ---
 
-*Living document. Update the checklist as work lands. Last plan revision: 21 December 2026.*
+*Living document. Update the checklist as work lands. Last plan revision: 28 December 2026.*
