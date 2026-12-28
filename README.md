@@ -103,7 +103,7 @@ Per-app feature READMEs live next to the source (both platforms).
 | Material 3 + contentDescriptions | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Unit tests (domain, JVM) | ✅ cycle + duration | ✅ save, search, pin | ✅ Open-Meteo decode | ✅ filter, totals, CSV | ✅ last-write-wins |
 
-Cross-cutting details: [docs/architecture.md](docs/architecture.md).
+Cross-cutting details: [docs/architecture.md](docs/architecture.md). Final handoff status: [docs/readiness.md](docs/readiness.md).
 
 ---
 
@@ -299,6 +299,7 @@ docs/
   architecture.md
   interview-qa.md       # bilingual interview rehearsal packet
   performance.md        # measurement protocol and evidence template
+  readiness.md          # final evidence index and January handoff checklist
   testing.md          # how to run XCTest and Gradle unit tests
   accessibility.md    # VoiceOver / TalkBack checklist and what is still unchecked
   screenshots/        # per-app folders for PNGs
@@ -321,4 +322,4 @@ MIT — see [LICENSE](LICENSE). Code may be referenced in portfolios and intervi
 
 ---
 
-*Last documentation pass: 21 December 2026 · Target readiness: March 2027*
+*Last documentation pass: 28 December 2026 · Target handoff: 31 January 2027*
