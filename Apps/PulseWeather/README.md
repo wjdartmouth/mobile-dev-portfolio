@@ -50,4 +50,4 @@ No keys, no secrets.
 
 ## Screenshots
 
-Android frames from AVD `portfolio_api34` are in [`docs/screenshots/pulse-weather/`](../../docs/screenshots/pulse-weather/). There is no iOS PNG in the repo yet.
+Android frames from AVD `portfolio_api34` and the iOS simulator frame are in [`docs/screenshots/pulse-weather/`](../../docs/screenshots/pulse-weather/). The iOS frame is `ios.png`, captured on 29 Dec 2026 from iPhone 27.2 / iOS 27.2 with Xcode 27.2 on macOS 26.6.2.

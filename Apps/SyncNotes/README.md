@@ -70,4 +70,4 @@ xcodebuild test -scheme SyncNotes -destination 'platform=iOS Simulator,name=iPho
 
 ## Screenshots
 
-Android frames from AVD `portfolio_api34` are in [`docs/screenshots/sync-notes/`](../../docs/screenshots/sync-notes/). There is no iOS PNG in the repo yet.
+Android frames from AVD `portfolio_api34` and the iOS simulator frame are in [`docs/screenshots/sync-notes/`](../../docs/screenshots/sync-notes/). The iOS frame is `ios.png`, captured on 29 Dec 2026 from iPhone 27.2 / iOS 27.2 with Xcode 27.2 on macOS 26.6.2.

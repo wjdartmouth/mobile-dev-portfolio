@@ -15,7 +15,7 @@ a physical device, or a developer-owned cloud project.
 | Android build and unit tests | Android CI matrix runs assembleDebug and testDebugUnitTest for all five apps | ✅ Repository/CI verified | Optional signed release build |
 | iOS build and domain tests | iOS CI runs on macos-15 with generated projects and simulator XCTest | ✅ Repository/CI verified | Team ID and physical-device signing |
 | iOS UI smoke | Ledger Lite and Pulse Weather UI schemes are in iOS CI | ✅ CI configuration verified | Broader UI smoke coverage |
-| iOS screenshots | Committed frames exist for Focus Timer, Spot Journal, and Ledger Lite. Manual workflow and provenance manifest exist | ⚠️ Workflow not run; two iOS frames missing | Successful five-app artifact and manifest, plus Pulse Weather and Sync Notes PNGs |
+| iOS screenshots | Committed frames exist for all five apps. Focus Timer, Spot Journal, and Ledger Lite are the earlier `macos-15` frames. Pulse Weather and Sync Notes are iPhone 27.2 / iOS 27.2 frames from macOS 26.6.2 with Xcode 27.2. Manual workflow and provenance manifest exist | ⚠️ Workflow not run | Successful five-app artifact and manifest from the manual workflow |
 | Android screenshots | Committed AVD frames for English, Japanese, and selected font scale | ✅ Artifact committed | Optional dark-mode/device variants |
 | Accessibility | Code labels, scalable text, target-size checklist, Android font-scale notes | ⚠️ Partial device evidence | VoiceOver, Dynamic Type, and TalkBack gesture pass |
 | Offline and sync | Pulse Weather cache/error path and Sync Notes local-first/conflict docs/tests | ✅ Design and domain evidence | Reproducible two-device sync walkthrough |

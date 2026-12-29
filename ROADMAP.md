@@ -32,7 +32,7 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 - [x] UI smoke tests for ≥2 apps (Ledger Lite and Pulse Weather iOS schemes in CI; Focus Timer Android instrumentation test is outside CI)
 - [x] GitHub Actions: Android Gradle CI (`assembleDebug` + unit tests, all five apps)
 - [x] GitHub Actions: iOS on `macos-15` (unsigned simulator; device signing still needs a Team ID on a Mac)
-- [x] Real app icons (iOS 1024 set + Android adaptive mipmaps). Android emulator screenshots are in `docs/screenshots/` (5 Dec 2026). iOS simulator frames for Focus Timer, Spot Journal, and Ledger Lite are committed; Pulse Weather and Sync Notes iOS frames are still missing. The manual screenshot workflow has not been run
+- [x] Real app icons (iOS 1024 set + Android adaptive mipmaps). Android emulator screenshots are in `docs/screenshots/` (5 Dec 2026). iOS simulator frames for all five apps are committed. Focus Timer, Spot Journal, and Ledger Lite are the earlier `macos-15` frames. Pulse Weather and Sync Notes were captured on 29 Dec 2026 from iPhone 27.2 / iOS 27.2 with Xcode 27.2 on macOS 26.6.2. The manual screenshot workflow has not been run
 - [x] Japanese + English strings for the user-visible copy in all five apps
 - [x] Accessibility pass in code (labels, Dynamic Type / font scale, hit targets) plus [docs/accessibility.md](docs/accessibility.md). A device VoiceOver / TalkBack pass is still open
 - [x] Sync Notes cloud path documented with a 5-minute enable guide (CloudKit / Firebase)

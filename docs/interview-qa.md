@@ -150,8 +150,10 @@ still open; no performance number is claimed.
 apps, captures PNGs, and writes a manifest with commit, Xcode, simulator,
 per-app status, dimensions, and SHA-256. A screenshot is evidence only when
 its row is `status=ok` and the workflow succeeds. The workflow has not yet
-been run after its provenance improvements, so the repository does not claim a
-complete five-app iOS screenshot pack.
+been run after its provenance improvements. Committed `ios.png` frames now
+exist for all five apps: the earlier three from `macos-15`, and Pulse Weather
+plus Sync Notes from a 29 Dec 2026 macOS simulator capture on iPhone 27.2 /
+iOS 27.2 with Xcode 27.2.
 
 ### 16. What is the security posture?
 
@@ -168,7 +170,7 @@ history for accidental secrets.
 **Answer.** Five paired apps already cover the core interview surface. A sixth
 app is lower value than closing evidence gaps: broader UI smoke coverage,
 Sync Notes WorkManager hooks, performance measurements, accessibility
-verification, bilingual docs, and a complete iOS screenshot pack. Ledger Lite
+verification, bilingual docs, and a workflow-backed iOS screenshot pack. Ledger Lite
 and Pulse Weather already have iOS UI smoke schemes, and Pulse Weather already
 has WorkManager refresh. I would add a sixth app only if it demonstrates
 depth that the existing five cannot.
