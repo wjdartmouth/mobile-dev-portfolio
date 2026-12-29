@@ -58,7 +58,7 @@ Each Android app is a **standalone Gradle project** (not a single multi-module m
 
 ## Testing mindset (interview talking point)
 
-Services stay protocol- / interface-backed (`WeatherServing`, `NoteSyncing`, `LocationProviding`, repositories) so fakes inject cleanly in previews and later UI tests.
+Services stay protocol- / interface-backed (`WeatherServing`, `NoteSyncing`, `LocationProviding`, repositories) so fakes inject cleanly in previews and UI tests.
 
 The rules unit tests actually call are pure and free of SwiftData, Room, and view types:
 
@@ -68,6 +68,7 @@ The rules unit tests actually call are pure and free of SwiftData, Room, and vie
 | `OpenMeteoDecoding` | Forecast and geocoding JSON, including missing optional fields |
 | `LedgerAnalytics` / `LedgerCSV` | Date or category filters, search, totals, category buckets, CSV text |
 | `NoteConflictPolicy` | Last-write-wins by revision, then `updatedAt` (deletion does not outrank that order) |
+| Spot Journal save / search / pin rules | Platform-specific save rules, search matching, and pin coordinates |
 
 View models and repositories call those types instead of keeping a second copy of the rule. XCTest targets are logic tests (no host app, so Focus Timer’s widget extension is not required to run them). Android tests are local JVM tests. Commands: [testing.md](testing.md).
 
@@ -84,5 +85,7 @@ The complete Sync Notes conflict policy and cloud enablement guide is [sync-note
 - Root [README.md](../README.md)
 - [testing.md](testing.md)
 - [accessibility.md](accessibility.md)
+- [sync-notes-sync.md](sync-notes-sync.md)
+- [ios-screenshot-evidence.md](ios-screenshot-evidence.md)
 - [Android/README.md](../Android/README.md)
 - Per-app READMEs under `Apps/*` and `Android/*`

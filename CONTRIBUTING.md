@@ -8,9 +8,10 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 |------|------------|
 | `Apps/<App>/` | iOS sources plus an XcodeGen `project.yml`. No `.xcodeproj` is checked in. |
 | `Android/<App>/` | Standalone Gradle project (`./gradlew` lives in that folder). |
-| `docs/` | Architecture, testing commands, the accessibility checklist, screenshot folders. |
+| `docs/` | Architecture, testing commands, the accessibility checklist, screenshot folders, Sync Notes sync guide, iOS screenshot evidence, interview Q&A, performance protocol, and readiness index. |
 | `.github/workflows/android.yml` | Android `assembleDebug` + unit tests for all five apps. |
-| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus a Ledger Lite UI smoke scheme and a screenshot job. |
+| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus Ledger Lite and Pulse Weather UI smoke schemes. |
+| `.github/workflows/ios-screenshots.yml` | Manual iOS screenshot capture (`workflow_dispatch` only). |
 
 Package names stay `com.jianwang.portfolio.*`.
 
@@ -25,7 +26,7 @@ xcodegen generate
 open *.xcodeproj
 ```
 
-Domain tests for Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes are logic-test bundles. They do not host the app, and Focus Timer’s widget extension does not need to run. String catalogs are not copied into those test bundles, so `String(localized:)` falls back to the English key under test. From the generated project, pick an available iPhone the way CI does and pass its UDID:
+Domain tests for all five apps are logic-test bundles. They do not host the app, and Focus Timer’s widget extension does not need to run. String catalogs are not copied into those test bundles, so `String(localized:)` falls back to the English key under test. From the generated project, pick an available iPhone the way CI does and pass its UDID:
 
 ```bash
 # cwd is Apps/<App> after the generate step above
@@ -38,7 +39,7 @@ xcodebuild test \
   CODE_SIGN_IDENTITY=""
 ```
 
-GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild test` (`SpotJournalTests`). Ledger Lite’s UI smoke test is scheme `LedgerLiteUI`, separate from the logic tests. See [docs/testing.md](docs/testing.md).
+GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild test` (`SpotJournalTests`). Ledger Lite’s UI smoke test is scheme `LedgerLiteUI`, and Pulse Weather’s is scheme `PulseWeatherUI`, both separate from the logic tests. Screenshot capture is the manual workflow [`.github/workflows/ios-screenshots.yml`](.github/workflows/ios-screenshots.yml). See [docs/testing.md](docs/testing.md).
 
 ## Android
 

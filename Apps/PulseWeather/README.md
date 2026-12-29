@@ -50,4 +50,4 @@ No keys, no secrets.
 
 ## Screenshots
 
-_Add PNGs under `../../docs/screenshots/pulse-weather/` when available._
+Android frames from AVD `portfolio_api34` are in [`docs/screenshots/pulse-weather/`](../../docs/screenshots/pulse-weather/). There is no iOS PNG in the repo yet.

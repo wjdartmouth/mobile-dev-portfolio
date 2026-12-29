@@ -46,4 +46,4 @@ open SpotJournal.xcodeproj
 
 ## Screenshots
 
-Android frames from AVD `portfolio_api34` (5 Dec 2026): [`docs/screenshots/spot-journal/`](../../docs/screenshots/spot-journal/). iOS frames are not in the repo until the `macos-15` screenshot job is downloaded.
+Android frames from AVD `portfolio_api34` (5 Dec 2026) and the iOS simulator frame are in [`docs/screenshots/spot-journal/`](../../docs/screenshots/spot-journal/).

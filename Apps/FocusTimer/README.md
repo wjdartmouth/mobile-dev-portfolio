@@ -68,4 +68,4 @@ The test bundle compiles `Sources/Domain` and `TimerPhase` only. It does not hos
 
 ## Screenshots
 
-_Add PNGs under `../../docs/screenshots/focus-timer/` when available._
+Android frames from AVD `portfolio_api34` and the iOS simulator frame are in [`docs/screenshots/focus-timer/`](../../docs/screenshots/focus-timer/).
