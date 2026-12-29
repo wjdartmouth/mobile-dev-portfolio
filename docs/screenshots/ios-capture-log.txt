@@ -1,0 +1,48 @@
+iOS simulator screenshot capture
+================================
+
+source_commit=8aac7707a6eb71f4f4767df6914d9a4f6baffe21
+source_branch=main
+capture_branch=cursor/ios-screenshot-capture-f665
+captured_at=2026-12-29T02:18:00Z
+
+host.os=macOS 26.6.2 (25G83)
+host.uname=Darwin Grok-Build.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:16:43 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_VMAPPLE arm64
+xcode=Xcode 27.2 (27B52)
+xcode_path=/Applications/Xcode.app
+developer_dir=/Applications/Xcode.app/Contents/Developer
+xcodegen=2.49.1
+simulator_name=iPhone 27.2
+simulator_runtime=iOS 27.2
+simulator_udid=9F256545-D5C8-4211-A20D-E169D3D3E5D2
+location=35.681236,139.767125
+entitlements_override=.github/scripts/empty.entitlements
+build_flags=CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS=.github/scripts/empty.entitlements COMPILER_INDEX_STORE_ENABLE=NO
+
+PulseWeather
+  bundle=com.jianwang.portfolio.pulseweather
+  status=ok
+  path=docs/screenshots/pulse-weather/ios.png
+  dimensions=1206x2622
+  sha256=b7ddaa4d52623bc4ad2e3bc8751b487ee4f6844f67576ba0cf0d68aade889ce1
+  capture=xcrun simctl io screenshot after location grant and 16s wait
+  ui=Pulse Weather dashboard, Current Location, 9°C, Clear, humidity 50%, wind 4 km/h
+
+SyncNotes
+  bundle=com.jianwang.portfolio.syncnotes
+  status=ok
+  path=docs/screenshots/sync-notes/ios.png
+  dimensions=1206x2622
+  sha256=4aa136bc5bd7f46350bd3fced4f8a971099be00eefea2fbb8cbb00c2fd8a7676
+  capture=xcrun simctl io screenshot after launch and 8s wait
+  ui=Sync Notes empty state, local fallback banner
+  first_launch=failed
+  first_launch_error=EXC_BREAKPOINT / SIGTRAP in CKContainer(identifier:) because unsigned screenshot builds strip CloudKit entitlements. Log: "In order to use CloudKit, your process must have a com.apple.developer.icloud-services entitlement."
+  source_fix=CloudKitNoteSyncService now skips CKContainer when the running image has no CloudKit entitlement, so NoteRepository can use local fallback.
+
+existing_ios_png_unchanged
+  docs/screenshots/focus-timer/ios.png sha256=302023d4343455bbe171e8f21be40b9c93d1ccfa17c71afc48a52e0dac93263e
+  docs/screenshots/spot-journal/ios.png sha256=e245fe0a1e34d38b420ab3af47c0eae4175c0725f789b3947e8775c853fe1813
+  docs/screenshots/ledger-lite/ios.png sha256=725d92a49d96c5b8dc819ca8caf614af86acef1578ecf973f7c6b2d839ecb8cf
+
+note=Frames are real xcrun simctl io screenshots of the booted iPhone 27.2 simulator. No mock or generated images.
