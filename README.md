@@ -212,33 +212,48 @@ English (`en-US` app locale) and Japanese (`ja-JP` app locale) are both in each 
 
 ![Ledger Lite, Japanese, AVD portfolio_api34](docs/screenshots/ledger-lite/android-ja.png)
 
-iOS frames that the `macos-15` job actually saved are below. Both runs used the same simulator.
+iOS frames are committed at `docs/screenshots/<app>/ios.png` for all five apps. They are simulator screenshots, not mockups.
+
+Focus Timer, Spot Journal, and Ledger Lite keep the earlier `macos-15` frames. Those two runs used the same simulator. They were not recaptured.
 
 | | |
 |--|--|
-| **Runs** | [47464323373](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47464323373) (cancelled after Focus Timer), [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) (Focus Timer, Spot Journal, Ledger Lite saved; Pulse Weather and Sync Notes failed to build) |
+| **Runs** | [47464323373](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47464323373) (cancelled after Focus Timer), [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) (Focus Timer, Spot Journal, Ledger Lite saved) |
 | **Simulator** | iPhone 17 Pro Max, iOS 26.2, UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E` |
 | **Chosen by** | `.github/scripts/select-iphone-simulator.py` |
 | **Xcode** | 16.4 (build 16F6) |
 | **Size** | 1320×2868 |
 
-The screenshot build passes `CODE_SIGN_ENTITLEMENTS` pointing at `.github/scripts/empty.entitlements` so an unsigned simulator can install the app. Product entitlements are unchanged. Focus Timer is launched with `-SkipNotificationPrompt`, so the notification alert is not in that frame. This Linux VM did not run `xcodebuild`.
+Pulse Weather and Sync Notes were captured on 29 Dec 2026 from a macOS simulator host, because this Linux checkout cannot run `xcodebuild` and the manual workflow `.github/workflows/ios-screenshots.yml` was not dispatched.
+
+| | |
+|--|--|
+| **Host** | macOS 26.6.2 (25G83), Apple Silicon |
+| **Simulator** | iPhone 27.2, iOS 27.2, UDID `9F256545-D5C8-4211-A20D-E169D3D3E5D2` |
+| **Xcode** | 27.2 (27B52) |
+| **Capture** | `xcrun simctl io screenshot` after an unsigned simulator install |
+| **Size** | 1206×2622 |
+| **Source commit** | `8aac7707a6eb71f4f4767df6914d9a4f6baffe21` (`main`) |
+
+The screenshot build passes `CODE_SIGN_ENTITLEMENTS` pointing at `.github/scripts/empty.entitlements` so an unsigned simulator can install the app. Product entitlements are unchanged. Focus Timer is launched with `-SkipNotificationPrompt`, so the notification alert is not in that frame. Pulse Weather was granted location and given simulator coordinates 35.681236, 139.767125. Sync Notes launched only after `CloudKitNoteSyncService` skipped `CKContainer` when the unsigned image had no CloudKit entitlement; otherwise that initializer traps and the documented local fallback never appears.
 
 | App | iOS frame |
 |-----|-----------|
 | Focus Timer | [ios.png](docs/screenshots/focus-timer/ios.png) |
 | Spot Journal | [ios.png](docs/screenshots/spot-journal/ios.png) |
+| Pulse Weather | [ios.png](docs/screenshots/pulse-weather/ios.png) |
 | Ledger Lite | [ios.png](docs/screenshots/ledger-lite/ios.png) |
-| Pulse Weather | Not captured. The app target failed to compile in that job (`LocationProvider()` as a default argument). |
-| Sync Notes | Not captured. The app target failed to compile in that job (`SortDescriptor(\.isPinned)` bound to Foundation). |
-
-Those two app-target errors are fixed on `main` (`79f0cdc`, `6293f79`). Screenshot capture is no longer part of `ios.yml`. It is the manual workflow `.github/workflows/ios-screenshots.yml` (`workflow_dispatch` only). That workflow has not been run, so there is still no Pulse Weather or Sync Notes iOS PNG. No stand-in images were added. The green iOS CI run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) is the six test jobs only.
+| Sync Notes | [ios.png](docs/screenshots/sync-notes/ios.png) |
 
 ![Focus Timer, iPhone 17 Pro Max, iOS 26.2](docs/screenshots/focus-timer/ios.png)
 
 ![Spot Journal, iPhone 17 Pro Max, iOS 26.2](docs/screenshots/spot-journal/ios.png)
 
+![Pulse Weather, iPhone 27.2, iOS 27.2](docs/screenshots/pulse-weather/ios.png)
+
 ![Ledger Lite, iPhone 17 Pro Max, iOS 26.2](docs/screenshots/ledger-lite/ios.png)
+
+![Sync Notes, iPhone 27.2, iOS 27.2](docs/screenshots/sync-notes/ios.png)
 
 ## Honest limitations
 
@@ -250,7 +265,7 @@ Those two app-target errors are fixed on `main` (`79f0cdc`, `6293f79`). Screensh
 | **Widgets / Live Activities** | Need correct signing, App Groups, and (for Live Activities) capable hardware. |
 | **CloudKit (Sync Notes iOS)** | Requires Apple Developer Program + iCloud container. Local fallback is the default demo path. |
 | **Firebase (Sync Notes Android)** | Off by default. Enabling needs your own Firebase project + `google-services.json` (never commit secrets). |
-| **Screenshots** | Android PNGs are from AVD `portfolio_api34`. iOS PNGs for Focus Timer, Spot Journal, and Ledger Lite are from the iPhone 17 Pro Max / iOS 26.2 simulator named above. Pulse Weather and Sync Notes have no iOS PNG. The manual workflow `.github/workflows/ios-screenshots.yml` has not been run. No mockups. |
+| **Screenshots** | Android PNGs are from AVD `portfolio_api34`. iOS PNGs for Focus Timer, Spot Journal, and Ledger Lite are the earlier iPhone 17 Pro Max / iOS 26.2 frames. Pulse Weather and Sync Notes iOS PNGs are from iPhone 27.2 / iOS 27.2 on macOS 26.6.2 with Xcode 27.2. The manual workflow `.github/workflows/ios-screenshots.yml` has not been run. No mockups. |
 | **Tests / CI** | Android unit tests and an `assembleDebug` matrix are on GitHub Actions, including Spot Journal. iOS XCTest for all five apps, plus the Ledger Lite UI smoke scheme, is on the same `macos-15` workflow (see [docs/testing.md](docs/testing.md)). The Focus Timer Android instrumentation test is in the project and was run on the emulator; it is not in CI. Domain-test actions still do not install those apps or the Focus Timer widget. Full signing and a device install still need a Team ID on a Mac. |
 
 ---

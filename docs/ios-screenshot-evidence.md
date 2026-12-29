@@ -45,4 +45,4 @@ For a hiring packet, pair the artifact with:
 - [the accessibility checklist](accessibility.md);
 - [the testing notes](testing.md).
 
-If the workflow is not run, the repository has no new iOS screenshot evidence.
+If the workflow is not run, that workflow still produces no artifact. Committed frames under `docs/screenshots/<app>/ios.png` are listed in the README screenshot notes, with the simulator, OS, and Xcode used for each capture.
