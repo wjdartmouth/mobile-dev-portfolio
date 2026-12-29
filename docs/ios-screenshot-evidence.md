@@ -1,7 +1,7 @@
 # iOS screenshot evidence
 
 The iOS screenshot pack is produced by the manual GitHub Actions workflow
-[**iOS Screenshots**](../actions/workflows/ios-screenshots.yml). It builds each
+[**iOS Screenshots**](../.github/workflows/ios-screenshots.yml). It builds each
 app from the checked-out commit on a hosted `macos-15` runner, installs the
 unsigned simulator build, launches it, and captures one PNG.
 
@@ -45,4 +45,4 @@ For a hiring packet, pair the artifact with:
 - [the accessibility checklist](accessibility.md);
 - [the testing notes](testing.md).
 
-If the workflow is not run, the repository has no new iOS screenshot evidence.
+If the workflow is not run, the repository has no new iOS screenshot evidence from this pack. Three earlier simulator frames are already committed: Focus Timer, Spot Journal, and Ledger Lite. Pulse Weather and Sync Notes still have no iOS PNG.

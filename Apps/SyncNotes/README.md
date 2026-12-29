@@ -70,4 +70,4 @@ xcodebuild test -scheme SyncNotes -destination 'platform=iOS Simulator,name=iPho
 
 ## Screenshots
 
-_Add PNGs under `../../docs/screenshots/sync-notes/` when available._
+Android frames from AVD `portfolio_api34` are in [`docs/screenshots/sync-notes/`](../../docs/screenshots/sync-notes/). There is no iOS PNG in the repo yet.

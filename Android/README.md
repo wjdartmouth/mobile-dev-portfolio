@@ -30,9 +30,9 @@ Part of a mid-level Japan hiring portfolio — readiness target **March 2027**. 
 | CSV share | | | | ✅ | |
 | Optional Firestore | | | | | ✅ |
 
-CI: GitHub Actions [`.github/workflows/android.yml`](../.github/workflows/android.yml) runs `assembleDebug` and `testDebugUnitTest` for every app. Domain unit tests cover Focus Timer, Pulse Weather, Ledger Lite, and Sync Notes. Spot Journal’s test task is empty on purpose. Commands: [docs/testing.md](../docs/testing.md).
+CI: GitHub Actions [`.github/workflows/android.yml`](../.github/workflows/android.yml) runs `assembleDebug` and `testDebugUnitTest` for every app. Domain unit tests cover all five apps, including Spot Journal. Commands: [docs/testing.md](../docs/testing.md).
 
-English strings are `res/values/strings.xml`. Japanese is `res/values-ja/strings.xml`. Each app limits packaged locales to `en` and `ja` and lists them in `xml/locales_config.xml`. Icons are adaptive mipmaps (background, foreground, monochrome) plus legacy launcher PNGs. Still planned (WorkManager, UI tests): [ROADMAP.md](../ROADMAP.md). Accessibility notes: [docs/accessibility.md](../docs/accessibility.md).
+English strings are `res/values/strings.xml`. Japanese is `res/values-ja/strings.xml`. Each app limits packaged locales to `en` and `ja` and lists them in `xml/locales_config.xml`. Icons are adaptive mipmaps (background, foreground, monochrome) plus legacy launcher PNGs. Pulse Weather schedules a WorkManager refresh with retry. Focus Timer has one instrumentation smoke test that is not in CI. Compose UI tests and Sync Notes WorkManager hooks are still open: [ROADMAP.md](../ROADMAP.md). Accessibility notes: [docs/accessibility.md](../docs/accessibility.md).
 
 ## Requirements
 

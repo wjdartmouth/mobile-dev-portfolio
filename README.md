@@ -22,7 +22,7 @@ Five production-shaped apps, each implemented on **iOS (SwiftUI)** and **Android
 | **構成** | 同一コンセプトのアプリを **iOS 5本 + Android 5本**（計10プロジェクト） |
 | **技術** | iOS: Swift / SwiftUI / SwiftData / WidgetKit など · Android: Kotlin / Compose / Room / Glance など |
 | **方針** | デモ止まりではなく、永続化・同期・オフライン・日英の文言・アクセシビリティ・テスト／CI まで段階的に厚くする |
-| **テスト / CI** | Android は 5 アプリの単体テスト + `assembleDebug`（Spot Journal を含む）。iOS は未署名シミュレータで XCTest（5 アプリのドメイン）と Ledger Lite の UI スモーク。実機署名は Mac 上の Team ID が必要 |
+| **テスト / CI** | Android は 5 アプリの単体テスト + `assembleDebug`（Spot Journal を含む）。iOS は未署名シミュレータで XCTest（5 アプリのドメイン）と Ledger Lite / Pulse Weather の UI スモーク。実機署名は Mac 上の Team ID が必要 |
 | **ロードマップ** | 詳細は [ROADMAP.md](ROADMAP.md)（2026年11月 → 2027年3月） |
 
 コードをそのままクローンして Xcode / Android Studio で動かせます。CloudKit・Firebase・実機署名など環境依存の部分は各 README に正直に書いてあります。
@@ -128,7 +128,7 @@ App entry → ViewModels → Services (protocols) → Persistence / Network
 
 Interview angle: explain *why* Pulse Weather uses a file cache instead of SwiftData/Room, and *why* Sync Notes stays usable with cloud disabled.
 
-Domain rules that hiring loops like to probe now have direct tests on both platforms: Focus Timer’s phase cycle and duration formatting, Spot Journal’s save / search / pin rules (and the iOS photo longest-side fit), Pulse Weather’s Open-Meteo decoding and WMO copy, Ledger Lite’s filters / totals / category buckets / CSV, and Sync Notes’ revision-then-`updatedAt` merge. The two Spot Journal save rules are not the same: iOS requires a trimmed title, and Android accepts a title, a note, or a photo. Commands are in [docs/testing.md](docs/testing.md). Android CI runs `assembleDebug` and those unit tests for all five apps. iOS CI runs the five XCTest bundles on an unsigned simulator, plus a separate Ledger Lite UI smoke scheme. This Linux checkout cannot run `xcodebuild`.
+Domain rules that hiring loops like to probe now have direct tests on both platforms: Focus Timer’s phase cycle and duration formatting, Spot Journal’s save / search / pin rules (and the iOS photo longest-side fit), Pulse Weather’s Open-Meteo decoding and WMO copy, Ledger Lite’s filters / totals / category buckets / CSV, and Sync Notes’ revision-then-`updatedAt` merge. The two Spot Journal save rules are not the same: iOS requires a trimmed title, and Android accepts a title, a note, or a photo. Commands are in [docs/testing.md](docs/testing.md). Android CI runs `assembleDebug` and those unit tests for all five apps. iOS CI runs the five XCTest bundles on an unsigned simulator, plus separate Ledger Lite and Pulse Weather UI smoke schemes. This Linux checkout cannot run `xcodebuild`.
 
 ---
 
@@ -232,7 +232,7 @@ The screenshot build passes `CODE_SIGN_ENTITLEMENTS` pointing at `.github/script
 | Pulse Weather | Not captured. The app target failed to compile in that job (`LocationProvider()` as a default argument). |
 | Sync Notes | Not captured. The app target failed to compile in that job (`SortDescriptor(\.isPinned)` bound to Foundation). |
 
-Those two app-target errors are fixed on `main` (`79f0cdc`, `6293f79`). Screenshot capture is no longer part of `ios.yml`. It is the manual workflow `.github/workflows/ios-screenshots.yml` (`workflow_dispatch` only). That workflow has not been run, so there is still no Pulse Weather or Sync Notes iOS PNG. No stand-in images were added. The green iOS CI run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) is the six test jobs only.
+Those two app-target errors are fixed on `main` (`79f0cdc`, `6293f79`). Screenshot capture is no longer part of `ios.yml`. It is the manual workflow `.github/workflows/ios-screenshots.yml` (`workflow_dispatch` only). That workflow has not been run, so there is still no Pulse Weather or Sync Notes iOS PNG. No stand-in images were added. The green iOS CI run [52317870348](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52317870348) on `main` (`8aac770`) is the seven test jobs: five domain schemes plus `LedgerLiteUI` and `PulseWeatherUI`.
 
 ![Focus Timer, iPhone 17 Pro Max, iOS 26.2](docs/screenshots/focus-timer/ios.png)
 
@@ -244,14 +244,14 @@ Those two app-target errors are fixed on `main` (`79f0cdc`, `6293f79`). Screensh
 
 | Topic | Reality |
 |-------|---------|
-| **iOS build verification** | Run [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) and run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) on `macos-15`, Xcode 16.4, iPhone 17 Pro Max, iOS 26.2 (UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`) completed the five domain-test jobs and the Ledger Lite UI smoke test. The second run did not include screenshot capture. Domain-test actions still do not install those apps or the Focus Timer widget. Device signing still needs a Team ID. This Linux VM did not run `xcodebuild`. |
+| **iOS build verification** | Run [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) and run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) on `macos-15`, Xcode 16.4, iPhone 17 Pro Max, iOS 26.2 (UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`) completed the five domain-test jobs and the Ledger Lite UI smoke test. The second run did not include screenshot capture. Later `main` iOS CI, including [52317870348](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52317870348) on `8aac770`, also ran `PulseWeatherUI`. Domain-test actions still do not install those apps or the Focus Timer widget. Device signing still needs a Team ID. This Linux VM did not run `xcodebuild`. |
 | **Android build verification** | On 5 Dec 2026, `testDebugUnitTest` passed locally for all five apps (OpenJDK 17.0.21.1, compile SDK 34, build-tools 34.0.0). GitHub Actions runs the same `assembleDebug` and `testDebugUnitTest` tasks. Focus Timer’s instrumentation smoke test passed on the emulator below; it is not in that CI job. |
 | **App icons** | Each app has a committed icon: iOS 1024 pt default, dark, and tinted PNGs, plus Android adaptive foreground / background / monochrome mipmaps. They are original geometric marks (timer arc, map pin, sun and pulse, ledger, overlapping notes), not a trademark. |
 | **Widgets / Live Activities** | Need correct signing, App Groups, and (for Live Activities) capable hardware. |
 | **CloudKit (Sync Notes iOS)** | Requires Apple Developer Program + iCloud container. Local fallback is the default demo path. |
 | **Firebase (Sync Notes Android)** | Off by default. Enabling needs your own Firebase project + `google-services.json` (never commit secrets). |
 | **Screenshots** | Android PNGs are from AVD `portfolio_api34`. iOS PNGs for Focus Timer, Spot Journal, and Ledger Lite are from the iPhone 17 Pro Max / iOS 26.2 simulator named above. Pulse Weather and Sync Notes have no iOS PNG. The manual workflow `.github/workflows/ios-screenshots.yml` has not been run. No mockups. |
-| **Tests / CI** | Android unit tests and an `assembleDebug` matrix are on GitHub Actions, including Spot Journal. iOS XCTest for all five apps, plus the Ledger Lite UI smoke scheme, is on the same `macos-15` workflow (see [docs/testing.md](docs/testing.md)). The Focus Timer Android instrumentation test is in the project and was run on the emulator; it is not in CI. Domain-test actions still do not install those apps or the Focus Timer widget. Full signing and a device install still need a Team ID on a Mac. |
+| **Tests / CI** | Android unit tests and an `assembleDebug` matrix are on GitHub Actions, including Spot Journal. iOS XCTest for all five apps, plus the Ledger Lite and Pulse Weather UI smoke schemes, is on the same `macos-15` workflow (see [docs/testing.md](docs/testing.md)). The Focus Timer Android instrumentation test is in the project and was run on the emulator; it is not in CI. Domain-test actions still do not install those apps or the Focus Timer widget. Full signing and a device install still need a Team ID on a Mac. |
 
 ---
 
@@ -270,7 +270,15 @@ Full plan with concrete work items: **[ROADMAP.md](ROADMAP.md)**.
 
 A recurring routine drives weekly commits (tests, polish, or a sophistication slice) so the repo keeps looking like active, experienced ownership — not a one-shot dump.
 
-**5 Dec 2026, Polish and evidence:** Spot Journal domain tests on both platforms, a Ledger Lite iOS UI smoke scheme, and a Focus Timer Android instrumentation test. Android screenshots (English, Japanese, and font scale 1.3) came from emulator AVD `portfolio_api34`. Remaining hardcoded main-flow strings were localized. VoiceOver was not run. TalkBack 14.2.0 was enabled on the emulator and then turned off; there was no gesture walk. iOS was not compiled on this Linux VM. Widgets and Live Activities are still outside CI. A sixth app was not added.
+**28 Dec 2026, Readiness packaging:** Added [docs/readiness.md](docs/readiness.md), an evidence index that separates CI-verified work from pending iOS screenshots, device accessibility, performance measurements, a sync walkthrough, and final release notes. No new test or screenshot success is claimed.
+
+**21 Dec 2026, Performance evidence protocol:** Added [docs/performance.md](docs/performance.md) with repeatable iOS/Android scenarios, debug-only instrumentation examples, measurement rules, and an evidence table. No performance numbers are claimed until the scenarios are run.
+
+**14 Dec 2026, Interview packet:** Added [docs/interview-qa.md](docs/interview-qa.md) with 18 app-specific questions, Japanese summaries, and explicit boundaries for CI, screenshots, accessibility, performance, offline behavior, and cloud credentials. The iOS screenshot workflow remains manual and has not been run.
+
+**7–8 Dec 2026, iOS screenshot evidence:** Documented the manual [iOS Screenshots](.github/workflows/ios-screenshots.yml) workflow and its provenance manifest. The workflow still has not been run. Committed iOS frames remain Focus Timer, Spot Journal, and Ledger Lite only.
+
+**5 Dec 2026, Polish and evidence:** Spot Journal domain tests on both platforms, Ledger Lite and Pulse Weather iOS UI smoke schemes, Pulse Weather Android WorkManager refresh, a Focus Timer Android instrumentation test, and [docs/sync-notes-sync.md](docs/sync-notes-sync.md). Android screenshots (English, Japanese, and font scale 1.3) came from emulator AVD `portfolio_api34`. iOS frames for Focus Timer, Spot Journal, and Ledger Lite were later committed from the `macos-15` screenshot job. Remaining hardcoded main-flow strings were localized. VoiceOver was not run. TalkBack 14.2.0 was enabled on the emulator and then turned off; there was no gesture walk. iOS was not compiled on this Linux VM. Widgets and Live Activities are still outside CI. A sixth app was not added.
 
 **2 Dec 2026 (Asia/Hong_Kong), Week B — Product polish:** Japanese and English strings in all five apps (`Localizable.xcstrings` / `InfoPlist.xcstrings`, Android `values` + `values-ja`), an accessibility checklist that is also applied in the UIs ([docs/accessibility.md](docs/accessibility.md)), and original app icons on both platforms. Widgets and Live Activities are still outside CI. Device and App Store signing still need a Team ID.
 
@@ -298,12 +306,14 @@ Android/              # Android Compose — standalone Gradle projects
 docs/
   architecture.md
   interview-qa.md       # bilingual interview rehearsal packet
+  ios-screenshot-evidence.md  # manual iOS screenshot workflow and provenance
   performance.md        # measurement protocol and evidence template
   readiness.md          # final evidence index and January handoff checklist
+  sync-notes-sync.md    # local-first sync, conflict policy, CloudKit / Firebase setup
   testing.md          # how to run XCTest and Gradle unit tests
   accessibility.md    # VoiceOver / TalkBack checklist and what is still unchecked
   screenshots/        # per-app folders for PNGs
-.github/workflows/    # Android CI and iOS CI (unsigned simulator)
+.github/workflows/    # Android CI, iOS CI (unsigned simulator), manual iOS screenshots
 CONTRIBUTING.md       # layout, generate, test, what not to commit
 ROADMAP.md            # Nov 2026 → Mar 2027 plan
 README.md             # this file
@@ -322,4 +332,4 @@ MIT — see [LICENSE](LICENSE). Code may be referenced in portfolios and intervi
 
 ---
 
-*Last documentation pass: 28 December 2026 · Target handoff: 31 January 2027*
+*Last documentation pass: 29 December 2026 · Target handoff: 31 January 2027*
