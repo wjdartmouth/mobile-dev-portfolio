@@ -38,7 +38,7 @@ The workflow:
 
 - Selects Xcode 16.4 when `/Applications/Xcode_16.4.app` exists, otherwise the newest Xcode 16, otherwise the newest Xcode 16 or newer. `macos-latest` is macOS 26 as of July 2026, so the workflow pins `macos-15` and its Xcode 16.4 default.
 - Installs XcodeGen with Homebrew (`brew install xcodegen`) and fails if `brew` is missing. The supported line is XcodeGen 2.x at 2.42 or newer (Homebrew was on 2.49.0 on 30 Nov 2026).
-- Runs a matrix with `fail-fast: false`: domain tests for all five apps, plus scheme `LedgerLiteUI`. A separate job builds and screenshots the apps.
+- Runs a matrix with `fail-fast: false`: domain tests for all five apps, plus schemes `LedgerLiteUI` and `PulseWeatherUI`. Screenshot capture is not part of this workflow. It is the manual `.github/workflows/ios-screenshots.yml` job (`workflow_dispatch` only).
 - Picks a simulator with `.github/scripts/select-iphone-simulator.py`. That script reads `xcrun simctl list devices available -j`, keeps available iPhones, and chooses the newest iOS runtime, then the newest iPhone (Pro Max, then Pro, then Plus, then the plain model). It logs the name, runtime, and UDID. If no iPhone exists, the job fails with that message. Destinations are `platform=iOS Simulator,id=<UDID>`, so a missing or ambiguous `name=iPhone 16` cannot select the wrong runtime.
 - Passes `CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""`. No Apple Developer team, provisioning profile, certificate, or repository secret.
 
@@ -50,6 +50,7 @@ The workflow:
 | SyncNotes | `xcodebuild test -scheme SyncNotes` | Logic tests over last-write-wins. The CloudKit entitlements stay on the app target, which this test action does not build. |
 | SpotJournal | `xcodebuild test -scheme SpotJournal` | Logic tests (`SpotJournalTests`) for save, search, order, pins, and photo scale. No host app. |
 | LedgerLite UI | `xcodebuild test -scheme LedgerLiteUI` | UI smoke test. Separate scheme so a launch failure does not fail `LedgerLiteTests`. The test forces English and expects the “Ledger Lite” navigation bar plus accessibility id `ledger-root`. |
+| PulseWeather UI | `xcodebuild test -scheme PulseWeatherUI` | UI smoke test. Separate scheme so a launch failure does not fail `PulseWeatherTests`. The test forces English and expects the “Pulse Weather” navigation bar plus the “Search city” search field. |
 
 Result bundles go to the runner temp directory (`-resultBundlePath`). A failed job uploads that `.xcresult`.
 
@@ -73,9 +74,9 @@ xcodebuild test \
   CODE_SIGN_IDENTITY=""
 ```
 
-Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, `SyncNotes`, and `SpotJournal`. For the Ledger Lite UI smoke test, use `-scheme LedgerLiteUI` in `Apps/LedgerLite`. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
+Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, `SyncNotes`, and `SpotJournal`. For the Ledger Lite UI smoke test, use `-scheme LedgerLiteUI` in `Apps/LedgerLite`. For the Pulse Weather UI smoke test, use `-scheme PulseWeatherUI` in `Apps/PulseWeather`. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
 
-On 5 Dec 2026, `macos-15` with Xcode 16.4 (16F6) selected **iPhone 17 Pro Max**, **iOS 26.2**, UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`. Runs [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) and [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) completed the five domain-test jobs and the Ledger Lite UI smoke test. The first of those runs also saved Focus Timer, Spot Journal, and Ledger Lite screenshots. Pulse Weather and Sync Notes failed to compile as app targets in that screenshot job. `main` later fixed those two builds and moved capture to `.github/workflows/ios-screenshots.yml`, which is `workflow_dispatch` only and has not been run. A Linux checkout cannot run `xcodebuild`.
+On 5 Dec 2026, `macos-15` with Xcode 16.4 (16F6) selected **iPhone 17 Pro Max**, **iOS 26.2**, UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`. Runs [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) and [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) completed the five domain-test jobs and the Ledger Lite UI smoke test. The first of those runs also saved Focus Timer, Spot Journal, and Ledger Lite screenshots. Pulse Weather and Sync Notes failed to compile as app targets in that screenshot job. `main` later fixed those two builds, added `PulseWeatherUI` to iOS CI, and moved capture to `.github/workflows/ios-screenshots.yml`, which is `workflow_dispatch` only and has not been run. Pulse Weather and Sync Notes iOS frames were later committed from a macOS simulator capture on 29 Dec 2026: iPhone 27.2, iOS 27.2, Xcode 27.2, macOS 26.6.2. The later green `main` run [52317870348](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52317870348) completed the five domain-test jobs plus `LedgerLiteUI` and `PulseWeatherUI`. A Linux checkout cannot run `xcodebuild`.
 
 ### Android UI smoke test (not in CI)
 

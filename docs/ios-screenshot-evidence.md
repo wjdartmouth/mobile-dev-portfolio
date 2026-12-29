@@ -1,7 +1,7 @@
 # iOS screenshot evidence
 
 The iOS screenshot pack is produced by the manual GitHub Actions workflow
-[**iOS Screenshots**](../actions/workflows/ios-screenshots.yml). It builds each
+[**iOS Screenshots**](../.github/workflows/ios-screenshots.yml). It builds each
 app from the checked-out commit on a hosted `macos-15` runner, installs the
 unsigned simulator build, launches it, and captures one PNG.
 
@@ -45,4 +45,4 @@ For a hiring packet, pair the artifact with:
 - [the accessibility checklist](accessibility.md);
 - [the testing notes](testing.md).
 
-If the workflow is not run, that workflow still produces no artifact. Committed frames under `docs/screenshots/<app>/ios.png` are listed in the README screenshot notes, with the simulator, OS, and Xcode used for each capture.
+If the workflow is not run, that workflow still produces no artifact. Committed frames under `docs/screenshots/<app>/ios.png` now cover all five apps. Focus Timer, Spot Journal, and Ledger Lite are the earlier `macos-15` / Xcode 16.4 / iPhone 17 Pro Max / iOS 26.2 frames. Pulse Weather and Sync Notes were captured on 29 Dec 2026 on macOS 26.6.2 with Xcode 27.2, simulator iPhone 27.2 / iOS 27.2. The README screenshot notes record those environments. The manual workflow still has not been run.

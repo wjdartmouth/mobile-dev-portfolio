@@ -50,4 +50,4 @@ xcodebuild test -scheme LedgerLite -destination 'platform=iOS Simulator,name=iPh
 
 ## Screenshots
 
-_Add PNGs under `../../docs/screenshots/ledger-lite/` when available._
+Android frames from AVD `portfolio_api34` and the iOS simulator frame are in [`docs/screenshots/ledger-lite/`](../../docs/screenshots/ledger-lite/).
