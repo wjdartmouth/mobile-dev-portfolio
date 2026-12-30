@@ -5,6 +5,7 @@ import SwiftData
 @Observable
 final class ExpenseFormViewModel {
     var title = ""
+    var currency = "USD"
     var amountText = ""
     var date = Date()
     var note = ""
@@ -19,7 +20,8 @@ final class ExpenseFormViewModel {
         existing = expense
         if let expense {
             title = expense.title
-            amountText = Self.amountField(expense.amount)
+            currency = expense.currency ?? ""
+            amountText = Money.text(expense.exactAmount, currency: currency)
             date = expense.date
             note = expense.note
             selectedCategory = expense.category
@@ -28,14 +30,14 @@ final class ExpenseFormViewModel {
         }
     }
 
-    func validate() -> Double? {
+    func validate() -> Int64? {
         validationMessage = nil
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             validationMessage = String(localized: "Title is required.")
             return nil
         }
-        guard let amount = Self.parseAmount(amountText), amount > 0, amount < 1_000_000_000 else {
+        guard let amount = Money.minor(amountText, currency: currency) else {
             validationMessage = String(localized: "Enter a valid amount greater than 0.")
             return nil
         }
@@ -49,7 +51,8 @@ final class ExpenseFormViewModel {
 
         if let existing {
             existing.title = trimmedTitle
-            existing.amount = amount
+            existing.minorUnits = amount
+            existing.currency = currency
             existing.date = date
             existing.note = trimmedNote
             existing.category = selectedCategory
@@ -57,7 +60,8 @@ final class ExpenseFormViewModel {
             context.insert(
                 Expense(
                     title: trimmedTitle,
-                    amount: amount,
+                    minorUnits: amount,
+                    currency: currency,
                     date: date,
                     note: trimmedNote,
                     category: selectedCategory
@@ -75,26 +79,5 @@ final class ExpenseFormViewModel {
             )
             return false
         }
-    }
-
-    private static func amountField(_ value: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = .autoupdatingCurrent
-        formatter.usesGroupingSeparator = false
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
-        return formatter.string(from: NSNumber(value: value))
-            ?? String(format: "%.2f", locale: .autoupdatingCurrent, value)
-    }
-
-    private static func parseAmount(_ text: String) -> Double? {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = .autoupdatingCurrent
-        if let number = formatter.number(from: text) {
-            return number.doubleValue
-        }
-        return Double(text.replacingOccurrences(of: ",", with: "."))
     }
 }

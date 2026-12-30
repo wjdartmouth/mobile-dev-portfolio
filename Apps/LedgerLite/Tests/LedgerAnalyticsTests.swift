@@ -22,7 +22,7 @@ final class LedgerAnalyticsTests: XCTestCase {
             calendar: calendar
         )
         XCTAssertEqual(summary.entries.map(\.id), ["a", "b"])
-        XCTAssertEqual(summary.totalAmount, 13, accuracy: 0.001)
+        XCTAssertEqual(summary.totalAmount, 13)
     }
 
     func testThisMonthDropsOtherMonthsAndLastSevenDaysUsesARollingWindow() {
@@ -119,24 +119,34 @@ final class LedgerAnalyticsTests: XCTestCase {
         let small = String(format: "%.2f", 1.5)
         let large = String(format: "%.2f", 12.0)
         let expected = """
-        id,date,title,amount,category,note
-        new,\(isoDate(newer.date)),"Cafe, ""Main""\nSt",\(large),Uncategorized,"line\n2"
-        old,\(isoDate(older.date)),Plain,\(small),Food,
+        id,date,title,amount,currency,category,note
+        new,\(isoDate(newer.date)),"Cafe, ""Main""\nSt",\(large),USD,Uncategorized,"line\n2"
+        old,\(isoDate(older.date)),Plain,\(small),USD,Food,
         """
         XCTAssertEqual(csv, expected)
+    }
+
+    func testCurrenciesStaySeparate() {
+        let usd = makeEntry("a", title: "Tea", amount: 1.15)
+        var yen = makeEntry("b", title: "Tea", amount: 1234)
+        yen.currency = "JPY"
+        XCTAssertEqual(LedgerAnalytics.grouped([usd, yen]).count, 2)
+        let csv = LedgerCSV.render([usd, yen]) { _ in "" }
+        XCTAssertTrue(csv.contains(",1234,JPY,"))
+        XCTAssertTrue(csv.contains(",1.15,USD,"))
     }
 
     func testEmptyCSVIsHeaderOnly() {
         XCTAssertEqual(
             LedgerCSV.render([], formatDate: { _ in "" }),
-            "id,date,title,amount,category,note"
+            "id,date,title,amount,currency,category,note"
         )
     }
 
     private func makeEntry(
         _ id: String,
         title: String,
-        amount: Double,
+        amount: Decimal,
         month: Int = 11,
         day: Int = 16,
         hour: Int = 12,

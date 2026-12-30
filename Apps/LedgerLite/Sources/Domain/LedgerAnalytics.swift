@@ -21,28 +21,33 @@ struct CategoryTotal: Identifiable, Equatable {
     var name: String
     var symbol: String
     var colorHex: String
-    var total: Double
+    var total: Decimal
 }
 
 struct LedgerEntry: Equatable {
     var id: String
     var title: String
-    var amount: Double
+    var amount: Decimal
     var date: Date
     var note: String
     var categoryID: String?
     var categoryName: String?
     var categorySymbol: String?
     var categoryColorHex: String?
+    var currency = "USD"
 }
 
 struct LedgerSummary: Equatable {
     var entries: [LedgerEntry]
-    var totalAmount: Double
+    var totalAmount: Decimal
     var categoryTotals: [CategoryTotal]
 }
 
 enum LedgerAnalytics {
+    static func grouped(_ entries: [LedgerEntry]) -> [String: [LedgerEntry]] {
+        Dictionary(grouping: entries, by: \.currency)
+    }
+
     static func summarize(
         entries: [LedgerEntry],
         filter: ExpenseFilter,
@@ -120,13 +125,14 @@ enum LedgerAnalytics {
 
 enum LedgerCSV {
     static func render(_ entries: [LedgerEntry], formatDate: (Date) -> String) -> String {
-        var lines = ["id,date,title,amount,category,note"]
+        var lines = ["id,date,title,amount,currency,category,note"]
         for entry in entries.sorted(by: { $0.date > $1.date }) {
             let cols = [
                 entry.id,
                 formatDate(entry.date),
                 escape(entry.title),
-                String(format: "%.2f", entry.amount),
+                Money.text(entry.amount, currency: entry.currency),
+                entry.currency,
                 escape(entry.categoryName ?? "Uncategorized"),
                 escape(entry.note)
             ]

@@ -138,3 +138,22 @@ idle-eligible alarm, subject to permissions, Doze, reboot and force-stop.
 Relaunch reconciles the active alarm. Pause, reset and skip cancel the old
 request. Live Activities require a supported signed device. These are manual
 checks pending signed and emulator runs.
+
+### Ledger precision and upgrades
+
+USD input takes up to two decimals and JPY takes whole yen. Both use ASCII
+digits, an optional comma every three digits and a period for decimals.
+The upper bound is 999,999,999.99 USD or 999,999,999 JPY. Zero, negative,
+exponent and malformed values are rejected. Every summary is scoped to one
+currency. CSV carries the ISO code. There is no exchange rate conversion.
+
+Android v1 explicitly displayed USD cents. Its migration keeps those integers
+and adds USD. iOS v1 formatted the same major-unit Double with whichever
+currency was current on the device. That is insufficient to identify the
+original currency. Existing rows remain unassigned with the legacy amount
+intact and a blank CSV currency until the owner chooses an ISO code in Edit.
+New amounts use integer minor units and Decimal arithmetic.
+
+Run `python3 scripts/check-room-upgrades.py` for the SQLite fixture rollback
+and upgrade checks. This tests the SQL directly. Room schema validation on
+device and a SwiftData upgrade from an installed v1 app remain manual checks.

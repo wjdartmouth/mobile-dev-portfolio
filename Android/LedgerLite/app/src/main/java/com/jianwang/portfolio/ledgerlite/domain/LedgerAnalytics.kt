@@ -1,6 +1,5 @@
 package com.jianwang.portfolio.ledgerlite.domain
 
-import java.util.Locale
 
 data class LedgerLine(
     val id: String,
@@ -8,7 +7,8 @@ data class LedgerLine(
     val amountCents: Long,
     val category: String,
     val note: String,
-    val spentAtMillis: Long
+    val spentAtMillis: Long,
+    val currency: String = "USD"
 )
 
 data class CategoryTotal(
@@ -28,6 +28,8 @@ object LedgerAnalytics {
         }
     }
 
+    fun groups(lines: List<LedgerLine>) = lines.groupBy { it.currency }
+
     fun totalCents(lines: List<LedgerLine>): Long = lines.sumOf { it.amountCents }
 
     fun categoryTotals(lines: List<LedgerLine>): List<CategoryTotal> {
@@ -39,12 +41,12 @@ object LedgerAnalytics {
 
 object LedgerCsv {
     fun render(lines: List<LedgerLine>, formatSpentAt: (Long) -> String): String {
-        val header = "id,title,amount,category,note,spent_at"
+        val header = "id,title,amount,currency,category,note,spent_at"
         val rows = lines.map { line ->
-            val amount = "%.2f".format(Locale.US, line.amountCents / 100.0)
+            val amount = Money.major(line.amountCents, line.currency).toPlainString()
             val title = line.title.replace(",", " ")
             val note = line.note.replace(",", " ")
-            "${line.id},$title,$amount,${line.category},$note,${formatSpentAt(line.spentAtMillis)}"
+            "${line.id},$title,$amount,${line.currency},${line.category},$note,${formatSpentAt(line.spentAtMillis)}"
         }
         return (listOf(header) + rows).joinToString(separator = "\n") + "\n"
     }

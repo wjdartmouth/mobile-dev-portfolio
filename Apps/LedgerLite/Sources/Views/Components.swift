@@ -23,7 +23,7 @@ struct ExpenseRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text(MoneyFormat.string(from: expense.amount))
+            Text(MoneyFormat.string(from: expense.exactAmount, currency: expense.currency ?? ""))
                 .font(.body.monospacedDigit().weight(.semibold))
                 .foregroundStyle(.primary)
         }
@@ -33,7 +33,7 @@ struct ExpenseRow: View {
                 format: String(localized: "%1$@, %2$@, %3$@"),
                 locale: .current,
                 expense.title,
-                MoneyFormat.string(from: expense.amount),
+                MoneyFormat.string(from: expense.exactAmount, currency: expense.currency ?? ""),
                 CategoryCopy.name(expense.category?.name)
             )
         )
@@ -71,7 +71,7 @@ struct CategoryChartView: View {
     var body: some View {
         Chart(totals) { item in
             SectorMark(
-                angle: .value("Total", item.total),
+                angle: .value("Total", NSDecimalNumber(decimal: item.total).doubleValue),
                 innerRadius: .ratio(0.55),
                 angularInset: 1.5
             )
