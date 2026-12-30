@@ -43,53 +43,62 @@ actor CloudKitNoteSyncService: NoteSyncing {
         }
     }
 
-    func push(_ note: CloudNotePayload) async throws {
+    private enum SyncError: Error { case malformedRecord, retryLimit }
+
+    func push(_ note: CloudNotePayload) async throws -> CloudNotePayload {
         guard let database else { throw CloudKitUnavailableError() }
-        let recordID = CKRecord.ID(recordName: note.recordName)
-        let record: CKRecord
-        if let existing = try? await database.record(for: recordID) {
-            record = existing
-        } else {
-            record = CKRecord(recordType: recordType, recordID: recordID)
-        }
+        let id = CKRecord.ID(recordName: note.recordName)
+        for attempt in 0..<3 {
+            try Task.checkCancellation()
+            let record: CKRecord
+            do {
+                record = try await database.record(for: id)
+                guard let existing = Self.payload(from: record), existing.id == note.id else {
+                    throw SyncError.malformedRecord
+                }
+                if !NoteConflictPolicy.shouldPreferRemote(note.version, over: existing.version) {
+                    return existing
+                }
+            } catch let error as CKError where error.code == .unknownItem {
+                record = CKRecord(recordType: recordType, recordID: id)
+            }
 
-        record["id"] = note.id.uuidString as CKRecordValue
-        record["title"] = note.title as CKRecordValue
-        record["body"] = note.body as CKRecordValue
-        record["createdAt"] = note.createdAt as CKRecordValue
-        record["updatedAt"] = note.updatedAt as CKRecordValue
-        record["isPinned"] = (note.isPinned ? 1 : 0) as CKRecordValue
-        record["revision"] = note.revision as CKRecordValue
-        record["isDeleted"] = (note.isDeleted ? 1 : 0) as CKRecordValue
-
-        _ = try await database.save(record)
-    }
-
-    func fetchChanges(since cursor: Date?) async throws -> [CloudNotePayload] {
-        guard let database else { throw CloudKitUnavailableError() }
-        let predicate: NSPredicate
-        if let cursor {
-            predicate = NSPredicate(format: "updatedAt > %@", cursor as NSDate)
-        } else {
-            predicate = NSPredicate(value: true)
-        }
-        let query = CKQuery(recordType: recordType, predicate: predicate)
-        query.sortDescriptors = [NSSortDescriptor(key: "updatedAt", ascending: false)]
-
-        let (results, _) = try await database.records(matching: query)
-        var payloads: [CloudNotePayload] = []
-        for (_, result) in results {
-            if let record = try? result.get(), let payload = Self.payload(from: record) {
-                payloads.append(payload)
+            record["id"] = note.id.uuidString as CKRecordValue
+            record["title"] = note.title as CKRecordValue
+            record["body"] = note.body as CKRecordValue
+            record["createdAt"] = note.createdAt as CKRecordValue
+            record["updatedAt"] = note.updatedAt as CKRecordValue
+            record["isPinned"] = (note.isPinned ? 1 : 0) as CKRecordValue
+            record["revision"] = note.revision as CKRecordValue
+            record["isDeleted"] = (note.isDeleted ? 1 : 0) as CKRecordValue
+            record["mutationID"] = note.mutationID as CKRecordValue
+            do {
+                let result = try await database.modifyRecords(saving: [record], deleting: [],
+                    savePolicy: .ifServerRecordUnchanged, atomically: false)
+                guard let saved = result.saveResults[id] else { throw SyncError.malformedRecord }
+                _ = try saved.get()
+                return note
+            } catch let error as CKError where error.code == .serverRecordChanged && attempt < 2 {
+                continue
             }
         }
-        return payloads
+        throw SyncError.retryLimit
     }
 
-    func delete(recordName: String) async throws {
+    func fetchChanges() async throws -> [CloudNotePayload] {
         guard let database else { throw CloudKitUnavailableError() }
-        let id = CKRecord.ID(recordName: recordName)
-        _ = try await database.deleteRecord(withID: id)
+        let query = CKQuery(recordType: recordType, predicate: NSPredicate(value: true))
+        var (page, cursor) = try await database.records(matching: query)
+        var payloads: [CloudNotePayload] = []
+        while true {
+            try Task.checkCancellation()
+            for (_, result) in page {
+                guard let value = Self.payload(from: try result.get()) else { throw SyncError.malformedRecord }
+                payloads.append(value)
+            }
+            guard let next = cursor else { return payloads }
+            (page, cursor) = try await database.records(continuingMatchFrom: next)
+        }
     }
 
     /// Unsigned simulator screenshot builds are linker-signed with no CloudKit
@@ -181,7 +190,8 @@ actor CloudKitNoteSyncService: NoteSyncing {
             isPinned: isPinned,
             revision: revision,
             isDeleted: isDeleted,
-            recordName: record.recordID.recordName
+            recordName: record.recordID.recordName,
+            mutationID: record["mutationID"] as? String ?? ""
         )
     }
 }
