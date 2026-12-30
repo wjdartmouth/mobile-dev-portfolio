@@ -1,3 +1,3 @@
 package com.jianwang.portfolio.syncnotes.sync
 
-class FirestoreNoteSyncService : NoteSyncing by LocalNoteSyncService()
+class FirestoreNoteSyncService(context: android.content.Context) : NoteSyncing by LocalNoteSyncService()

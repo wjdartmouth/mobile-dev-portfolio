@@ -71,6 +71,29 @@ fun NotesRoot(vm: NotesViewModel = viewModel()) {
         }
     }
 
+    if (mode == SyncMode.FIRESTORE && status == com.jianwang.portfolio.syncnotes.sync.AccountSyncStatus.NO_ACCOUNT) {
+        val email = remember { androidx.compose.runtime.mutableStateOf("") }
+        val password = remember { androidx.compose.runtime.mutableStateOf("") }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { vm.setMode(SyncMode.LOCAL_ONLY) },
+            title = { Text(stringResource(R.string.status_no_account)) },
+            text = {
+                Column {
+                    OutlinedTextField(email.value, { email.value = it }, label = { Text(stringResource(R.string.email)) })
+                    OutlinedTextField(password.value, { password.value = it },
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        label = { Text(stringResource(R.string.password)) })
+                    message?.let { Text(it) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { vm.signIn(email.value, password.value) }) {
+                Text(stringResource(R.string.sign_in))
+            } },
+            dismissButton = { TextButton(onClick = { vm.setMode(SyncMode.LOCAL_ONLY) }) {
+                Text(stringResource(R.string.status_disabled))
+            } }
+        )
+    }
     Scaffold(snackbarHost = { SnackbarHost(snack) }) { padding ->
         NavHost(nav, startDestination = "list", modifier = Modifier.padding(padding)) {
             composable("list") {

@@ -5,7 +5,16 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+val emulator = providers.gradleProperty("firebaseEmulator").orNull == "true"
+val cloud = emulator || providers.gradleProperty("firebaseSync").orNull == "true"
+
 android {
+    sourceSets["main"].java.srcDir(if (cloud) "src/cloud/java" else "src/local/java")
+    if (emulator) {
+        sourceSets["debug"].res.srcDir("src/emulator/res")
+        sourceSets["debug"].manifest.srcFile("src/emulator/AndroidManifest.xml")
+    }
+
     namespace = "com.jianwang.portfolio.syncnotes"
     compileSdk = 34
     defaultConfig {
@@ -15,7 +24,18 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         resourceConfigurations += listOf("en", "ja")
-        buildConfigField("boolean", "FIREBASE_SYNC_ENABLED", "false")
+        buildConfigField("boolean", "FIREBASE_SYNC_ENABLED", cloud.toString())
+        if (cloud) {
+            buildConfigField("boolean", "USE_EMULATOR", emulator.toString())
+            fun setting(key: String, demo: String) {
+                val value = if (emulator) demo else providers.gradleProperty(key).get()
+                require(value.matches(Regex("[A-Za-z0-9._:-]+")))
+                buildConfigField("String", key, "\"$value\"")
+            }
+            setting("PROJECT_ID", "demo-notes")
+            setting("FIREBASE_APP_ID", "1:123456789:android:1234567890abcdef")
+            setting("WEB_KEY", "demo-notes-key")
+        }
     }
     buildTypes {
         release {
@@ -52,10 +72,11 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
-    // Firebase is OPTIONAL. Uncomment after adding google-services.json and the Google Services plugin:
-    // implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
-    // implementation("com.google.firebase:firebase-firestore-ktx")
-    // implementation("com.google.firebase:firebase-auth-ktx")
-
+    if (cloud) {
+        implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
+        implementation("com.google.firebase:firebase-auth")
+        implementation("com.google.firebase:firebase-firestore")
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+    }
     testImplementation("junit:junit:4.13.2")
 }

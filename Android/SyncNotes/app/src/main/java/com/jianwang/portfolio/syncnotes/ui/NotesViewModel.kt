@@ -41,7 +41,30 @@ class NotesViewModel(app: Application) : AndroidViewModel(app) {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
+    private val connectivity = app.getSystemService(android.net.ConnectivityManager::class.java)
+    private val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: android.net.Network) {
+            if (_mode.value == SyncMode.FIRESTORE) syncNow()
+        }
+    }
+
+    override fun onCleared() { connectivity.unregisterNetworkCallback(callback) }
+
+    fun signIn(email: String, password: String) {
+        viewModelScope.launch {
+            try {
+                repo.signIn(email.trim(), password)
+                syncNow()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _message.value = getApplication<Application>().getString(R.string.sign_in_failed)
+            }
+        }
+    }
+
     init {
+        connectivity.registerDefaultNetworkCallback(callback)
         viewModelScope.launch {
             settings.syncMode.collect { m ->
                 _mode.value = m

@@ -21,10 +21,12 @@ class SyncNotesApp : Application() {
         repository = NoteRepository(database.notes(), ::createSync)
     }
 
+    private val firestore by lazy { FirestoreNoteSyncService(this) }
+
     private fun createSync(mode: SyncMode): NoteSyncing = when (mode) {
         SyncMode.LOCAL_ONLY -> LocalNoteSyncService()
         SyncMode.FIRESTORE -> {
-            if (BuildConfig.FIREBASE_SYNC_ENABLED) FirestoreNoteSyncService()
+            if (BuildConfig.FIREBASE_SYNC_ENABLED) firestore
             else LocalNoteSyncService()
         }
     }
