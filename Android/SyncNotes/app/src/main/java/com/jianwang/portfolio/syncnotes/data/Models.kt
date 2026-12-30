@@ -1,5 +1,6 @@
 package com.jianwang.portfolio.syncnotes.data
 
+import java.util.UUID
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -13,5 +14,7 @@ data class NoteEntity(
     val isPinned: Boolean,
     val revision: Int,
     val isDeleted: Boolean,
-    val remoteId: String?
+    val remoteId: String?,
+    @androidx.room.ColumnInfo(defaultValue = "''") val mutationId: String = UUID.randomUUID().toString(),
+    @androidx.room.ColumnInfo(defaultValue = "1") val pending: Boolean = true
 )

@@ -13,6 +13,8 @@ final class Note {
     var cloudRecordName: String?
     /// Monotonic revision used for last-writer-wins conflict policy.
     var revision: Int
+    var pending: Bool = true
+    var mutationID: String = ""
     var isDeleted: Bool
 
     init(

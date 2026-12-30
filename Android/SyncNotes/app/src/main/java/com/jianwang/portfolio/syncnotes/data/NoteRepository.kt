@@ -2,100 +2,76 @@ package com.jianwang.portfolio.syncnotes.data
 
 import com.jianwang.portfolio.syncnotes.domain.NoteConflictPolicy
 import com.jianwang.portfolio.syncnotes.domain.NoteVersion
-import com.jianwang.portfolio.syncnotes.sync.AccountSyncStatus
-import com.jianwang.portfolio.syncnotes.sync.NoteSyncing
-import com.jianwang.portfolio.syncnotes.sync.RemoteNote
-import com.jianwang.portfolio.syncnotes.sync.SyncMode
+import com.jianwang.portfolio.syncnotes.sync.*
 import java.util.UUID
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-class NoteRepository(
-    private val dao: NoteDao,
-    private val syncFactory: (SyncMode) -> NoteSyncing
-) {
-    fun observe(): Flow<List<NoteEntity>> = dao.observeActive()
+class NoteRepository(private val dao: NoteDao, private val syncFactory: (SyncMode) -> NoteSyncing) {
+    private val local = Mutex()
+    private val reconciliation = Mutex()
+    private var sync = syncFactory(SyncMode.LOCAL_ONLY)
+    fun observe() = dao.observeActive()
+    fun switchMode(mode: SyncMode) { sync = syncFactory(mode) }
+    suspend fun accountStatus() = sync.accountStatus()
+    suspend fun signIn(email: String, password: String) = sync.signIn(email, password)
 
-    private var sync: NoteSyncing = syncFactory(SyncMode.LOCAL_ONLY)
-    private var lastSyncAt: Long? = null
+    suspend fun upsert(title: String, body: String, existingId: String?, pinned: Boolean, untitled: String) =
+        local.withLock {
+            val old = existingId?.let { checkNotNull(dao.get(it)) }
+            check(old?.isDeleted != true)
+            val text = title.ifBlank { untitled }
+            if (old != null && old.title == text && old.body == body && old.isPinned == pinned) return@withLock old
+            val now = System.currentTimeMillis()
+            val note = NoteEntity(existingId ?: UUID.randomUUID().toString(), text, body,
+                old?.createdAt ?: now, now, pinned, (old?.revision ?: 0) + 1, false, old?.remoteId,
+                UUID.randomUUID().toString(), true)
+            dao.upsert(note)
+            note
+        }
 
-    fun switchMode(mode: SyncMode) {
-        sync = syncFactory(mode)
+    suspend fun delete(note: NoteEntity) = local.withLock {
+        val current = dao.get(note.id) ?: return@withLock
+        if (!current.isDeleted) dao.upsert(current.copy(isDeleted = true, title = "", body = "",
+            updatedAt = System.currentTimeMillis(), revision = current.revision + 1,
+            mutationId = UUID.randomUUID().toString(), pending = true))
     }
 
-    suspend fun accountStatus(): AccountSyncStatus = sync.accountStatus()
-
-    suspend fun upsert(title: String, body: String, existingId: String?, pinned: Boolean, untitled: String): NoteEntity {
-        val now = System.currentTimeMillis()
-        val existing = existingId?.let { dao.get(it) }
-        val note = NoteEntity(
-            id = existing?.id ?: UUID.randomUUID().toString(),
-            title = title.ifBlank { untitled },
-            body = body,
-            createdAt = existing?.createdAt ?: now,
-            updatedAt = now,
-            isPinned = pinned,
-            revision = (existing?.revision ?: 0) + 1,
-            isDeleted = false,
-            remoteId = existing?.remoteId ?: existing?.id
-        )
-        dao.upsert(note)
-        sync.push(note.toRemote())
-        return note
+    suspend fun togglePin(note: NoteEntity, untitled: String) = local.withLock {
+        val old = dao.get(note.id) ?: return@withLock
+        if (!old.isDeleted) dao.upsert(old.copy(isPinned = !old.isPinned, revision = old.revision + 1,
+            updatedAt = System.currentTimeMillis(), mutationId = UUID.randomUUID().toString(), pending = true))
     }
 
-    suspend fun delete(note: NoteEntity) {
-        val deleted = note.copy(
-            isDeleted = true,
-            updatedAt = System.currentTimeMillis(),
-            revision = note.revision + 1
-        )
-        dao.upsert(deleted)
-        sync.delete(note.id)
+    private suspend fun merge(value: RemoteNote) = local.withLock {
+        val old = dao.get(value.id)
+        val version = old?.let { NoteVersion(it.revision, it.updatedAt, it.isDeleted, it.mutationId) }
+        if (NoteConflictPolicy.shouldPreferRemote(version, value.version)) {
+            dao.upsert(NoteEntity(value.id, value.title, value.body, value.createdAt, value.updatedAt,
+                value.isPinned, value.revision, value.isDeleted, value.id, value.mutationId, false))
+        } else if (old != null && old.pending && version == value.version && old.mutationId.isNotEmpty()) {
+            dao.upsert(old.copy(pending = false, remoteId = value.id))
+        }
     }
 
-    suspend fun togglePin(note: NoteEntity, untitled: String) {
-        upsert(note.title, note.body, note.id, !note.isPinned, untitled)
-    }
-
-    /**
-     * Pull remote changes and merge with last-write-wins by revision (then updatedAt).
-     */
-    suspend fun syncNow(): AccountSyncStatus {
-        val status = sync.accountStatus()
-        if (status != AccountSyncStatus.AVAILABLE && sync.mode == SyncMode.FIRESTORE) return status
-        val remote = sync.fetchChanges(lastSyncAt)
-        remote.forEach { r ->
-            val local = dao.get(r.id)
-            val preferRemote = NoteConflictPolicy.shouldPreferRemote(
-                local = local?.let { NoteVersion(it.revision, it.updatedAt, it.isDeleted) },
-                remote = NoteVersion(r.revision, r.updatedAt, r.isDeleted)
-            )
-            if (preferRemote) {
-                dao.upsert(
-                    NoteEntity(
-                        id = r.id,
-                        title = r.title,
-                        body = r.body,
-                        createdAt = r.createdAt,
-                        updatedAt = r.updatedAt,
-                        isPinned = r.isPinned,
-                        revision = r.revision,
-                        isDeleted = r.isDeleted,
-                        remoteId = r.id
-                    )
-                )
+    suspend fun syncNow(): AccountSyncStatus = reconciliation.withLock {
+        val backend = sync
+        try {
+            val status = backend.accountStatus()
+            if (status != AccountSyncStatus.AVAILABLE) return@withLock status
+            backend.fetchChanges().forEach { merge(it) }
+            for (note in dao.all().filter { it.pending }) {
+                if (backend !== sync) return@withLock AccountSyncStatus.DISABLED
+                val winner = backend.push(RemoteNote(note.id, note.title, note.body, note.createdAt,
+                    note.updatedAt, note.isPinned, note.revision, note.isDeleted, note.mutationId))
+                merge(winner)
             }
+            if (dao.all().any { it.pending }) AccountSyncStatus.PENDING else AccountSyncStatus.SYNCED
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            AccountSyncStatus.FAILED
         }
-        // Push local winners
-        dao.all().forEach { local ->
-            sync.push(local.toRemote())
-        }
-        lastSyncAt = System.currentTimeMillis()
-        return status
     }
-
-    private fun NoteEntity.toRemote() = RemoteNote(
-        id = id, title = title, body = body, createdAt = createdAt,
-        updatedAt = updatedAt, isPinned = isPinned, revision = revision, isDeleted = isDeleted
-    )
 }

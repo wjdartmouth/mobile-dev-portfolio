@@ -29,4 +29,7 @@
     <string name="cd_cloud">Cloud sync</string>
     <string name="cd_local">Local only</string>
     <string name="untitled">Untitled</string>
+    <string name="status_pending">Changes pending</string>
+    <string name="status_synced">Synced</string>
+    <string name="save_failed">Could not save changes</string>
 </resources>

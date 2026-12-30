@@ -36,12 +36,4 @@ final class NotesListViewModel {
             }
         }
     }
-
-    func createNote() -> Note {
-        let note = Note(title: "", body: "")
-        modelContext?.insert(note)
-        try? modelContext?.save()
-        reload()
-        return note
-    }
 }

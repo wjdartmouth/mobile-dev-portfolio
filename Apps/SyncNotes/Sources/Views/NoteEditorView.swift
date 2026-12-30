@@ -82,11 +82,9 @@ struct NoteEditorView: View {
     }
 
     private func persistNow() {
-        guard let note else { return }
+        guard let note, !note.isDeleted, note.title != title || note.body != bodyText else { return }
         note.title = title
         note.body = bodyText
-        Task {
-            await repository.save(note)
-        }
+        repository.save(note)
     }
 }

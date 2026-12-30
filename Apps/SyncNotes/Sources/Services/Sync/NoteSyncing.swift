@@ -44,7 +44,6 @@ enum AccountSyncStatus: Equatable {
 protocol NoteSyncing: AnyObject, Sendable {
     var mode: SyncMode { get }
     func accountStatus() async -> AccountSyncStatus
-    func push(_ note: CloudNotePayload) async throws
-    func fetchChanges(since cursor: Date?) async throws -> [CloudNotePayload]
-    func delete(recordName: String) async throws
+    func push(_ note: CloudNotePayload) async throws -> CloudNotePayload
+    func fetchChanges() async throws -> [CloudNotePayload]
 }

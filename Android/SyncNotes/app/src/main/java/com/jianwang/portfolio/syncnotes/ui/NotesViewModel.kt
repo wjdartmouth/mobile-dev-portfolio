@@ -46,17 +46,18 @@ class NotesViewModel(app: Application) : AndroidViewModel(app) {
             settings.syncMode.collect { m ->
                 _mode.value = m
                 repo.switchMode(m)
-                refreshStatus()
+                if (m == SyncMode.FIRESTORE) syncNow() else refreshStatus()
             }
         }
     }
 
     fun setMode(mode: SyncMode) {
         viewModelScope.launch {
-            settings.setSyncMode(mode)
             if (mode == SyncMode.FIRESTORE && !com.jianwang.portfolio.syncnotes.BuildConfig.FIREBASE_SYNC_ENABLED) {
                 _message.value = getApplication<Application>().getString(R.string.firebase_disabled)
+                return@launch
             }
+            settings.setSyncMode(mode)
         }
     }
 
@@ -69,7 +70,7 @@ class NotesViewModel(app: Application) : AndroidViewModel(app) {
             _status.value = AccountSyncStatus.CHECKING
             _status.value = repo.syncNow()
             val statusLabel = getApplication<Application>().getString(_status.value.labelRes)
-            _message.value = getApplication<Application>().getString(R.string.sync_finished, statusLabel)
+            _message.value = statusLabel
         }
     }
 
@@ -81,17 +82,33 @@ class NotesViewModel(app: Application) : AndroidViewModel(app) {
     fun updateBody(v: String) { _editor.value = _editor.value.copy(body = v) }
     fun togglePinEditor() { _editor.value = _editor.value.copy(pinned = !_editor.value.pinned) }
 
-    fun save(onDone: () -> Unit) {
+    private fun write(block: suspend () -> Unit) {
         viewModelScope.launch {
+            try {
+                block()
+                if (_mode.value == SyncMode.FIRESTORE) {
+                    _status.value = AccountSyncStatus.PENDING
+                    syncNow()
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _message.value = getApplication<Application>().getString(R.string.save_failed)
+            }
+        }
+    }
+
+    fun save(onDone: () -> Unit) {
+        write {
             val e = _editor.value
             repo.upsert(e.title, e.body, e.id, e.pinned, getApplication<Application>().getString(R.string.untitled))
             onDone()
         }
     }
 
-    fun delete(note: NoteEntity) { viewModelScope.launch { repo.delete(note) } }
+    fun delete(note: NoteEntity) { write { repo.delete(note) } }
     fun togglePin(note: NoteEntity) {
-        viewModelScope.launch {
+        write {
             repo.togglePin(note, getApplication<Application>().getString(R.string.untitled))
         }
     }

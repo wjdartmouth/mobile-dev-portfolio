@@ -5,7 +5,7 @@ import com.jianwang.portfolio.syncnotes.R
 enum class SyncMode { LOCAL_ONLY, FIRESTORE }
 
 enum class AccountSyncStatus {
-    CHECKING, AVAILABLE, NO_ACCOUNT, DISABLED, FAILED;
+    CHECKING, AVAILABLE, NO_ACCOUNT, DISABLED, FAILED, PENDING, SYNCED;
 
     val labelRes: Int
         get() = when (this) {
@@ -13,6 +13,8 @@ enum class AccountSyncStatus {
             AVAILABLE -> R.string.status_available
             NO_ACCOUNT -> R.string.status_no_account
             DISABLED -> R.string.status_disabled
+            PENDING -> R.string.status_pending
+            SYNCED -> R.string.status_synced
             FAILED -> R.string.status_failed
         }
 }
@@ -25,13 +27,16 @@ data class RemoteNote(
     val updatedAt: Long,
     val isPinned: Boolean,
     val revision: Int,
-    val isDeleted: Boolean
-)
+    val isDeleted: Boolean,
+    val mutationId: String
+) {
+    val version get() = com.jianwang.portfolio.syncnotes.domain.NoteVersion(revision, updatedAt, isDeleted, mutationId)
+}
 
 interface NoteSyncing {
     val mode: SyncMode
     suspend fun accountStatus(): AccountSyncStatus
-    suspend fun push(note: RemoteNote)
-    suspend fun fetchChanges(since: Long?): List<RemoteNote>
-    suspend fun delete(id: String)
+    suspend fun signIn(email: String, password: String) { error("Cloud unavailable") }
+    suspend fun push(note: RemoteNote): RemoteNote
+    suspend fun fetchChanges(): List<RemoteNote>
 }

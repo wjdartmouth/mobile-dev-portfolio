@@ -29,4 +29,7 @@
     <string name="cd_cloud">クラウド同期</string>
     <string name="cd_local">端末内のみ</string>
     <string name="untitled">無題</string>
+    <string name="status_pending">同期待ち</string>
+    <string name="status_synced">同期済み</string>
+    <string name="save_failed">変更を保存できませんでした</string>
 </resources>

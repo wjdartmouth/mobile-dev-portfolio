@@ -27,7 +27,7 @@ struct NotesRootView: View {
                             .swipeActions {
                                 Button(role: .destructive) {
                                     Task {
-                                        await repository.softDelete(note)
+                                        repository.softDelete(note)
                                         listVM.reload()
                                     }
                                 } label: {
@@ -36,7 +36,7 @@ struct NotesRootView: View {
                                 Button {
                                     note.isPinned.toggle()
                                     Task {
-                                        await repository.save(note)
+                                        repository.save(note)
                                         listVM.reload()
                                     }
                                 } label: {
@@ -63,7 +63,8 @@ struct NotesRootView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        let note = listVM.createNote()
+                        guard let note = repository.create() else { return }
+                        listVM.reload()
                         path.append(note.id)
                     } label: {
                         Image(systemName: "square.and.pencil")
@@ -81,10 +82,13 @@ struct NotesRootView: View {
                 }
             }
         }
+        .onChange(of: path.count) { _, _ in listVM.reload() }
+        .onChange(of: repository.lastSyncAt) { _, _ in listVM.reload() }
         .task {
             repository.attach(context: modelContext)
             listVM.attach(context: modelContext)
-            await repository.refreshAccountAndMode()
+            await repository.syncNow()
+            listVM.reload()
         }
     }
 
