@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import WidgetKit
 
 @MainActor
 @Observable
@@ -17,6 +18,7 @@ final class TimerViewModel {
     var settings: TimerSettings
     private var tickTask: Task<Void, Never>?
     private var modelContext: ModelContext?
+    private(set) var saveError: String?
 
     var progress: Double {
         guard totalSeconds > 0 else { return 0 }
@@ -43,7 +45,8 @@ final class TimerViewModel {
         refreshTodayCount()
         let now = clock()
         if first {
-            if let data = UserDefaults.standard.data(forKey: Self.snapshotKey),
+            let active = try? context.fetch(FetchDescriptor<ActiveTimer>()).first
+            if let data = active?.data ?? UserDefaults.standard.data(forKey: Self.snapshotKey),
                let saved = try? JSONDecoder().decode(TimerSnapshot.self, from: data) {
                 session = TimerSession(saved, at: now)
             } else {
@@ -74,12 +77,9 @@ final class TimerViewModel {
                 return
             }
             session.pause(at: now)
-            NotificationService.shared.cancelPending()
-            LiveActivityService.shared.update(phase: phase, totalSeconds: totalSeconds,
-                endDate: Date().addingTimeInterval(Double(session.secondsLeft(at: now))), isRunning: false)
         } else {
             session.start(at: now)
-            announceStart(at: now)
+            if settings.hapticsEnabled { HapticsService.impact(.light) }
         }
         commit(at: now)
     }
@@ -89,7 +89,6 @@ final class TimerViewModel {
         NotificationService.shared.scheduleSessionEnd(phase: phase, after: seconds)
         LiveActivityService.shared.start(phase: phase, totalSeconds: totalSeconds,
                                          endDate: Date().addingTimeInterval(Double(seconds)))
-        if settings.hapticsEnabled { HapticsService.impact(.light) }
     }
 
     func reset() {
@@ -98,8 +97,6 @@ final class TimerViewModel {
             finish(at: now, recovering: true)
             return
         }
-        NotificationService.shared.cancelPending()
-        LiveActivityService.shared.end()
         session.reset(seconds: settings.seconds(for: phase))
         commit(at: now)
     }
@@ -121,8 +118,19 @@ final class TimerViewModel {
     }
 
     private func save(at now: TimerInstant) {
-        if let data = try? JSONEncoder().encode(session.snapshot(at: now)) {
-            UserDefaults.standard.set(data, forKey: Self.snapshotKey)
+        guard let modelContext else { return }
+        do {
+            let data = try JSONEncoder().encode(session.snapshot(at: now))
+            if let active = try modelContext.fetch(FetchDescriptor<ActiveTimer>()).first {
+                active.data = data
+            } else {
+                modelContext.insert(ActiveTimer(data))
+            }
+            try modelContext.save()
+            UserDefaults.standard.removeObject(forKey: Self.snapshotKey)
+            saveError = nil
+        } catch {
+            saveError = error.localizedDescription
         }
     }
 
@@ -130,8 +138,15 @@ final class TimerViewModel {
         tickTask?.cancel()
         remainingSeconds = session.secondsLeft(at: now)
         save(at: now)
+        refreshTodayCount()
         publishWidget()
-        guard isRunning else { return }
+        WidgetCenter.shared.reloadAllTimelines()
+        guard isRunning else {
+            NotificationService.shared.cancelPending()
+            LiveActivityService.shared.end()
+            return
+        }
+        announceStart(at: now)
         tickTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let wait = self?.nextTickMillis() else { return }
@@ -150,14 +165,11 @@ final class TimerViewModel {
     private func finish(at now: TimerInstant, recovering: Bool) {
         let left = session.secondsLeft(at: now)
         let completed = isRunning && left == 0
-        NotificationService.shared.cancelPending()
-        LiveActivityService.shared.end()
         persistSession(completed: completed, actualSeconds: totalSeconds - left, at: now)
         if completed && !recovering && settings.hapticsEnabled { HapticsService.notify(.success) }
         let auto = phase == .focus ? settings.autoStartBreaks : settings.autoStartFocus
         session.advance(at: now, cadence: settings.sessionsUntilLongBreak,
                         duration: settings.seconds(for:), autoStart: auto, recovering: recovering)
-        if isRunning { announceStart(at: now) }
         commit(at: now)
     }
 
@@ -179,8 +191,7 @@ final class TimerViewModel {
         )
         record.id = session.id
         modelContext.insert(record)
-        try? modelContext.save()
-        refreshTodayCount()
+
     }
 
     private func refreshTodayCount() {
@@ -201,6 +212,7 @@ final class TimerViewModel {
             phase: phase,
             remainingSeconds: remainingSeconds,
             isRunning: isRunning,
+            totalSeconds: totalSeconds,
             completedFocusToday: completedFocusCount,
             updatedAt: .now
         ).save()

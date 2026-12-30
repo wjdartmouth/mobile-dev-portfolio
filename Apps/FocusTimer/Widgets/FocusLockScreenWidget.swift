@@ -23,18 +23,18 @@ struct FocusLockView: View {
         switch family {
         case .accessoryCircular:
             Gauge(value: progress) {
-                Text(shortTime)
+                entry.countdown
             }
             .gaugeStyle(.accessoryCircularCapacity)
         case .accessoryRectangular:
             VStack(alignment: .leading) {
                 Text(entry.snapshot.phase.displayName)
                     .font(.headline)
-                Text(shortTime)
+                entry.countdown
                     .font(.title2.monospacedDigit())
             }
         default:
-            Text("\(entry.snapshot.phase.displayName) \(shortTime)")
+            Text("\(entry.snapshot.phase.displayName) \(entry.countdown)")
         }
     }
 
@@ -45,6 +45,6 @@ struct FocusLockView: View {
 
     private var progress: Double {
         // Approximate from remaining vs a default 25m when unknown
-        min(1, max(0, 1 - Double(entry.snapshot.remainingSeconds) / (25 * 60)))
+        min(1, max(0, 1 - Double(entry.remaining) / Double(max(1, entry.snapshot.totalSeconds ?? 1500))))
     }
 }

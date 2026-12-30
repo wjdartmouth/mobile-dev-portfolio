@@ -121,6 +121,20 @@ is terminated can expire it early. A backward change can delay completion.
    only one countdown remains. Skip partway and verify the recorded duration.
 
 These checks require running the apps. The domain tests do not exercise OS
-storage, history writes or notification delivery. The active snapshot and
-history are separate writes. Crash-safe completion and reconciliation of
-external displays are follow-up work.
+storage, history writes or notification delivery.
+
+### Crash recovery and external displays
+
+SwiftData commits the active timer and its unique history row in one save.
+Android checkpoints the next state and a pending history record in one
+preferences edit, then inserts into Room with a unique session ID. Replay
+after insertion is safe. Upgrade from the previous history schema keeps
+existing rows. Test by killing between checkpoint, insert and acknowledgement,
+then reopening twice. Verify one completed row and one alert at most.
+
+WidgetKit uses a bounded system countdown. Glance reads the persisted
+snapshot on refresh. Both OSes may defer refresh. Android uses an inexact
+idle-eligible alarm, subject to permissions, Doze, reboot and force-stop.
+Relaunch reconciles the active alarm. Pause, reset and skip cancel the old
+request. Live Activities require a supported signed device. These are manual
+checks pending signed and emulator runs.

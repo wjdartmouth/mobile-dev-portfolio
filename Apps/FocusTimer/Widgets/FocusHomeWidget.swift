@@ -21,6 +21,16 @@ struct FocusTimelineProvider: TimelineProvider {
 struct FocusEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot
+    var deadline: Date { snapshot.updatedAt.addingTimeInterval(Double(snapshot.remainingSeconds)) }
+    var remaining: Int {
+        snapshot.isRunning ? max(0, Int(ceil(deadline.timeIntervalSince(date)))) : snapshot.remainingSeconds
+    }
+    var countdown: Text {
+        if snapshot.isRunning && deadline > date {
+            return Text(timerInterval: date...deadline, countsDown: true)
+        }
+        return Text(verbatim: String(format: "%02d:%02d", remaining / 60, remaining % 60))
+    }
 }
 
 struct FocusHomeWidget: Widget {
@@ -46,13 +56,13 @@ struct FocusHomeWidgetView: View {
             Label(entry.snapshot.phase.displayName, systemImage: entry.snapshot.phase.systemImage)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text(timeString(entry.snapshot.remainingSeconds))
+            entry.countdown
                 .font(.system(size: timeSize, weight: .bold, design: .rounded))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .monospacedDigit()
             HStack {
-                Image(systemName: entry.snapshot.isRunning ? "play.fill" : "pause.fill")
+                Image(systemName: entry.snapshot.isRunning && entry.remaining > 0 ? "play.fill" : "pause.fill")
                     .accessibilityHidden(true)
                 Text(String(format: String(localized: "%lld today"), locale: .current, entry.snapshot.completedFocusToday))
                     .font(.caption)

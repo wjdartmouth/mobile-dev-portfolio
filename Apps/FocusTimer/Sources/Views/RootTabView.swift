@@ -19,6 +19,9 @@ struct RootTabView: View {
             SettingsView(settings: settings, timerVM: timerVM)
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
         }
+        .safeAreaInset(edge: .top) {
+            if let error = timerVM.saveError { Text(error).foregroundStyle(.red) }
+        }
         .tint(.accentColor)
         .onAppear {
             timerVM.settings = settings

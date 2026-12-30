@@ -38,15 +38,20 @@ class FocusTimerWidget : GlanceAppWidget() {
 @Composable
 private fun WidgetContent() {
     val context = LocalContext.current
+    val snapshot = com.jianwang.portfolio.focustimer.data.TimerSessionStore(context).load()
+    val left = snapshot?.let {
+        val remaining = it.deadline?.minus(System.currentTimeMillis()) ?: it.remainingMillis
+        ((remaining.coerceIn(0, it.remainingMillis) + 999) / 1000).toInt()
+    } ?: 1500
     val phase = context.getString(
-        when (WidgetStateHolder.phase) {
+        when (snapshot?.phase?.name) {
             "SHORT_BREAK" -> R.string.phase_short_break
             "LONG_BREAK" -> R.string.phase_long_break
             else -> R.string.phase_focus
         }
     )
-    val time = WidgetStateHolder.timeDisplay
-    val running = context.getString(if (WidgetStateHolder.isRunning) R.string.running else R.string.paused)
+    val time = com.jianwang.portfolio.focustimer.domain.TimerMath.clockDisplay(left)
+    val running = context.getString(if (snapshot?.deadline != null && left > 0) R.string.running else R.string.paused)
     val summary = context.getString(R.string.cd_widget, context.getString(R.string.app_name), time, context.getString(R.string.widget_phase_line, phase, running))
     Column(
         modifier = GlanceModifier

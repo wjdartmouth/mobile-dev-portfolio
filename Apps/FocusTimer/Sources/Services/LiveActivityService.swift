@@ -12,6 +12,13 @@ final class LiveActivityService {
 
     func start(phase: TimerPhase, totalSeconds: Int, endDate: Date) {
         guard isSupported else { return }
+        if let existing = Activity<FocusActivityAttributes>.activities.first(where: {
+            $0.attributes.sessionLabel == phase.displayName && $0.activityState == .active
+        }) {
+            activity = existing
+            update(phase: phase, totalSeconds: totalSeconds, endDate: endDate, isRunning: true)
+            return
+        }
         end()
 
         let attributes = FocusActivityAttributes(sessionLabel: phase.displayName)
@@ -48,10 +55,9 @@ final class LiveActivityService {
     }
 
     func end() {
-        guard let activity else { return }
-        Task {
-            await activity.end(nil, dismissalPolicy: .immediate)
+        for current in Activity<FocusActivityAttributes>.activities {
+            Task { await current.end(nil, dismissalPolicy: .immediate) }
         }
-        self.activity = nil
+        activity = nil
     }
 }
