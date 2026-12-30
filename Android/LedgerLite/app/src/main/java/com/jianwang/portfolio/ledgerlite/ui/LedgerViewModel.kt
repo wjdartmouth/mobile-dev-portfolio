@@ -46,13 +46,13 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun resetForm() { _form.value = FormState() }
     fun updateTitle(v: String) { _form.value = _form.value.copy(title = v, error = null) }
-    fun updateAmount(v: String) { _form.value = _form.value.copy(amount = v.filter { it.isDigit() || it == '.' }, error = null) }
+    fun updateAmount(v: String) { _form.value = _form.value.copy(amount = v, error = null) }
     fun updateCategory(c: ExpenseCategory) { _form.value = _form.value.copy(category = c) }
     fun updateNote(v: String) { _form.value = _form.value.copy(note = v) }
 
     fun save(onDone: () -> Unit) {
         val f = _form.value
-        val amount = f.amount.toDoubleOrNull()
+        val amount = com.jianwang.portfolio.ledgerlite.domain.Money.minor(f.amount, "USD")
         when {
             f.title.isBlank() -> _form.value = f.copy(error = getApplication<Application>().getString(R.string.error_title))
             amount == null || amount <= 0 -> _form.value = f.copy(error = getApplication<Application>().getString(R.string.error_amount))
@@ -62,7 +62,7 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
                     Expense(
                         id = UUID.randomUUID().toString(),
                         title = f.title.trim(),
-                        amountCents = (amount * 100).toLong(),
+                        amountCents = amount,
                         category = f.category.name,
                         note = f.note.trim(),
                         spentAt = now,
