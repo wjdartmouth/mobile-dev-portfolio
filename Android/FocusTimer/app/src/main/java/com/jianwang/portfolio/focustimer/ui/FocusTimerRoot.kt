@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -74,6 +75,12 @@ import kotlin.math.max
 
 @Composable
 fun FocusTimerRoot(vm: TimerViewModel = viewModel()) {
+    LifecycleResumeEffect(vm) {
+        vm.setActive(true)
+        onPauseOrDispose { vm.setActive(false) }
+    }
+    val state by vm.ui.collectAsState()
+    if (!state.initialized) return
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route ?: "timer"

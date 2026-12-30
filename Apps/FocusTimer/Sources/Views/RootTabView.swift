@@ -5,6 +5,7 @@ struct RootTabView: View {
     @State private var settings = TimerSettings()
     @State private var timerVM = TimerViewModel()
     @State private var historyVM = HistoryViewModel()
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
@@ -23,7 +24,9 @@ struct RootTabView: View {
             timerVM.settings = settings
             timerVM.attach(context: modelContext)
             historyVM.attach(context: modelContext)
-            timerVM.reloadDurationsFromSettings()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            timerVM.setActive(phase == .active)
         }
         .onChange(of: settings.focusMinutes) { _, _ in timerVM.reloadDurationsFromSettings() }
         .onChange(of: settings.shortBreakMinutes) { _, _ in timerVM.reloadDurationsFromSettings() }
