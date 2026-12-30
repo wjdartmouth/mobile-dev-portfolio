@@ -5,6 +5,7 @@ A polished Pomodoro-style focus timer built with SwiftUI. Demonstrates **WidgetK
 ## Features
 
 - Focus / short break / long break phases with configurable durations
+- [Elapsed-time countdown and session recovery](../../docs/testing.md#focus-timer-recovery) across pauses, backgrounding and relaunch
 - Circular progress ring with numeric text transitions
 - Session history with 14-day bar chart, totals, and streak
 - Local notifications when a phase ends
@@ -54,7 +55,7 @@ Live Activities need a physical device (or a simulator with Dynamic Island).
 - Shared App Group state between app and widget extension
 - `TimelineProvider` refresh policy vs Live Activity push-less updates
 - SwiftData predicates for “today’s completed focus sessions”
-- Clean separation of timer ticking (`Task` loop) from UI
+- `TimerSession` calculates remaining time from a continuous clock. The task loop schedules redraws.
 - `FocusCyclePolicy` / `TimerMath` are pure; XCTest covers cadence and duration formatting without launching the widget
 
 ## Tests

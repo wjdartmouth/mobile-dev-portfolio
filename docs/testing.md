@@ -20,7 +20,7 @@ What the tests lock in:
 
 | App | Cases |
 |-----|--------|
-| Focus Timer | Long-break cadence, zero completed count, break → focus, `0` / `65` / `3660` duration formatting, minute → seconds |
+| Focus Timer | Elapsed-time recovery (see below), long-break cadence, zero completed count, break → focus, `0` / `65` / `3660` duration formatting, minute → seconds |
 | Pulse Weather | Open-Meteo forecast + geocoding fixtures, missing `results` / `precipitation_probability` / current weather, codes 0 Clear, 61 Rain, 95 Thunderstorm, unknown → Unknown |
 | Ledger Lite | Blank search, category + case-insensitive search, totals, category buckets sorted by total, CSV comma handling |
 | Sync Notes | Higher revision wins, equal revision uses `updatedAt`, equal timestamp keeps local, missing local loses, deleted remote wins only when revision or time wins |
@@ -89,3 +89,38 @@ cd Android/FocusTimer && ./gradlew :app:connectedDebugAndroidTest
 That needs a running emulator or device. On 5 Dec 2026 it passed: `1 tests` on AVD `portfolio_api34` (Android 14). GitHub Actions does not start an emulator for it. The unit-test job stays `testDebugUnitTest` only.
 
 Localization is not covered by the domain tests. English weather words (`Clear`, `Rain`, `Thunderstorm`, `Unknown`) stay on `weatherLabel` / `WeatherCode.description` so the existing assertions still pass. The apps read Japanese from the string catalog or `values-ja` at the UI layer. A Linux checkout cannot run `xcodebuild`; the iOS CI workflow on the pull request is the compile check for the catalogs.
+
+## Focus Timer recovery
+
+The Swift and Kotlin TimerSession tests feed the same simulated elapsed and wall
+times to the domain code. No test sleeps. The countdown uses ContinuousClock
+on iOS and elapsedRealtime on Android, both of which include device sleep.
+Callbacks redraw the countdown. A pause freezes milliseconds, while the
+display rounds up to whole seconds. A reset creates a new session ID.
+
+The app saves phase, ID, planned duration, focus cycle count, remaining
+milliseconds and a wall deadline (running only) on state changes and when
+leaving the foreground. The focus cycle carries across sessions independently
+of today's history count. On relaunch, including after a reboot, time left is
+clamped between zero and the last saved remainder. A wall-clock change within
+the same process cannot alter the countdown. A forward change while the app
+is terminated can expire it early. A backward change can delay completion.
+
+### Manual checks on both platforms
+
+1. Start a 25-minute focus. Background the app for ten minutes, then check
+   that it shows about 15 minutes, allowing for the time spent switching apps.
+2. Pause, terminate the process and reopen. Check the same remainder, change
+   an unrelated setting, then resume. Confirm it continues from that remainder.
+3. Start a one-minute focus with auto-start enabled. Relaunch once before
+   the deadline and again after expiry. Check that history records the original
+   end time and the next phase waits for a tap. Reopen again and verify no
+   additional phase was credited. In a separate foreground run check that
+   normal auto-start still works.
+4. Reset a running session and rapidly toggle pause and resume. Check that
+   only one countdown remains. Skip partway and verify the recorded duration.
+
+These checks require running the apps. The domain tests do not exercise OS
+storage, history writes or notification delivery. The active snapshot and
+history are separate writes. Crash-safe completion and reconciliation of
+external displays are follow-up work.
