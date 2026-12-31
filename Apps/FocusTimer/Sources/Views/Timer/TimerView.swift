@@ -8,17 +8,24 @@ struct TimerView: View {
         NavigationStack {
             ZStack {
                 backgroundGradient
-                VStack(spacing: 32) {
-                    phaseBadge
-                    ring
-                    controls
-                    todaySummary
+                ViewThatFits(in: .vertical) {
+                    timerContent.fixedSize(horizontal: false, vertical: true)
+                    ScrollView { timerContent }
                 }
-                .padding()
             }
             .navigationTitle("Focus Timer")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    private var timerContent: some View {
+        VStack(spacing: 32) {
+            phaseBadge
+            ring
+            controls
+            todaySummary
+        }
+        .padding()
     }
 
     private var backgroundGradient: some View {

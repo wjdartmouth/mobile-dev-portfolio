@@ -1,5 +1,7 @@
 package com.jianwang.portfolio.focustimer.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,19 +92,19 @@ fun FocusTimerRoot(vm: TimerViewModel = viewModel()) {
                 NavigationBarItem(
                     selected = route == "timer",
                     onClick = { nav.navigate("timer") { launchSingleTop = true } },
-                    icon = { Icon(Icons.Default.Timer, contentDescription = stringResource(R.string.tab_timer)) },
+                    icon = { Icon(Icons.Default.Timer, contentDescription = null) },
                     label = { Text(stringResource(R.string.tab_timer)) }
                 )
                 NavigationBarItem(
                     selected = route == "history",
                     onClick = { nav.navigate("history") { launchSingleTop = true } },
-                    icon = { Icon(Icons.Default.History, contentDescription = stringResource(R.string.tab_history)) },
+                    icon = { Icon(Icons.Default.History, contentDescription = null) },
                     label = { Text(stringResource(R.string.tab_history)) }
                 )
                 NavigationBarItem(
                     selected = route == "settings",
                     onClick = { nav.navigate("settings") { launchSingleTop = true } },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.tab_settings)) },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
                     label = { Text(stringResource(R.string.tab_settings)) }
                 )
             }
@@ -120,7 +122,7 @@ fun FocusTimerRoot(vm: TimerViewModel = viewModel()) {
 private fun TimerScreen(vm: TimerViewModel) {
     val state by vm.ui.collectAsState()
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -159,9 +161,13 @@ private fun TimerScreen(vm: TimerViewModel) {
                 )
             }
             val remaining = stringResource(R.string.cd_remaining, state.timeDisplay)
+            // Keep the five digits inside the ring even at 200% font scale.
+            val maxSize = with(androidx.compose.ui.platform.LocalDensity.current) { 70.dp.toSp() }
+            val display = MaterialTheme.typography.displayLarge
             Text(
                 text = state.timeDisplay,
-                style = MaterialTheme.typography.displayLarge,
+                fontSize = minOf(display.fontSize.value, maxSize.value).sp,
+                style = display,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 modifier = Modifier.semantics { contentDescription = remaining }

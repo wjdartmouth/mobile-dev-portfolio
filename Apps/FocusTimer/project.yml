@@ -91,6 +91,7 @@ targets:
     platform: iOS
     sources:
       - path: UITests
+      - path: ../UITestSupport
     dependencies:
       - target: FocusTimer
     settings:

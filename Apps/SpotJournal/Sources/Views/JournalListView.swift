@@ -52,6 +52,7 @@ struct JournalListView: View {
                     } label: {
                         Image(systemName: "arrow.up.arrow.down")
                     }
+                    .accessibilityLabel("Sort")
                     .onChange(of: viewModel.sort) { _, _ in viewModel.reload() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {

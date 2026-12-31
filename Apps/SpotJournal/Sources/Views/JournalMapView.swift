@@ -61,6 +61,17 @@ struct JournalMapView: View {
                 }
             }
             .navigationTitle("Map")
+            .toolbar {
+                if !pinned.isEmpty {
+                    Menu {
+                        ForEach(pinned, id: \.id) { entry in
+                            Button(entry.title) { selected = entry }
+                        }
+                    } label: {
+                        Label("List of pins", systemImage: "list.bullet")
+                    }
+                }
+            }
             .sheet(item: $selected) { entry in
                 NavigationStack {
                     EntryDetailView(entry: entry)

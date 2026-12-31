@@ -6,6 +6,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -307,7 +311,7 @@ private fun EditorScreen(vm: JournalViewModel, onBack: () -> Unit, onSaved: () -
                 }
             }
         )
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(state.title, vm::updateTitle, label = { Text(stringResource(R.string.title)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(
                 state.note,
@@ -316,7 +320,7 @@ private fun EditorScreen(vm: JournalViewModel, onBack: () -> Unit, onSaved: () -
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 4
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { photoPicker.launch("image/*") }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = stringResource(R.string.cd_gallery)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.gallery))
                 }
@@ -357,7 +361,8 @@ private fun EditorScreen(vm: JournalViewModel, onBack: () -> Unit, onSaved: () -
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         }
     }
 }

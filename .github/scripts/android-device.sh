@@ -17,4 +17,5 @@ for app in FocusTimer LedgerLite PulseWeather SyncNotes SpotJournal; do
     fi
     echo "::endgroup::"
 done
-exit "$failed"
+if ((failed)); then exit 1; fi
+python3 .github/scripts/android-accessibility.py

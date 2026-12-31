@@ -67,6 +67,10 @@ struct HistoryView: View {
                 .frame(height: 180)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Focus minutes chart for the last two weeks"))
+                .accessibilityValue(Text(recent.map { day in
+                    let date = day.date.formatted(date: .abbreviated, time: .omitted)
+                    return "\(date), \(day.focusMinutes) \(String(localized: "Minutes"))"
+                }.joined(separator: ", ")))
             }
         }
     }

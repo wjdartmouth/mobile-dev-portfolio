@@ -164,14 +164,14 @@ struct NoteRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(note.title.isEmpty ? String(localized: "Untitled") : note.title)
                     .font(.headline)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(note.preview)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                 Text(note.updatedAt, format: .dateTime.month().day().hour().minute())
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)

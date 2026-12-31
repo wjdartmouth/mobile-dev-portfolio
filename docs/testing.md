@@ -38,7 +38,7 @@ The workflow:
 
 - Selects Xcode 16.4 when `/Applications/Xcode_16.4.app` exists, otherwise the newest Xcode 16, otherwise the newest Xcode 16 or newer. `macos-latest` is macOS 26 as of July 2026, so the workflow pins `macos-15` and its Xcode 16.4 default.
 - Installs XcodeGen with Homebrew (`brew install xcodegen`) and fails if `brew` is missing. The supported line is XcodeGen 2.x at 2.42 or newer (Homebrew was on 2.49.0 on 30 Nov 2026).
-- Runs a matrix with `fail-fast: false`: domain tests for all five apps, plus schemes `LedgerLiteUI` and `PulseWeatherUI`. Screenshot capture is not part of this workflow. It is the manual `.github/workflows/ios-screenshots.yml` job (`workflow_dispatch` only).
+- Runs a matrix with `fail-fast: false`: one domain scheme and one UI scheme for each app. Screenshot capture is not part of this workflow. It is the manual `.github/workflows/ios-screenshots.yml` job (`workflow_dispatch` only).
 - Picks a simulator with `.github/scripts/select-iphone-simulator.py`. That script reads `xcrun simctl list devices available -j`, keeps available iPhones, and chooses the newest iOS runtime, then the newest iPhone (Pro Max, then Pro, then Plus, then the plain model). It logs the name, runtime, and UDID. If no iPhone exists, the job fails with that message. Destinations are `platform=iOS Simulator,id=<UDID>`, so a missing or ambiguous `name=iPhone 16` cannot select the wrong runtime.
 - Passes `CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""`. No Apple Developer team, provisioning profile, certificate, or repository secret.
 

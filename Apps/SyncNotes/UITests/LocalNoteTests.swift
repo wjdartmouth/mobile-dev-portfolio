@@ -22,4 +22,9 @@ final class LocalNoteTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertEqual(field.value as? String, title)
     }
+
+    func testAccessibility() throws {
+        try checkAccessibility(arguments: ["-UITestLocalOnly"], primary: ["New note", "新しいメモ"],
+                               editor: ["Note title", "メモのタイトル"])
+    }
 }

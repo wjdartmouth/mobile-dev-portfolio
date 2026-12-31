@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "List of pins": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List of pins"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピンの一覧"
+          }
+        }
+      }
+    },
     "Spot Journal": {
       "extractionState": "manual",
       "localizations": {

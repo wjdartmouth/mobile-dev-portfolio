@@ -24,4 +24,8 @@ final class TimerTests: XCTestCase {
         reset.tap()
         XCTAssertTrue(app.staticTexts[initial].waitForExistence(timeout: 5))
     }
+
+    func testAccessibility() throws {
+        try checkAccessibility(arguments: ["-SkipNotificationPrompt"], primary: ["Start", "開始"])
+    }
 }

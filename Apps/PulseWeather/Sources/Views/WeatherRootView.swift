@@ -16,11 +16,12 @@ struct WeatherRootView: View {
                         systemImage: "wifi.slash",
                         description: Text(message)
                     )
-                    .overlay(alignment: .bottom) {
+                    .safeAreaInset(edge: .bottom) {
                         Button("Try again") {
                             Task { await viewModel.refresh() }
                         }
                         .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
                         .padding()
                     }
                 default:

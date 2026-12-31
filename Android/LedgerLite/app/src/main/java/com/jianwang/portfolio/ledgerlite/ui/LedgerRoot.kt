@@ -1,6 +1,10 @@
 package com.jianwang.portfolio.ledgerlite.ui
 
 import android.content.Context
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,44 +144,46 @@ private fun HomeScreen(
                     FilterChip(selected = category == c, onClick = { onCategory(c) }, label = { Text(stringResource(c.labelRes)) })
                 }
             }
-            for ((code, rows) in groups) {
-                val total = LedgerAnalytics.totalCents(rows)
-                val byCat = LedgerAnalytics.categoryTotals(rows).associate { it.category to it.totalCents }
-                Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        DonutChart(byCat, Modifier.size(96.dp))
-                        Spacer(Modifier.size(16.dp))
-                        Column {
-                            Text(stringResource(R.string.total), style = MaterialTheme.typography.labelMedium)
-                            val totalLabel = stringResource(R.string.cd_total, formatMoney(total, code))
-                            Text(formatMoney(total, code), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.semantics { contentDescription = totalLabel })
-                            Text(stringResource(R.string.expense_count, rows.size), style = MaterialTheme.typography.bodyMedium)
+            LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(groups.toList()) { (code, rows) ->
+                    val total = LedgerAnalytics.totalCents(rows)
+                    val byCat = LedgerAnalytics.categoryTotals(rows).associate { it.category to it.totalCents }
+                    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            DonutChart(byCat, code, Modifier.size(96.dp))
+                            Spacer(Modifier.size(16.dp))
+                            Column {
+                                Text(stringResource(R.string.total), style = MaterialTheme.typography.labelMedium)
+                                val totalLabel = stringResource(R.string.cd_total, formatMoney(total, code))
+                                Text(formatMoney(total, code), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.semantics { contentDescription = totalLabel })
+                                Text(stringResource(R.string.expense_count, rows.size), style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
                 }
-            }
-            if (expenses.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (expenses.isEmpty()) {
+                    item { Text(stringResource(R.string.empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(expenses, key = { it.id }) { e -> ExpenseRow(e, onDelete) }
-                }
+                items(expenses, key = { it.id }) { e -> ExpenseRow(e, onDelete) }
             }
         }
     }
 }
 
 @Composable
-private fun DonutChart(byCat: Map<String, Long>, modifier: Modifier) {
+private fun DonutChart(byCat: Map<String, Long>, code: String, modifier: Modifier) {
     val total = byCat.values.sum().coerceAtLeast(1)
     val entries = ExpenseCategory.entries
-    val chartLabel = stringResource(R.string.cd_chart)
+    val totals = byCat.map { (name, value) ->
+        val category = ExpenseCategory.entries.firstOrNull { it.name == name }
+        val label = category?.let { stringResource(it.labelRes) } ?: name
+        "$label ${formatMoney(value, code)}"
+    }
+    val chartLabel = (listOf(stringResource(R.string.cd_chart)) + totals).joinToString(", ")
     Canvas(modifier.semantics { contentDescription = chartLabel }) {
         var start = -90f
         entries.forEachIndexed { idx, cat ->
@@ -218,7 +224,7 @@ private fun ExpenseRow(expense: Expense, onDelete: (Expense) -> Unit) {
 @Composable
 private fun AddExpenseScreen(vm: LedgerViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
     val form by vm.form.collectAsState()
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TopAppBar(title = { Text(stringResource(R.string.add_title)) }, navigationIcon = {
             TextButton(onClick = onBack) { Text(stringResource(R.string.cancel)) }
         }, actions = {
@@ -239,7 +245,8 @@ private fun AddExpenseScreen(vm: LedgerViewModel, onBack: () -> Unit, onSaved: (
             }
         }
         OutlinedTextField(form.note, vm::updateNote, label = { Text(stringResource(R.string.field_note)) }, modifier = Modifier.fillMaxWidth())
-        form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        form.error?.let { Text(it, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
     }
 }
 

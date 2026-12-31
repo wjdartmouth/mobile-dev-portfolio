@@ -54,6 +54,7 @@ targets:
     platform: iOS
     sources:
       - path: UITests
+      - path: ../UITestSupport
     dependencies:
       - target: LedgerLite
     settings:

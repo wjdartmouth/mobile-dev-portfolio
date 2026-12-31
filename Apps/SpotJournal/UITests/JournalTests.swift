@@ -33,4 +33,9 @@ final class JournalTests: XCTestCase {
         XCTAssertTrue(photo.waitForExistence(timeout: 5))
         XCTAssertEqual(field.value as? String, title)
     }
+
+    func testAccessibility() throws {
+        try checkAccessibility(arguments: ["-UITestDeniedLocation"], primary: ["New entry", "新しい記録"],
+                               editor: ["Entry title", "タイトル"])
+    }
 }
