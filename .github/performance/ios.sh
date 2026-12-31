@@ -24,12 +24,11 @@ for version in baseline candidate; do
     python3 .github/performance/summarize.py "$version.log"
     # Run a second time under Instruments on the same simulator.
     xcrun xctrace record --template 'Time Profiler' --device "$udid" --all-processes \
-        --time-limit 45s --output "$PWD/$version.trace" > "$version-profiler.log" 2>&1 &
+        --time-limit 90s --output "$PWD/$version.trace" > "$version-profiler.log" 2>&1 &
     profiler=$!
     sleep 6
     xcodebuild test-without-building "${settings[@]}" > "$version-replay.log"
-    if wait "$profiler"; then
-        xcrun xctrace export --input "$version.trace" --toc > "$version-toc.xml"
+    if wait "$profiler" && xcrun xctrace export --input "$version.trace" --toc > "$version-toc.xml"; then
         grep -iE 'FocusTimer|time-profile' "$version-toc.xml" | head -c 1200 || true
     else
         echo "::warning::Instruments was unavailable for $version"
