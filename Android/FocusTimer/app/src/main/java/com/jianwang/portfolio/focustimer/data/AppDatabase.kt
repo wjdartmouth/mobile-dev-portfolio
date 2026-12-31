@@ -20,14 +20,14 @@ interface FocusSessionDao {
     @Query("SELECT COUNT(*) FROM focus_sessions WHERE phase = 'FOCUS' AND wasCompleted = 1 AND completedAt >= :startOfDay")
     fun observeFocusCountToday(startOfDay: Long): Flow<Int>
 
-    @Insert
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insert(session: FocusSession): Long
 
     @Query("DELETE FROM focus_sessions")
     suspend fun clearAll()
 }
 
-@Database(entities = [FocusSession::class], version = 1, exportSchema = false)
+@Database(entities = [FocusSession::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun sessions(): FocusSessionDao
 
@@ -39,7 +39,12 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "focus_timer.db"
-                ).build().also { INSTANCE = it }
+                ).addMigrations(object : androidx.room.migration.Migration(1, 2) {
+                    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("ALTER TABLE focus_sessions ADD COLUMN sessionId TEXT")
+                        db.execSQL("CREATE UNIQUE INDEX index_focus_sessions_sessionId ON focus_sessions(sessionId)")
+                    }
+                }).build().also { INSTANCE = it }
             }
     }
 }

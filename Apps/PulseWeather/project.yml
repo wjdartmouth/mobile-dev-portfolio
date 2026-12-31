@@ -60,6 +60,10 @@ targets:
         excludes:
           - Fixtures/**
       - path: Sources/Models/WeatherModels.swift
+      - path: Sources/Services/WeatherCache.swift
+      - path: Sources/Services/WeatherAPI.swift
+      - path: Sources/Services/LocationProvider.swift
+      - path: Sources/ViewModels/WeatherViewModel.swift
       - path: Sources/Utilities/WeatherCode.swift
       - path: Sources/Services/OpenMeteoDecoding.swift
     settings:

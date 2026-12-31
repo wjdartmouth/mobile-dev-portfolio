@@ -11,7 +11,9 @@ final class LedgerViewModel {
     private(set) var expenses: [Expense] = []
     private(set) var categories: [ExpenseCategory] = []
     private(set) var categoryTotals: [CategoryTotal] = []
-    private(set) var totalAmount: Double = 0
+    private(set) var totalAmount: Decimal = 0
+    var currency = "USD"
+    private(set) var currencies: [String] = []
 
     private var modelContext: ModelContext?
 
@@ -31,8 +33,10 @@ final class LedgerViewModel {
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         ))) ?? [])
 
+        currencies = Array(Set(all.map { $0.currency ?? "" })).sorted()
+        if !currencies.contains(currency) { currency = currencies.first ?? "USD" }
         let summary = LedgerAnalytics.summarize(
-            entries: all.map { $0.ledgerEntry() },
+            entries: all.filter { ($0.currency ?? "") == currency }.map { $0.ledgerEntry() },
             filter: filter,
             selectedCategoryID: selectedCategoryID?.uuidString,
             searchText: searchText,

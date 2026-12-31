@@ -7,7 +7,7 @@
     <string name="cd_status">Sync status %1$s</string>
     <string name="mode_local">Local only</string>
     <string name="mode_firestore">Firestore</string>
-    <string name="mode_explainer">Room always persists locally. Firestore sync is optional and disabled until google-services.json is added.</string>
+    <string name="mode_explainer">Select Firestore to sync these local notes with your account.</string>
     <string name="empty">No notes yet.</string>
     <string name="rev_line">rev %1$d · %2$s</string>
     <string name="cd_unpin">Unpin</string>
@@ -29,4 +29,11 @@
     <string name="cd_cloud">Cloud sync</string>
     <string name="cd_local">Local only</string>
     <string name="untitled">Untitled</string>
+    <string name="status_pending">Changes pending</string>
+    <string name="status_synced">Synced</string>
+    <string name="save_failed">Could not save changes</string>
+    <string name="sign_in">Sign in</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in_failed">Sign-in failed</string>
 </resources>

@@ -1,8 +1,7 @@
 import Foundation
 import SwiftData
+import Observation
 
-/// Orchestrates local SwiftData notes with an optional CloudKit (or local) sync backend.
-/// Conflict policy: last-writer-wins by `revision`, then `updatedAt`.
 @MainActor
 @Observable
 final class NoteRepository {
@@ -10,165 +9,142 @@ final class NoteRepository {
     private(set) var activeMode: SyncMode = .localOnly
     private(set) var lastSyncAt: Date?
     private(set) var syncMessage: String?
+    private let cloud: any NoteSyncing
+    private var context: ModelContext?
+    private var syncing = false
+    private var retry = false
+    private var localOnly = false
 
-    private var syncService: any NoteSyncing
-    private let cloudService: CloudKitNoteSyncService
-    private let localService: LocalNoteSyncService
-    private var modelContext: ModelContext?
-
-    init() {
-        cloudService = CloudKitNoteSyncService()
-        localService = LocalNoteSyncService()
-        syncService = localService
-    }
+    init(cloud: any NoteSyncing = CloudKitNoteSyncService()) { self.cloud = cloud }
 
     func attach(context: ModelContext) {
-        modelContext = context
+        self.context = context
+        do {
+            let notes = try context.fetch(FetchDescriptor<Note>())
+            for note in notes where note.mutationID.isEmpty {
+                note.mutationID = UUID().uuidString
+                note.pending = true
+            }
+            if context.hasChanges { try context.save() }
+        } catch { report(error) }
     }
 
     func refreshAccountAndMode() async {
-        accountStatus = .checking
-        let status = await cloudService.accountStatus()
-        accountStatus = status
-        if status.isCloudUsable {
-            syncService = cloudService
-            activeMode = .cloudKit
-            syncMessage = String(localized: "Using CloudKit private database.")
-        } else {
-            syncService = localService
-            activeMode = .localOnly
-            syncMessage = String(localized: "CloudKit unavailable — working in local fallback mode.")
-        }
+        localOnly = false
+        accountStatus = await cloud.accountStatus()
+        activeMode = accountStatus.isCloudUsable && !localOnly ? .cloudKit : .localOnly
     }
 
     func forceLocalMode() {
-        syncService = localService
+        localOnly = true
         activeMode = .localOnly
-        syncMessage = String(localized: "Forced local fallback mode.")
+        syncMessage = String(localized: "Local only")
     }
 
-    func save(_ note: Note) async {
-        note.updatedAt = .now
+    func create() -> Note? {
+        guard let context else { return nil }
+        let note = Note()
+        note.mutationID = UUID().uuidString
+        context.insert(note)
+        do { try context.save(); return note }
+        catch { report(error); return nil }
+    }
+
+    func save(_ note: Note) {
+        guard let context else { return }
+        note.updatedAt = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 * 1000) / 1000)
         note.revision += 1
-        if note.cloudRecordName == nil {
-            note.cloudRecordName = note.id.uuidString
-        }
-        try? modelContext?.save()
-        await push(note)
+        note.mutationID = UUID().uuidString
+        note.pending = true
+        do { try context.save() }
+        catch { report(error); return }
+        syncMessage = String(localized: "Changes pending")
+        if !localOnly { Task { await self.syncNow() } }
     }
 
-    func softDelete(_ note: Note) async {
+    func softDelete(_ note: Note) {
         note.isDeleted = true
-        note.updatedAt = .now
-        note.revision += 1
-        try? modelContext?.save()
-        await push(note)
-        modelContext?.delete(note)
-        try? modelContext?.save()
+        note.title = ""
+        note.body = ""
+        save(note)
     }
 
     func syncNow() async {
-        await refreshAccountAndMode()
-        guard let modelContext else { return }
-
-        // Push local notes
-        let descriptor = FetchDescriptor<Note>()
-        let locals = ((try? modelContext.fetch(descriptor)) ?? []).filter { !$0.isDeleted }
-        for note in locals {
-            await push(note)
-        }
-
-        // Pull remote
-        do {
-            let remote = try await syncService.fetchChanges(since: lastSyncAt)
-            merge(remote, into: modelContext)
-            lastSyncAt = .now
-            syncMessage = String(
-                format: String(localized: "Synced %lld remote change(s)."),
-                locale: .current,
-                remote.count
-            )
-        } catch {
-            syncMessage = String(
-                format: String(localized: "Sync failed: %@"),
-                locale: .current,
-                error.localizedDescription
-            )
-        }
-    }
-
-    private func push(_ note: Note) async {
-        guard let recordName = note.cloudRecordName ?? Optional(note.id.uuidString) else { return }
-        note.cloudRecordName = recordName
-        let payload = CloudNotePayload(
-            id: note.id,
-            title: note.title,
-            body: note.body,
-            createdAt: note.createdAt,
-            updatedAt: note.updatedAt,
-            isPinned: note.isPinned,
-            revision: note.revision,
-            isDeleted: note.isDeleted,
-            recordName: recordName
-        )
-        do {
-            try await syncService.push(payload)
-        } catch {
-            syncMessage = String(
-                format: String(localized: "Push deferred: %@"),
-                locale: .current,
-                error.localizedDescription
-            )
-        }
-    }
-
-    private func merge(_ remote: [CloudNotePayload], into context: ModelContext) {
-        for payload in remote {
-            let targetID = payload.id
-            var descriptor = FetchDescriptor<Note>(
-                predicate: #Predicate { $0.id == targetID }
-            )
-            descriptor.fetchLimit = 1
-            let existing = try? context.fetch(descriptor).first
-
-            if let existing {
-                if NoteConflictPolicy.shouldPreferRemote(
-                    NoteVersion(
-                        revision: payload.revision,
-                        updatedAt: payload.updatedAt,
-                        isDeleted: payload.isDeleted
-                    ),
-                    over: NoteVersion(
-                        revision: existing.revision,
-                        updatedAt: existing.updatedAt,
-                        isDeleted: existing.isDeleted
-                    )
-                ) {
-                    apply(payload, to: existing)
-                    if payload.isDeleted {
-                        context.delete(existing)
-                    }
-                }
-            } else if !payload.isDeleted {
-                let note = Note(title: payload.title, body: payload.body, createdAt: payload.createdAt, isPinned: payload.isPinned)
-                note.id = payload.id
-                note.updatedAt = payload.updatedAt
-                note.revision = payload.revision
-                note.cloudRecordName = payload.recordName
-                note.isDeleted = payload.isDeleted
-                context.insert(note)
+        guard let context, !localOnly else { return }
+        if syncing { retry = true; return }
+        syncing = true
+        defer { syncing = false }
+        repeat {
+            retry = false
+            await refreshAccountAndMode()
+            guard activeMode == .cloudKit else {
+                syncMessage = String(localized: "CloudKit unavailable — working in local fallback mode.")
+                return
             }
-        }
-        try? context.save()
+            do {
+                let pending = FetchDescriptor<Note>(predicate: #Predicate { $0.pending == true })
+                try await NoteSyncCycle.run(fetch: { try await self.cloud.fetchChanges() }, pending: {
+                    try context.fetch(pending).map { self.payload($0) }
+                }, push: { value in
+                    guard !self.localOnly else { throw CancellationError() }
+                    return try await self.cloud.push(value)
+                }, merge: { winner in
+                    guard !self.localOnly else { throw CancellationError() }
+                    try self.merge(winner, into: context)
+                })
+                if try context.fetchCount(pending) == 0 {
+                    lastSyncAt = .now
+                    syncMessage = String(localized: "Synced")
+                } else { syncMessage = String(localized: "Changes pending") }
+            } catch {
+                if !localOnly { report(error) }
+                return
+            }
+        } while retry && !localOnly
     }
 
-    private func apply(_ payload: CloudNotePayload, to note: Note) {
-        note.title = payload.title
-        note.body = payload.body
-        note.updatedAt = payload.updatedAt
-        note.isPinned = payload.isPinned
-        note.revision = payload.revision
-        note.cloudRecordName = payload.recordName
-        note.isDeleted = payload.isDeleted
+    private func report(_ error: Error) {
+        context?.rollback()
+        syncMessage = String(format: String(localized: "Sync failed: %@"), error.localizedDescription)
+    }
+
+    private func payload(_ note: Note) -> CloudNotePayload {
+        CloudNotePayload(id: note.id, title: note.title, body: note.body, createdAt: note.createdAt,
+            updatedAt: note.updatedAt, isPinned: note.isPinned, revision: note.revision,
+            isDeleted: note.isDeleted, recordName: note.cloudRecordName ?? note.id.uuidString,
+            mutationID: note.mutationID)
+    }
+
+    private func merge(_ value: CloudNotePayload, into context: ModelContext) throws {
+        let id = value.id
+        let descriptor = FetchDescriptor<Note>(predicate: #Predicate { $0.id == id })
+        let note: Note
+        if let existing = try context.fetch(descriptor).first {
+            let local = payload(existing)
+            if local.mutationID == value.mutationID && !value.mutationID.isEmpty {
+                guard existing.pending else { return }
+                existing.pending = false
+                existing.cloudRecordName = value.recordName
+                try context.save()
+                return
+            }
+            guard NoteConflictPolicy.shouldPreferRemote(value.version, over: local.version) else { return }
+            note = existing
+        } else {
+            note = Note()
+            note.id = id
+            context.insert(note)
+        }
+        note.createdAt = value.createdAt
+        note.updatedAt = value.updatedAt
+        note.title = value.title
+        note.body = value.body
+        note.revision = value.revision
+        note.isPinned = value.isPinned
+        note.isDeleted = value.isDeleted
+        note.cloudRecordName = value.recordName
+        note.mutationID = value.mutationID
+        note.pending = false
+        try context.save()
     }
 }

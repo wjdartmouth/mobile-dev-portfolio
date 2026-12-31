@@ -4,7 +4,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:name=".FocusTimerApp"
@@ -25,6 +24,7 @@
             </intent-filter>
         </activity>
 
+        <receiver android:name=".service.SessionAlarm" android:exported="false" />
         <receiver
             android:name=".widget.FocusTimerWidgetReceiver"
             android:exported="true"

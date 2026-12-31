@@ -15,6 +15,12 @@ import com.jianwang.portfolio.pulseweather.R
 import com.jianwang.portfolio.pulseweather.data.GeoResult
 import com.jianwang.portfolio.pulseweather.data.WeatherApi
 import com.jianwang.portfolio.pulseweather.data.WeatherBundle
+import com.jianwang.portfolio.pulseweather.data.Place
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +50,12 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
     val query: StateFlow<String> = _query.asStateFlow()
 
     private var useF = false
+    private val files = cache.forecasts
+    private var searchJob: Job? = null
+    private var forecastJob: Job? = null
+    private var target: Place? = null
+    private var retrySearch = false
+    private var retryLocation = false
 
     init {
         viewModelScope.launch {
@@ -51,75 +63,99 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
                 useF = f
                 val cur = _ui.value
                 if (cur is WeatherUi.Ready) _ui.value = cur.copy(useF = f)
+                if (cur is WeatherUi.Error) _ui.value = cur.copy(useF = f)
             }
         }
-        viewModelScope.launch {
-            cache.load()?.let { _ui.value = WeatherUi.Ready(it, useF) }
+        forecastJob = viewModelScope.launch {
+            files.load()?.let {
+                target = Place(it)
+                _ui.value = WeatherUi.Ready(it, useF)
+            }
         }
     }
 
-    fun setQuery(q: String) { _query.value = q }
+    fun setQuery(q: String) {
+        searchJob?.cancel()
+        _results.value = emptyList()
+        _query.value = q
+    }
 
     fun search() {
-        viewModelScope.launch {
-            val app = getApplication<Application>()
-            if (_query.value.isBlank()) {
-                _results.value = emptyList()
-                _ui.value = WeatherUi.Error(app.getString(R.string.error_empty_query), cache.load(), useF)
-                return@launch
-            }
+        searchJob?.cancel()
+        val query = _query.value.trim()
+        searchJob = viewModelScope.launch {
             try {
-                _results.value = api.searchCities(_query.value)
-            } catch (e: Exception) {
+                _results.value = api.searchCities(query)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                ensureActive()
                 _results.value = emptyList()
-                val message = if (e is IllegalArgumentException) {
-                    app.getString(R.string.error_empty_query)
-                } else {
-                    e.message ?: app.getString(R.string.error_search)
-                }
-                _ui.value = WeatherUi.Error(message, cache.load(), useF)
+                val message = if (query.isEmpty()) R.string.error_empty_query else R.string.error_search
+                retrySearch = true
+                _ui.value = WeatherUi.Error(getApplication<Application>().getString(message))
             }
         }
     }
 
-    fun selectCity(geo: GeoResult) {
-        loadForecast(geo.latitude, geo.longitude, geo.display)
-    }
+    fun selectCity(geo: GeoResult) = request(Place(geo.latitude, geo.longitude, geo.display))
 
     fun refresh() {
-        val ready = (_ui.value as? WeatherUi.Ready)?.bundle ?: cache.load() ?: return
-        loadForecast(ready.latitude, ready.longitude, ready.placeName)
+        if (retrySearch) search() else request(if (retryLocation) null else target)
     }
 
     fun toggleUnit() {
         viewModelScope.launch { cache.setPreferFahrenheit(!useF) }
     }
 
-    fun useDeviceLocation() {
-        viewModelScope.launch {
-            _ui.value = WeatherUi.Loading
-            val loc = currentLocation()
-            if (loc == null) {
-                _ui.value = WeatherUi.Error(getApplication<Application>().getString(R.string.error_location), cache.load(), useF)
-                return@launch
-            }
-            val name = reverseGeocode(loc.first, loc.second) ?: getApplication<Application>().getString(R.string.current_location)
-            loadForecast(loc.first, loc.second, name)
-        }
-    }
+    fun useDeviceLocation() = request(null)
 
-    private fun loadForecast(lat: Double, lon: Double, name: String) {
-        viewModelScope.launch {
+    private fun request(requested: Place?) {
+        forecastJob?.cancel()
+        searchJob?.cancel()
+        _results.value = emptyList()
+        retrySearch = false
+        retryLocation = requested == null
+        forecastJob = viewModelScope.launch {
+            val app = getApplication<Application>()
             _ui.value = WeatherUi.Loading
+            val place = requested ?: run {
+                val loc = currentLocation()
+                if (loc == null) {
+                    _ui.value = WeatherUi.Error(app.getString(R.string.error_location))
+                    return@launch
+                }
+                val name = withContext(Dispatchers.IO) { reverseGeocode(loc.first, loc.second) }
+                Place(loc.first, loc.second, name ?: app.getString(R.string.current_location))
+            }
+            target = place
+            retryLocation = false
+            val ticket = files.begin(place)
+            val cached = files.load(place)
+            if (cached != null) _ui.value = WeatherUi.Ready(cached, useF)
             try {
-                val bundle = api.forecast(lat, lon, name)
-                cache.save(bundle)
-                _ui.value = WeatherUi.Ready(bundle, useF)
-                _results.value = emptyList()
-            } catch (e: Exception) {
-                val cached = cache.load()
-                _ui.value = WeatherUi.Error(e.message ?: getApplication<Application>().getString(R.string.error_network), cached, useF)
-                if (cached != null) _ui.value = WeatherUi.Ready(cached.copy(fromCache = true), useF)
+                val fresh = api.forecast(place.latitude, place.longitude, place.name)
+                ensureActive()
+                try {
+                    if (!files.save(ticket, fresh)) {
+                        val newer = files.load(place)
+                        if (newer != null) {
+                            _ui.value = WeatherUi.Ready(newer, useF)
+                            return@launch
+                        }
+                    }
+                } catch (_: java.io.IOException) {
+                    // A cache write failure must not hide a fresh forecast.
+                }
+                ensureActive()
+                _ui.value = WeatherUi.Ready(fresh, useF)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                ensureActive()
+                _ui.value = WeatherUi.Error(
+                    app.getString(R.string.error_city, place.name), cached, useF
+                )
             }
         }
     }
@@ -140,7 +176,8 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
                     .addOnFailureListener { cont.resume(null) }
                 cont.invokeOnCancellation { cts.cancel() }
             }
-        } catch (_: Exception) { null }
+        } catch (cancelled: CancellationException) { throw cancelled }
+          catch (_: Exception) { null }
     }
 
     private fun reverseGeocode(lat: Double, lon: Double): String? {
@@ -151,7 +188,8 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
             geo.getFromLocation(lat, lon, 1)?.firstOrNull()?.let {
                 listOfNotNull(it.locality, it.adminArea, it.countryCode).joinToString(", ")
             }
-        } catch (_: Exception) { null }
+        } catch (cancelled: CancellationException) { throw cancelled }
+          catch (_: Exception) { null }
     }
 
     fun hasLocationPermission(): Boolean {

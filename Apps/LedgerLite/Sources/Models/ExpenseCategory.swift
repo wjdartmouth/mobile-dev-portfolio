@@ -38,7 +38,14 @@ final class ExpenseCategory {
 final class Expense {
     @Attribute(.unique) var id: UUID
     var title: String
+    // The v1 schema stored a major-unit Double and no ISO code.
     var amount: Double
+    var minorUnits: Int64?
+    var currency: String?
+    var exactAmount: Decimal {
+        if let minorUnits, let currency { return Money.major(minorUnits, currency: currency) }
+        return Decimal(string: String(amount), locale: Locale(identifier: "en_US_POSIX")) ?? Decimal(amount)
+    }
     var date: Date
     var note: String
     var createdAt: Date
@@ -46,14 +53,17 @@ final class Expense {
 
     init(
         title: String,
-        amount: Double,
+        minorUnits: Int64,
+        currency: String,
         date: Date = .now,
         note: String = "",
         category: ExpenseCategory? = nil
     ) {
         self.id = UUID()
         self.title = title
-        self.amount = amount
+        self.amount = 0
+        self.minorUnits = minorUnits
+        self.currency = currency
         self.date = date
         self.note = note
         self.createdAt = .now

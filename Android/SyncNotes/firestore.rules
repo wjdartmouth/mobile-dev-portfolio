@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{user}/notes/{note} {
+      function signedOwner() { return request.auth != null && request.auth.uid == user; }
+      function valid(d) {
+        return d.revision is int && d.revision > 0 && d.updatedAt is int && d.createdAt is int
+          && d.mutationId is string && d.mutationId.size() > 0 && d.title is string && d.body is string
+          && d.isDeleted is bool && d.isPinned is bool;
+      }
+      function newer(d, old) {
+        return d.revision > old.revision || (d.revision == old.revision &&
+          (d.updatedAt > old.updatedAt || (d.updatedAt == old.updatedAt && d.mutationId > old.mutationId)));
+      }
+      allow read: if signedOwner();
+      allow create: if signedOwner() && valid(request.resource.data);
+      allow update: if signedOwner() && valid(request.resource.data) && newer(request.resource.data, resource.data);
+    }
+  }
+}

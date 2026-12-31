@@ -17,8 +17,15 @@ class TimerSessionStore(context: Context) {
             prefs.getLong("deadline", -1).takeIf { it >= 0 })
     }
 
-    fun save(snapshot: TimerSnapshot) {
-        prefs.edit()
+    fun save(snapshot: TimerSnapshot, completed: FocusSession? = null) {
+        // Publish the next phase and a replayable history item in one edit.
+        val edit = prefs.edit()
+        if (completed != null) {
+            val data = org.json.JSONArray(listOf(completed.phase, completed.plannedSeconds,
+                completed.completedSeconds, completed.completedAt, completed.wasCompleted))
+            edit.putString("history." + completed.sessionId, data.toString())
+        }
+        edit
             .putString("id", snapshot.id)
             .putString("phase", snapshot.phase.name)
             .putInt("seconds", snapshot.totalSeconds)
@@ -26,5 +33,16 @@ class TimerSessionStore(context: Context) {
             .putLong("left", snapshot.remainingMillis)
             .putLong("deadline", snapshot.deadline ?: -1L)
             .apply()
+    }
+
+    suspend fun drainHistory(dao: FocusSessionDao) {
+        for ((key, value) in prefs.all) {
+            if (!key.startsWith("history.")) continue
+            val data = org.json.JSONArray(value as String)
+            dao.insert(FocusSession(phase = data.getString(0), plannedSeconds = data.getInt(1),
+                completedSeconds = data.getInt(2), completedAt = data.getLong(3),
+                wasCompleted = data.getBoolean(4), sessionId = key.removePrefix("history.")))
+            prefs.edit().remove(key).apply()
+        }
     }
 }

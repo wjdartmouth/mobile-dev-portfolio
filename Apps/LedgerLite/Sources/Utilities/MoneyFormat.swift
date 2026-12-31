@@ -1,14 +1,17 @@
 import Foundation
 
 enum MoneyFormat {
-    /// Device currency and grouping. Amounts are major units with no stored currency code.
-    static func string(from value: Double) -> String {
+    static func string(from value: Decimal, currency: String) -> String {
+        guard !currency.isEmpty else {
+            return Money.text(value, currency: "") + " " + String(localized: "Unassigned")
+        }
         let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
         formatter.locale = .autoupdatingCurrent
-        formatter.currencyCode = Locale.autoupdatingCurrent.currency?.identifier ?? "USD"
-        return formatter.string(from: NSNumber(value: value))
-            ?? String(format: "%.2f", locale: .autoupdatingCurrent, value)
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency
+        formatter.minimumFractionDigits = currency == "JPY" ? 0 : 2
+        formatter.maximumFractionDigits = formatter.minimumFractionDigits
+        return formatter.string(from: NSDecimalNumber(decimal: value)) ?? Money.text(value, currency: currency)
     }
 }
 

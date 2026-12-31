@@ -44,10 +44,10 @@ The workflow:
 
 | App | CI command | Why |
 |-----|------------|-----|
-| FocusTimer | `xcodebuild test -scheme FocusTimer` | Logic tests (`FocusTimerTests`). The scheme builds that bundle for the test action. The app and widget extension are on run / profile / analyze / archive, so CI does not sign or install the widget or Live Activity. |
+| FocusTimer | `xcodebuild test -scheme FocusTimer` | Logic tests (`FocusTimerTests`). The test action also compiles the app and widget. It does not install the widget or launch a Live Activity. |
 | PulseWeather | `xcodebuild test -scheme PulseWeather` | Logic tests over the Open-Meteo decoder. No host app. |
 | LedgerLite | `xcodebuild test -scheme LedgerLite` | Logic tests over filter, totals, and CSV. No host app. |
-| SyncNotes | `xcodebuild test -scheme SyncNotes` | Logic tests over last-write-wins. The CloudKit entitlements stay on the app target, which this test action does not build. |
+| SyncNotes | `xcodebuild test -scheme SyncNotes` | Logic tests over last-write-wins. The test action also builds the app without signing. It does not contact CloudKit. |
 | SpotJournal | `xcodebuild test -scheme SpotJournal` | Logic tests (`SpotJournalTests`) for save, search, order, pins, and photo scale. No host app. |
 | LedgerLite UI | `xcodebuild test -scheme LedgerLiteUI` | UI smoke test. Separate scheme so a launch failure does not fail `LedgerLiteTests`. The test forces English and expects the “Ledger Lite” navigation bar plus accessibility id `ledger-root`. |
 | PulseWeather UI | `xcodebuild test -scheme PulseWeatherUI` | UI smoke test. Separate scheme so a launch failure does not fail `PulseWeatherTests`. The test forces English and expects the “Pulse Weather” navigation bar plus the “Search city” search field. |
@@ -121,6 +121,39 @@ is terminated can expire it early. A backward change can delay completion.
    only one countdown remains. Skip partway and verify the recorded duration.
 
 These checks require running the apps. The domain tests do not exercise OS
-storage, history writes or notification delivery. The active snapshot and
-history are separate writes. Crash-safe completion and reconciliation of
-external displays are follow-up work.
+storage, history writes or notification delivery.
+
+### Crash recovery and external displays
+
+SwiftData commits the active timer and its unique history row in one save.
+Android checkpoints the next state and a pending history record in one
+preferences edit, then inserts into Room with a unique session ID. Replay
+after insertion is safe. Upgrade from the previous history schema keeps
+existing rows. Test by killing between checkpoint, insert and acknowledgement,
+then reopening twice. Verify one completed row and one alert at most.
+
+WidgetKit uses a bounded system countdown. Glance reads the persisted
+snapshot on refresh. Both OSes may defer refresh. Android uses an inexact
+idle-eligible alarm, subject to permissions, Doze, reboot and force-stop.
+Relaunch reconciles the active alarm. Pause, reset and skip cancel the old
+request. Live Activities require a supported signed device. These are manual
+checks pending signed and emulator runs.
+
+### Ledger precision and upgrades
+
+USD input takes up to two decimals and JPY takes whole yen. Both use ASCII
+digits, an optional comma every three digits and a period for decimals.
+The upper bound is 999,999,999.99 USD or 999,999,999 JPY. Zero, negative,
+exponent and malformed values are rejected. Every summary is scoped to one
+currency. CSV carries the ISO code. There is no exchange rate conversion.
+
+Android v1 explicitly displayed USD cents. Its migration keeps those integers
+and adds USD. iOS v1 formatted the same major-unit Double with whichever
+currency was current on the device. That is insufficient to identify the
+original currency. Existing rows remain unassigned with the legacy amount
+intact and a blank CSV currency until the owner chooses an ISO code in Edit.
+New amounts use integer minor units and Decimal arithmetic.
+
+Run `python3 scripts/check-room-upgrades.py` for the SQLite fixture rollback
+and upgrade checks. This tests the SQL directly. Room schema validation on
+device and a SwiftData upgrade from an installed v1 app remain manual checks.

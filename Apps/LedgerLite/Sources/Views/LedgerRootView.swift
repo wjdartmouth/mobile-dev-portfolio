@@ -12,7 +12,7 @@ struct LedgerRootView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.expenses.isEmpty && viewModel.searchText.isEmpty {
+                if viewModel.currencies.isEmpty {
                     ContentUnavailableView(
                         "No expenses",
                         systemImage: "tray",
@@ -31,6 +31,7 @@ struct LedgerRootView: View {
             .navigationTitle("Ledger Lite")
             .searchable(text: $viewModel.searchText, prompt: "Search expenses")
             .onChange(of: viewModel.searchText) { _, _ in viewModel.reload() }
+            .onChange(of: viewModel.currency) { _, _ in viewModel.reload() }
             .onChange(of: viewModel.filter) { _, _ in viewModel.reload() }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -74,17 +75,23 @@ struct LedgerRootView: View {
     private var summarySection: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
+                Picker("Currency", selection: $viewModel.currency) {
+                    ForEach(viewModel.currencies, id: \.self) { code in
+                        Text(code.isEmpty ? String(localized: "Unassigned") : code).tag(code)
+                    }
+                }
+                .pickerStyle(.segmented)
                 Text("Total")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
-                Text(MoneyFormat.string(from: viewModel.totalAmount))
+                Text(MoneyFormat.string(from: viewModel.totalAmount, currency: viewModel.currency))
                     .font(.largeTitle.bold())
                     .accessibilityLabel(
                         String(
                             format: String(localized: "Total %@"),
                             locale: .current,
-                            MoneyFormat.string(from: viewModel.totalAmount)
+                            MoneyFormat.string(from: viewModel.totalAmount, currency: viewModel.currency)
                         )
                     )
                 Text(
@@ -120,7 +127,7 @@ struct LedgerRootView: View {
                             .frame(width: 24)
                         Text(CategoryCopy.name(item.name))
                         Spacer()
-                        Text(MoneyFormat.string(from: item.total))
+                        Text(MoneyFormat.string(from: item.total, currency: viewModel.currency))
                             .fontWeight(.medium)
                     }
                     .accessibilityElement(children: .combine)

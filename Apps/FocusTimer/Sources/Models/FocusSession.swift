@@ -3,7 +3,7 @@ import SwiftData
 
 @Model
 final class FocusSession {
-    var id: UUID
+    @Attribute(.unique) var id: UUID
     var phaseRaw: String
     var plannedSeconds: Int
     var actualSeconds: Int
@@ -31,5 +31,16 @@ final class FocusSession {
         self.completedAt = completedAt
         self.wasCompleted = wasCompleted
         self.note = note
+    }
+}
+
+/// The same SwiftData save commits the next timer and the previous history row.
+@Model
+final class ActiveTimer {
+    @Attribute(.unique) var key: String
+    var data: Data
+    init(_ data: Data) {
+        key = "active"
+        self.data = data
     }
 }

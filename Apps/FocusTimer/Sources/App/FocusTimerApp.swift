@@ -6,7 +6,7 @@ struct FocusTimerApp: App {
     private let container: ModelContainer
 
     init() {
-        let schema = Schema([FocusSession.self])
+        let schema = Schema([FocusSession.self, ActiveTimer.self])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {
             container = try ModelContainer(for: schema, configurations: [config])

@@ -50,17 +50,28 @@ class LedgerAnalyticsTest {
         ) { "2026-11-16 09:00" }
 
         assertEquals(
-            "id,title,amount,category,note,spent_at\n" +
-                "1,Coffee  tea,2.50,FOOD,a b,2026-11-16 09:00\n" +
-                "2,Rent,0.10,HOUSING,,2026-11-16 09:00\n",
+            "id,title,amount,currency,category,note,spent_at\n" +
+                "1,Coffee  tea,2.50,USD,FOOD,a b,2026-11-16 09:00\n" +
+                "2,Rent,0.10,USD,HOUSING,,2026-11-16 09:00\n",
             csv
         )
     }
 
     @Test
+    fun separatesCurrencies() {
+        val usd = line("a", "Tea", 115, "FOOD")
+        val yen = usd.copy(id = "b", amountCents = 1234, currency = "JPY")
+        val groups = LedgerAnalytics.groups(listOf(usd, yen))
+        assertEquals(2, groups.size)
+        assertEquals(115L, LedgerAnalytics.totalCents(groups.getValue("USD")))
+        assertEquals(1234L, LedgerAnalytics.totalCents(groups.getValue("JPY")))
+        assertEquals(true, LedgerCsv.render(listOf(yen)) { "" }.contains(",1234,JPY,"))
+    }
+
+    @Test
     fun emptyCsvIsHeaderOnly() {
         assertEquals(
-            "id,title,amount,category,note,spent_at\n",
+            "id,title,amount,currency,category,note,spent_at\n",
             LedgerCsv.render(emptyList()) { "" }
         )
     }

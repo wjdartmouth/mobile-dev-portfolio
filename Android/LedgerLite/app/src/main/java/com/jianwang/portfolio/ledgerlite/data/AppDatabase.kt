@@ -26,13 +26,18 @@ interface ExpenseDao {
     suspend fun count(): Int
 }
 
-@Database(entities = [Expense::class], version = 1, exportSchema = false)
+@Database(entities = [Expense::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun expenses(): ExpenseDao
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(ctx: Context): AppDatabase = INSTANCE ?: synchronized(this) {
-            INSTANCE ?: Room.databaseBuilder(ctx, AppDatabase::class.java, "ledger_lite.db").build().also { INSTANCE = it }
+            INSTANCE ?: Room.databaseBuilder(ctx, AppDatabase::class.java, "ledger_lite.db")
+                .addMigrations(object : androidx.room.migration.Migration(1, 2) {
+                    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("ALTER TABLE expenses ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'")
+                    }
+                }).build().also { INSTANCE = it }
         }
     }
 }

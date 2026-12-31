@@ -8,7 +8,7 @@ struct SyncNotesApp: App {
 
     init() {
         let schema = Schema([Note.self])
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
         do {
             container = try ModelContainer(for: schema, configurations: [config])
         } catch {

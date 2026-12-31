@@ -1,13 +1,11 @@
 # Sync Notes
 
-A notes app with a **CloudKit-ready sync layer** and a **local fallback** that uses the same protocol. Demonstrates account status UI, soft deletes, revision-based conflict handling, search, and list/detail editing.
+A notes app with a **CloudKit-ready sync layer** and a **local fallback**. Demonstrates account status UI, soft deletes, revision-based conflict handling, search, and list/detail editing.
 
 ## Features
 
 - SwiftData local store (source of truth on device)
-- `NoteSyncing` protocol with:
-  - `CloudKitNoteSyncService` — private CloudKit database
-  - `LocalNoteSyncService` — in-memory stand-in when iCloud is unavailable
+- `NoteSyncing` protocol for private CloudKit synchronization with a durable pending flag per local row
 - Account status UI (available / no account / restricted / …)
 - Autosave editor with revision bump + deferred push
 - Pin / search / soft-delete
@@ -20,7 +18,7 @@ Sources/
   App/                 SyncNotesApp
   Models/              Note (@Model)
   Services/Sync/       NoteSyncing, CloudKitNoteSyncService,
-                       LocalNoteSyncService, NoteRepository
+                       NoteRepository
   ViewModels/          NotesListViewModel
   Views/               Root list, Editor, AccountStatusView
 ```
@@ -42,13 +40,13 @@ Without a team / container / account, the app **fully works** in local fallback 
 | Situation | Resolution |
 |-----------|------------|
 | Remote `revision` > local | Apply remote fields |
-| Revisions equal | Prefer later `updatedAt` |
-| Remote `isDeleted` | Delete local copy |
+| Revisions equal | Prefer later `updatedAt`, then greater mutation ID |
+| Remote `isDeleted` | Retain a hidden tombstone if the remote version wins |
 | Push fails | Keep local; surface message; retry on next sync |
 
 This is intentional LWW (last-writer-wins) — simple to explain in interviews. For production you might add merge UI for title/body conflicts.
 
-See the full [Sync Notes sync guide](../../docs/sync-notes-sync.md) for the conflict diagram, CloudKit setup, and local-first behavior.
+See the full [Sync Notes sync guide](../../docs/sync-notes-sync.md) for the retry policy, CloudKit setup, and local-first behavior.
 
 ## Requirements
 

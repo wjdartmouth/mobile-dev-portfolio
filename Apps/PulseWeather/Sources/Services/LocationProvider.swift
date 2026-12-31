@@ -1,5 +1,6 @@
 import Foundation
 import CoreLocation
+import Combine
 
 @MainActor
 final class LocationProvider: NSObject, ObservableObject {
@@ -32,6 +33,7 @@ final class LocationProvider: NSObject, ObservableObject {
             return loc.coordinate
         }
         return try await withCheckedThrowingContinuation { cont in
+            continuation?.resume(throwing: CancellationError())
             continuation = cont
             manager.requestLocation()
         }

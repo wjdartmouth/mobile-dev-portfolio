@@ -17,9 +17,8 @@ import com.jianwang.portfolio.focustimer.data.TimerSessionStore
 import com.jianwang.portfolio.focustimer.domain.TimerInstant
 import com.jianwang.portfolio.focustimer.domain.TimerSession
 import com.jianwang.portfolio.focustimer.domain.TimerMath
-import com.jianwang.portfolio.focustimer.service.NotificationHelper
+import com.jianwang.portfolio.focustimer.service.SessionAlarm
 import com.jianwang.portfolio.focustimer.widget.FocusTimerWidget
-import com.jianwang.portfolio.focustimer.widget.WidgetStateHolder
 import java.util.Calendar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -66,6 +65,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
+            store.drainHistory(db.sessions())
             val counts = db.sessions().observeFocusCountToday(startOfDayMillis())
             val count = counts.first()
             val settings = settingsRepo.settings.first()
@@ -133,9 +133,11 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun commit(instant: TimerInstant) {
+    private fun commit(instant: TimerInstant, completed: FocusSession? = null) {
         tickJob?.cancel()
-        store.save(session.snapshot(instant))
+        val snapshot = session.snapshot(instant)
+        store.save(snapshot, completed)
+        SessionAlarm.reconcile(getApplication(), snapshot)
         _ui.value = _ui.value.copy(
             initialized = true,
             phase = session.phase,
@@ -157,7 +159,9 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         val completed = expired(instant)
         val settings = _ui.value.settings
         val phase = session.phase
+        val previous = session.snapshot(instant)
         val record = FocusSession(
+            sessionId = previous.id,
             phase = phase.name,
             plannedSeconds = session.totalSeconds,
             completedSeconds = session.totalSeconds - session.secondsLeft(instant),
@@ -169,11 +173,11 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
             autoStart = completed && settings.autoStartNext,
             recovering = recovering || !active
         )
-        commit(instant)
+        commit(instant, record)
         // The ticker has just been cancelled. Persist history in a sibling job.
-        viewModelScope.launch { db.sessions().insert(record) }
+        viewModelScope.launch { store.drainHistory(db.sessions()) }
         if (completed && !recovering) {
-            NotificationHelper.notifySessionEnd(getApplication(), phase)
+            SessionAlarm.deliver(getApplication(), previous)
             if (settings.hapticsEnabled) vibrate()
         }
     }
@@ -194,8 +198,6 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun publishWidget() {
-        val s = _ui.value
-        WidgetStateHolder.update(s.phase.name, s.remainingSeconds, s.isRunning, s.timeDisplay)
         viewModelScope.launch {
             FocusTimerWidget().updateAll(getApplication())
         }

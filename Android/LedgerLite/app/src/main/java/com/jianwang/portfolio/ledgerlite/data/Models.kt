@@ -22,5 +22,6 @@ data class Expense(
     val category: String,
     val note: String,
     val spentAt: Long,
-    val createdAt: Long
+    val createdAt: Long,
+    @androidx.room.ColumnInfo(defaultValue = "'USD'") val currency: String = "USD"
 )

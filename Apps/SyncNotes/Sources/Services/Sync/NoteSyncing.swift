@@ -41,22 +41,9 @@ enum AccountSyncStatus: Equatable {
     }
 }
 
-struct CloudNotePayload: Identifiable, Hashable, Sendable {
-    var id: UUID
-    var title: String
-    var body: String
-    var createdAt: Date
-    var updatedAt: Date
-    var isPinned: Bool
-    var revision: Int
-    var isDeleted: Bool
-    var recordName: String
-}
-
 protocol NoteSyncing: AnyObject, Sendable {
     var mode: SyncMode { get }
     func accountStatus() async -> AccountSyncStatus
-    func push(_ note: CloudNotePayload) async throws
-    func fetchChanges(since cursor: Date?) async throws -> [CloudNotePayload]
-    func delete(recordName: String) async throws
+    func push(_ note: CloudNotePayload) async throws -> CloudNotePayload
+    func fetchChanges() async throws -> [CloudNotePayload]
 }

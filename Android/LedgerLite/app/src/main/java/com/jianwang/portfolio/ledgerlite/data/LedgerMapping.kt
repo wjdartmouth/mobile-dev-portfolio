@@ -8,5 +8,6 @@ fun Expense.toLedgerLine() = LedgerLine(
     amountCents = amountCents,
     category = category,
     note = note,
-    spentAtMillis = spentAt
+    spentAtMillis = spentAt,
+    currency = currency
 )

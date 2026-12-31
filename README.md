@@ -47,7 +47,7 @@ This repo exists so a hiring manager can open it, run an app in under 15 minutes
 1. **Depth over quantity** — Five paired apps beat fifteen half-finished demos. Each app owns a clear pillar (widgets, maps/media, networking, structured data, sync).
 2. **Production patterns** — MVVM, protocol-backed services, offline-first where it matters, loading / empty / error UI, privacy strings, no hardcoded API secrets.
 3. **Parity with intent** — iOS and Android share product intent; implementations use platform-idiomatic APIs (SwiftData vs Room, WidgetKit vs Glance, CloudKit vs optional Firestore).
-4. **Honest limitations** — Signing, CloudKit containers, Firebase `google-services.json`, and what accessibility was not device-checked are documented instead of papered over.
+4. **Honest limitations** — Signing, CloudKit containers, Firebase client settings, and what accessibility was not device-checked are documented instead of papered over.
 5. **Continuous sophistication** — From Nov 2026 → Mar 2027 the weekly cadence hardens tests, CI, a11y, localization, and one additional sophisticated app (see [ROADMAP.md](ROADMAP.md)).
 
 ---
@@ -84,7 +84,7 @@ Per-app feature READMEs live next to the source (both platforms).
 | CSV / share sheet export | | | | ✅ | |
 | CloudKit sync layer | | | | | ✅ |
 | Accessibility + Dark Mode | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Unit tests (domain) | ✅ cycle + duration | ✅ save, search, pin, photo scale | ✅ Open-Meteo decode | ✅ filter, totals, CSV | ✅ last-write-wins |
+| Unit tests (domain) | ✅ elapsed time + recovery | ✅ save, search, pin, photo scale | ✅ decode + cache | ✅ USD/JPY, totals, CSV | ✅ last-write-wins |
 
 ### Android (Kotlin · Jetpack Compose · minSdk 26 · targetSdk 34)
 
@@ -101,7 +101,7 @@ Per-app feature READMEs live next to the source (both platforms).
 | CSV share via Intent | | | | ✅ | |
 | Optional Firestore sync | | | | | ✅ (off by default) |
 | Material 3 + contentDescriptions | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Unit tests (domain, JVM) | ✅ cycle + duration | ✅ save, search, pin | ✅ Open-Meteo decode | ✅ filter, totals, CSV | ✅ last-write-wins |
+| Unit tests (domain, JVM) | ✅ elapsed time + recovery | ✅ save, search, pin | ✅ decode + cache | ✅ USD/JPY, totals, CSV | ✅ last-write-wins |
 
 Cross-cutting details: [docs/architecture.md](docs/architecture.md). Final handoff status: [docs/readiness.md](docs/readiness.md).
 
@@ -128,7 +128,7 @@ App entry → ViewModels → Services (protocols) → Persistence / Network
 
 Interview angle: explain *why* Pulse Weather uses a file cache instead of SwiftData/Room, and *why* Sync Notes stays usable with cloud disabled.
 
-Domain rules that hiring loops like to probe now have direct tests on both platforms: Focus Timer’s phase cycle and duration formatting, Spot Journal’s save / search / pin rules (and the iOS photo longest-side fit), Pulse Weather’s Open-Meteo decoding and WMO copy, Ledger Lite’s filters / totals / category buckets / CSV, and Sync Notes’ revision-then-`updatedAt` merge. The two Spot Journal save rules are not the same: iOS requires a trimmed title, and Android accepts a title, a note, or a photo. Commands are in [docs/testing.md](docs/testing.md). Android CI runs `assembleDebug` and those unit tests for all five apps. iOS CI runs the five XCTest bundles on an unsigned simulator, plus separate Ledger Lite and Pulse Weather UI smoke schemes. This Linux checkout cannot run `xcodebuild`.
+Domain rules that hiring loops like to probe now have direct tests on both platforms: Focus Timer’s phase cycle and duration formatting, Spot Journal’s save / search / pin rules (and the iOS photo longest-side fit), Pulse Weather’s Open-Meteo decoding and WMO copy, Ledger Lite’s filters / totals / category buckets / CSV, and Sync Notes’ revision, `updatedAt` and mutation ID merge. The two Spot Journal save rules are not the same: iOS requires a trimmed title, and Android accepts a title, a note, or a photo. Commands are in [docs/testing.md](docs/testing.md). Android CI runs `assembleDebug` and those unit tests for all five apps. iOS CI runs the five XCTest bundles on an unsigned simulator, plus separate Ledger Lite and Pulse Weather UI smoke schemes. This Linux checkout cannot run `xcodebuild`.
 
 ---
 
@@ -266,7 +266,7 @@ The earlier `macos-15` screenshot job failed to compile Pulse Weather and Sync N
 | **App icons** | Each app has a committed icon: iOS 1024 pt default, dark, and tinted PNGs, plus Android adaptive foreground / background / monochrome mipmaps. They are original geometric marks (timer arc, map pin, sun and pulse, ledger, overlapping notes), not a trademark. |
 | **Widgets / Live Activities** | Need correct signing, App Groups, and (for Live Activities) capable hardware. |
 | **CloudKit (Sync Notes iOS)** | Requires Apple Developer Program + iCloud container. Local fallback is the default demo path. |
-| **Firebase (Sync Notes Android)** | Off by default. Enabling needs your own Firebase project + `google-services.json` (never commit secrets). |
+| **Firebase (Sync Notes Android)** | Off by default. See the [emulator setup and verified scope](docs/sync-notes-sync.md). |
 | **Screenshots** | Android PNGs are from AVD `portfolio_api34`. iOS PNGs for Focus Timer, Spot Journal, and Ledger Lite are the earlier iPhone 17 Pro Max / iOS 26.2 frames. Pulse Weather and Sync Notes iOS PNGs are from iPhone 27.2 / iOS 27.2 on macOS 26.6.2 with Xcode 27.2. The manual workflow `.github/workflows/ios-screenshots.yml` has not been run. No mockups. |
 | **Tests / CI** | Android unit tests and an `assembleDebug` matrix are on GitHub Actions, including Spot Journal. iOS XCTest for all five apps, plus the Ledger Lite and Pulse Weather UI smoke schemes, is on the same `macos-15` workflow (see [docs/testing.md](docs/testing.md)). The Focus Timer Android instrumentation test is in the project and was run on the emulator; it is not in CI. Domain-test actions still do not install those apps or the Focus Timer widget. Full signing and a device install still need a Team ID on a Mac. |
 

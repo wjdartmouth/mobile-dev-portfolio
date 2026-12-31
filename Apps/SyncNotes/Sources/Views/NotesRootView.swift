@@ -1,9 +1,11 @@
 import SwiftUI
 import SwiftData
+import Network
 
 struct NotesRootView: View {
     @Environment(NoteRepository.self) private var repository
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var listVM = NotesListViewModel()
     @State private var path = NavigationPath()
     @State private var selected: Note?
@@ -27,7 +29,7 @@ struct NotesRootView: View {
                             .swipeActions {
                                 Button(role: .destructive) {
                                     Task {
-                                        await repository.softDelete(note)
+                                        repository.softDelete(note)
                                         listVM.reload()
                                     }
                                 } label: {
@@ -36,7 +38,7 @@ struct NotesRootView: View {
                                 Button {
                                     note.isPinned.toggle()
                                     Task {
-                                        await repository.save(note)
+                                        repository.save(note)
                                         listVM.reload()
                                     }
                                 } label: {
@@ -63,7 +65,8 @@ struct NotesRootView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        let note = listVM.createNote()
+                        guard let note = repository.create() else { return }
+                        listVM.reload()
                         path.append(note.id)
                     } label: {
                         Image(systemName: "square.and.pencil")
@@ -81,10 +84,29 @@ struct NotesRootView: View {
                 }
             }
         }
+        .onChange(of: path.count) { _, _ in listVM.reload() }
+        .onChange(of: repository.lastSyncAt) { _, _ in listVM.reload() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await repository.syncNow(); listVM.reload() } }
+        }
+        .task {
+            let monitor = NWPathMonitor()
+            let updates = AsyncStream<Bool> { continuation in
+                monitor.pathUpdateHandler = { path in continuation.yield(path.status == .satisfied) }
+                monitor.start(queue: DispatchQueue(label: "notes.network"))
+                continuation.onTermination = { _ in monitor.cancel() }
+            }
+            var offline = false
+            for await online in updates {
+                if offline && online { await repository.syncNow(); listVM.reload() }
+                offline = !online
+            }
+        }
         .task {
             repository.attach(context: modelContext)
             listVM.attach(context: modelContext)
-            await repository.refreshAccountAndMode()
+            await repository.syncNow()
+            listVM.reload()
         }
     }
 

@@ -9,7 +9,7 @@ struct FocusLiveActivity: Widget {
                 Label(context.state.phase.displayName, systemImage: context.state.phase.systemImage)
                 Spacer()
                 if context.state.isRunning {
-                    Text(context.state.endDate, style: .timer)
+                    Text(timerInterval: context.state.endDate.addingTimeInterval(-Double(context.state.totalSeconds))...context.state.endDate, countsDown: true)
                         .monospacedDigit()
                         .font(.title2.weight(.semibold))
                 } else {
@@ -25,7 +25,7 @@ struct FocusLiveActivity: Widget {
                     Label(context.state.phase.displayName, systemImage: context.state.phase.systemImage)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(context.state.endDate, style: .timer)
+                    Text(timerInterval: context.state.endDate.addingTimeInterval(-Double(context.state.totalSeconds))...context.state.endDate, countsDown: true)
                         .monospacedDigit()
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -36,7 +36,7 @@ struct FocusLiveActivity: Widget {
             } compactLeading: {
                 Image(systemName: context.state.phase.systemImage)
             } compactTrailing: {
-                Text(context.state.endDate, style: .timer)
+                Text(timerInterval: context.state.endDate.addingTimeInterval(-Double(context.state.totalSeconds))...context.state.endDate, countsDown: true)
                     .monospacedDigit()
                     .frame(minWidth: 48)
             } minimal: {

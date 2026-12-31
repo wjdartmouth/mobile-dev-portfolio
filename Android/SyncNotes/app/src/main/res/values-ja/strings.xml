@@ -7,7 +7,7 @@
     <string name="cd_status">同期の状態 %1$s</string>
     <string name="mode_local">端末内のみ</string>
     <string name="mode_firestore">Firestore</string>
-    <string name="mode_explainer">Room は常に端末内へ保存します。Firestore 同期は任意で、google-services.json を追加するまで無効です。</string>
+    <string name="mode_explainer">Firestore を選択すると、この端末のメモをアカウントと同期します。</string>
     <string name="empty">まだメモがありません。</string>
     <string name="rev_line">リビジョン %1$d · %2$s</string>
     <string name="cd_unpin">ピンを外す</string>
@@ -29,4 +29,11 @@
     <string name="cd_cloud">クラウド同期</string>
     <string name="cd_local">端末内のみ</string>
     <string name="untitled">無題</string>
+    <string name="status_pending">同期待ち</string>
+    <string name="status_synced">同期済み</string>
+    <string name="save_failed">変更を保存できませんでした</string>
+    <string name="sign_in">ログイン</string>
+    <string name="email">メールアドレス</string>
+    <string name="password">パスワード</string>
+    <string name="sign_in_failed">ログインに失敗しました</string>
 </resources>

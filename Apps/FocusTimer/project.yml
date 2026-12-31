@@ -92,8 +92,8 @@ schemes:
   FocusTimer:
     build:
       targets:
-        FocusTimer: [run, profile, analyze, archive]
-        FocusTimerWidgets: [run, profile, analyze, archive]
+        FocusTimer: [run, test, profile, analyze, archive]
+        FocusTimerWidgets: [run, test, profile, analyze, archive]
         FocusTimerTests: [test]
     run:
       config: Debug

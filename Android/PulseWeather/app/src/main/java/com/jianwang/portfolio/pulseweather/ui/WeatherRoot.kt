@@ -69,7 +69,7 @@ fun WeatherRoot(vm: WeatherViewModel = viewModel()) {
     val query by vm.query.collectAsState()
     val results by vm.results.collectAsState()
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (it.values.any { g -> g }) vm.useDeviceLocation()
+        vm.useDeviceLocation()
     }
 
     Scaffold(
@@ -119,8 +119,12 @@ fun WeatherRoot(vm: WeatherViewModel = viewModel()) {
                     val loading = stringResource(R.string.cd_loading)
                     CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
                 }
-                is WeatherUi.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                is WeatherUi.Error -> Column(Modifier.fillMaxSize()) {
                     Text(state.message, color = MaterialTheme.colorScheme.error)
+                    androidx.compose.material3.TextButton(onClick = vm::refresh) {
+                        Text(stringResource(R.string.retry))
+                    }
+                    state.cached?.let { WeatherDashboard(it, state.useF) }
                 }
                 is WeatherUi.Ready -> WeatherDashboard(state.bundle, state.useF)
             }
@@ -151,7 +155,7 @@ private fun WeatherDashboard(bundle: WeatherBundle, useF: Boolean) {
                         stringResource(
                             R.string.wind_updated,
                             bundle.windspeed.toInt(),
-                            DateFormat.getTimeInstance(DateFormat.SHORT, Locale.getDefault()).format(Date(bundle.fetchedAt))
+                            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault()).format(Date(bundle.fetchedAt))
                         )
                     )
                 }
@@ -237,7 +241,7 @@ private fun HourlyChart(points: List<HourlyPoint>, useF: Boolean) {
 private fun formatHour(iso: String): String {
     val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US)
     val date = parser.parse(iso.take(16)) ?: return iso.takeLast(5)
-    return DateFormat.getTimeInstance(DateFormat.SHORT, Locale.getDefault()).format(date)
+    return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.getDefault()).format(date)
 }
 
 private fun formatDay(iso: String): String {

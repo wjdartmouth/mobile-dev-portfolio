@@ -28,13 +28,20 @@ interface NoteDao {
     suspend fun all(): List<NoteEntity>
 }
 
-@Database(entities = [NoteEntity::class], version = 1, exportSchema = false)
+@Database(entities = [NoteEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun notes(): NoteDao
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(ctx: Context): AppDatabase = INSTANCE ?: synchronized(this) {
-            INSTANCE ?: Room.databaseBuilder(ctx, AppDatabase::class.java, "sync_notes.db").build().also { INSTANCE = it }
+            INSTANCE ?: Room.databaseBuilder(ctx, AppDatabase::class.java, "sync_notes.db")
+                .addMigrations(object : androidx.room.migration.Migration(1, 2) {
+                    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("ALTER TABLE notes ADD COLUMN pending INTEGER NOT NULL DEFAULT 1")
+                        db.execSQL("ALTER TABLE notes ADD COLUMN mutationId TEXT NOT NULL DEFAULT ''")
+                        db.execSQL("UPDATE notes SET mutationId = lower(hex(randomblob(16)))")
+                    }
+                }).build().also { INSTANCE = it }
         }
     }
 }

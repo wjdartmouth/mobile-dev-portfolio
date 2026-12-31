@@ -19,6 +19,11 @@ struct ExpenseFormView: View {
                     TextField("Title", text: $viewModel.title)
                         .textInputAutocapitalization(.sentences)
                         .accessibilityLabel("Expense title")
+                    Picker("Currency", selection: $viewModel.currency) {
+                        if viewModel.currency.isEmpty { Text("Choose currency").tag("") }
+                        Text("USD").tag("USD")
+                        Text("JPY").tag("JPY")
+                    }
                     TextField("Amount", text: $viewModel.amountText)
                         .keyboardType(.decimalPad)
                         .accessibilityLabel("Amount")
