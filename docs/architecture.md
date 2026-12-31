@@ -5,7 +5,7 @@ Hiring context and timeline: [../ROADMAP.md](../ROADMAP.md).
 
 ## Shared patterns (iOS)
 
-All five iOS apps follow the same shape:
+Typical iOS layout, with folders varying by app
 
 ```
 Sources/
@@ -24,10 +24,9 @@ Widget extensions (Focus Timer) live under `Widgets/` with a shared App Group–
 
 ```
 app/src/main/java/.../
-  ui/            # Compose screens, theme
-  viewmodel/     # ViewModel + UI state
+  ui/            # Compose screens, theme and view models
   data/          # Room, DataStore, repositories
-  network/       # API clients (where needed)
+  domain/        # pure policies and data types
   widget/        # Glance (Focus Timer)
 ```
 
@@ -44,7 +43,7 @@ Each Android app is a **standalone Gradle project** (not a single multi-module m
 
 | App | iOS store | Android store | Why |
 |-----|-----------|---------------|-----|
-| Focus Timer | SwiftData + settings | Room + DataStore | Sessions queryable; settings are simple keys |
+| Focus Timer | SwiftData + settings | Room history, DataStore settings and SharedPreferences checkpoints | Sessions queryable; settings are simple keys |
 | Spot Journal | SwiftData | Room | Photos metadata + coordinates + notes |
 | Pulse Weather | File cache (JSON) + memory | File / memory cache | Ephemeral forecast; no need for full DB |
 | Ledger Lite | SwiftData | Room | Relational expenses + categories |
@@ -53,8 +52,8 @@ Each Android app is a **standalone Gradle project** (not a single multi-module m
 ## Sync strategies
 
 - **Local-first:** Sync Notes always works offline; cloud is an optional mirror.
-- **Conflict policy:** Document and implement explicitly (default narrative: last-write-wins with updatedAt; field-merge as stretch goal — see ROADMAP Phase 2).
-- **Interview stance:** Defend CloudKit (Apple ecosystem, silent push) vs Firestore (cross-platform, security rules) for a Japan product context.
+- **Conflict policy:** Compare revision, update time and mutation ID in order. A winning deletion remains as a tombstone.
+- CloudKit uses an Apple private database. The Android Firestore option requires authentication and account-scoped rules. These independent providers do not exchange notes.
 
 ## Testing mindset (interview talking point)
 
@@ -67,16 +66,16 @@ The rules unit tests actually call are pure and free of SwiftData, Room, and vie
 | `FocusCyclePolicy` / `TimerMath` | Next phase after focus or break, minute-to-second durations, duration copy |
 | `OpenMeteoDecoding` | Forecast and geocoding JSON, including missing optional fields |
 | `LedgerAnalytics` / `LedgerCSV` | Date or category filters, search, totals, category buckets, CSV text |
-| `NoteConflictPolicy` | Last-write-wins by revision, then `updatedAt` (deletion does not outrank that order) |
+| `NoteConflictPolicy` | Last-write-wins by revision, then `updatedAt`, then mutation ID |
 | Spot Journal save / search / pin rules | Platform-specific save rules, search matching, and pin coordinates |
 
-View models and repositories call those types instead of keeping a second copy of the rule. XCTest targets are logic tests (no host app, so Focus Timer’s widget extension is not required to run them). Android tests are local JVM tests. Commands: [testing.md](testing.md).
+View models and repositories call those types instead of keeping a second copy of the rule. XCTest targets are logic tests (no host app, so Focus Timer’s widget extension is not required to run them). Separate UI suites cover simulator and emulator interactions. Android also has JVM tests. Commands: [testing.md](testing.md).
 
 ## Copy and locale
 
 User-visible strings live in `Localizable.xcstrings` (and `InfoPlist.xcstrings` for permission and display names) on iOS, and in `res/values/strings.xml` (English default) plus `res/values-ja/strings.xml` on Android. XcodeGen 2.42+ puts `.xcstrings` on the resources build phase. Each Android app sets `resourceConfigurations` to `en` and `ja` and ships `xml/locales_config.xml`.
 
-Dates and numbers that the UI already shows use the device locale (`DateFormatter` / `formatted`, `DateFormat`, `NumberFormat`). iOS money uses the device currency. Android ledger amounts stay USD cents and only the presentation pattern follows the locale. CSV text and the timer’s `1:05` / `1h 01m` tokens stay stable so the domain tests keep their assertions. Weather condition *words* are localized in the UI; the Android `weatherLabel()` function stays English because the unit test calls it.
+Dates and numbers that the UI already shows use the device locale (`DateFormatter` / `formatted`, `DateFormat`, `NumberFormat`). Ledger Lite stores the currency with each new amount and keeps USD cents and JPY units separate on both platforms. CSV text and the timer’s `1:05` / `1h 01m` tokens stay stable so the domain tests keep their assertions. Weather condition *words* are localized in the UI; the Android `weatherLabel()` function stays English because the unit test calls it.
 
 The complete Sync Notes conflict policy and cloud enablement guide is [sync-notes-sync.md](sync-notes-sync.md).
 

@@ -1,82 +1,31 @@
-# Portfolio readiness and evidence index
+# Portfolio evidence and open checks
 
-This index is the handoff checklist for an interview-ready portfolio. It
-separates repository evidence from work that still requires a Mac, a simulator,
-a physical device, or a developer-owned cloud project.
+[English](../README.md) · [日本語](../README.ja.md) · [Quick start](run.md) · [Interview guide](interview-qa.md) · [Change history](../CHANGELOG.md)
 
-**Target handoff:** 31 January 2027  
-**Index last reviewed:** 29 December 2026  
-**Current main:** 8aac7707a6eb71f4f4767df6914d9a4f6baffe21
+## What a reviewer can reproduce
 
-## Evidence status
+| Area | Evidence | Limit |
+| --- | --- | --- |
+| Android | [Seven checks on `d3df4ff`](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52957320999) include five Debug builds and JVM suites, one API 34 job for the five connected flows, and an isolated Firebase rules job. | Activity recreation retains the process. [Focus Timer](demos/README.md#focus-timer) separately demonstrates process death. |
+| iOS | [Ten schemes on the same revision](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52957320996) cover five logic suites and five UI suites with unsigned simulator builds. CI checks for the embedded Focus Timer widget. | Widget installation, app groups, Live Activities and signed capabilities still need hardware. |
+| First launch | [Setup and timings](run.md) include a fresh Android clone and two CI launches under 15 minutes on prepared environments. | Tool installation and first dependency downloads can take longer. |
+| Recovery | [Captioned examples](demos/README.md) include a real process restart, a simulated server with two Room stores and a weather service that fails once. [Timer case study](timer-case-study.ja.md) covers clock changes. | The [provider checklist](sync-notes-sync.md) separates rule testing from signed CloudKit and installed Firestore clients. |
+| Visual review | [Android Japanese light and dark gallery](screenshots/README.md) links to English and iOS captures. | Existing [iOS frames](ios-screenshot-evidence.md) come from different runs. A single release-candidate manifest is still open. |
+| Accessibility | [Findings and follow-up](accessibility.md) cover localized control names, Android target sizes, scaled text and iOS audits. | The TalkBack probe was inconclusive. Check speech, focus order, remaining clipping and contrast manually. |
+| Performance | [Raw samples and trace notes](performance.md) document a paired timer interaction and two scrolling scenarios. [Thumbnail tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) check decoded size. | Shared virtual devices limit comparisons. Measure CPU, peak memory and frame deadlines on dedicated hardware. |
+| Interview | [18 questions](interview-qa.md), [presentation cues](walkthrough.md) and bilingual transcripts link back to the code. | The timing check uses estimated speaking rates. A presenter should adjust pauses and examples for the role. |
 
-| Area | Verified evidence | Status | Remaining proof |
-| --- | --- | --- | --- |
-| Android build and unit tests | Android CI matrix runs assembleDebug and testDebugUnitTest for all five apps | ✅ Repository/CI verified | Optional signed release build |
-| iOS build and domain tests | iOS CI runs on macos-15 with generated projects and simulator XCTest | ✅ Repository/CI verified | Team ID and physical-device signing |
-| iOS UI smoke | Ledger Lite and Pulse Weather UI schemes are in iOS CI | ✅ CI configuration verified | Broader UI smoke coverage |
-| iOS screenshots | Committed frames exist for all five apps. Focus Timer, Spot Journal, and Ledger Lite are the earlier `macos-15` frames. Pulse Weather and Sync Notes are iPhone 27.2 / iOS 27.2 frames from macOS 26.6.2 with Xcode 27.2. Manual workflow and provenance manifest exist | ⚠️ Workflow not run | Successful five-app artifact and manifest from the manual workflow |
-| Android screenshots | Committed AVD frames for English, Japanese, and selected font scale | ✅ Artifact committed | Optional dark-mode/device variants |
-| Accessibility | Code labels, scalable text, target-size checklist, Android font-scale notes | ⚠️ Partial device evidence | VoiceOver, Dynamic Type, and TalkBack gesture pass |
-| Offline and sync | Pulse Weather cache/error path and Sync Notes local-first/conflict docs/tests | ✅ Design and domain evidence | Reproducible two-device sync walkthrough |
-| Performance | Repeatable scenarios and instrumentation protocol in docs/performance.md | ⚠️ Protocol only | Observed Instruments/Macrobenchmark results |
-| Interview Q&A | 18 app-specific questions with Japanese summaries | ✅ Repository evidence | Rehearsal and any role-specific additions |
-| Security hygiene | No production credentials; optional cloud setup is documented | ✅ Repository policy | Final history/ignore audit |
-| Final packaging | This index and roadmap | ⚠️ In progress | Release notes, verified dates, final screenshot links |
+The build links above pin a passing Phase 2 baseline. See [Phase 3 checks](https://github.com/wjdartmouth/mobile-dev-portfolio/pull/15/checks) for the proposed changes, including the new Spot Journal decoder.
 
-A check marked “repository/CI verified” does not imply physical-device,
-signed-build, accessibility, performance, or cloud-provider verification.
+## Credentials and personal data
 
-## Required January closeout
+The [ignore rules](../.gitignore) cover service configuration, local environments, keystores, Apple signing material and generated recordings. The Phase 3 review checked representative paths with `git check-ignore` and searched tracked filenames and text for signing files, private-key headers and common cloud and GitHub token formats. No matches were found. This check covers the reviewed tree only. It cannot establish that older commits or arbitrary binary data are free of secrets.
 
-Complete these in order and record the exact commit and date for each:
+Demo fixtures use synthetic records and local services. Keep account data and real personal photos out of screenshots and recordings. Follow the [Sync Notes setup](sync-notes-sync.md) for optional provider tests. The default build needs no service account.
 
-1. Run the manual iOS Screenshots workflow from the release candidate commit.
-   Download the evidence artifact and confirm every app row in manifest.md is
-   status=ok before linking it.
-2. Run the iOS accessibility pass: VoiceOver, Dynamic Type, primary flows,
-   charts, map, editor, and timer. Record device, OS, build, and exceptions.
-3. Run the Android TalkBack gesture pass and a large-font/display-size pass.
-   Keep the existing honest limitations if a surface cannot be tested.
-4. Execute at least one iOS and one Android scenario from docs/performance.md.
-   Record sample size, median, P95 where meaningful, device/OS, build, and
-   sanitized trace notes. Do not fill the table with estimates.
-5. Rehearse the two-device Sync Notes flow in local mode first. Enable
-   CloudKit or Firestore only in a developer-owned project if needed; never
-   commit configuration or change production data.
-6. Update README, per-app READMEs, and this index with last-verified dates.
-7. Add short release notes per app and create the final readiness checklist
-   entry for the release candidate. Tagging is optional until the evidence is
-   complete.
+## Release candidate
 
-## Release-candidate packet
-
-The final packet should contain:
-
-- the release-candidate commit SHA;
-- successful Android and iOS CI URLs;
-- the iOS screenshot workflow URL and downloaded manifest;
-- the accessibility verification date and device matrix;
-- the performance result table and reproduction steps;
-- the Sync Notes walkthrough and its local/cloud boundary;
-- links to docs/interview-qa.md and the per-app READMEs;
-- a short list of known limitations.
-
-Do not add TestFlight, Play track, App Store, production Firebase, or CloudKit
-data to this public packet. The portfolio can be interview-ready without
-publishing or deploying an app.
-
-## Interview handoff summary
-
-The intended 45-minute walkthrough is:
-
-1. Product map: five paired apps and the capability matrix.
-2. One deep dive: Pulse Weather networking/cache or Sync Notes conflict policy.
-3. One platform contrast: SwiftData/CloudKit versus Room/Firestore.
-4. Evidence tour: CI, screenshot manifest, accessibility notes, and performance
-   results.
-5. Trade-offs and limitations: signing, cloud enablement, widgets, and device
-   verification.
-
-This index is complete only when each open “remaining proof” item is either
-completed with evidence or explicitly deferred with a reason.
+1. Freeze a commit and link both CI runs. Run the [manual iOS screenshot workflow](ios-screenshot-evidence.md) on that SHA, inspect all five manifest entries and refresh any changed Android frames.
+2. On signed hardware test the camera, location and notification permission paths, widget installation, app groups and Live Activities. Repeat the [screen-reader walkthrough](accessibility.md#manual-walkthrough-and-remaining-checks).
+3. With isolated accounts, repeat the two-client conflict, deletion, reconnect and account switch cases. Confirm that another account cannot see the first account's notes.
+4. Record the release SHA, dates, device matrix, open findings and short release notes per app. Keep private cloud data and distribution credentials out of the packet.

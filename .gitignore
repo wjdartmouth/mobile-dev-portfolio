@@ -12,7 +12,11 @@ xcuserdata/
 
 # XcodeGen
 # Keep project.yml; ignore generated projects if regenerating locally
-# *.xcodeproj/  # committed only if generated — we ship yml only
+*.xcodeproj/
+*.xcresult/
+*.xcarchive/
+*.trace/
+*.perfetto-trace
 
 # macOS
 .DS_Store
@@ -50,3 +54,16 @@ google-services.json
 .DS_Store
 .java.env
 .kotlin/
+
+# Local service configuration, signing and development environments
+.env
+.env.*
+!.env.example
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*.mobileprovision
+*.p8
+*.p12
+*.pem
+*.key
+__pycache__/

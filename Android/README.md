@@ -32,13 +32,13 @@ Part of a mid-level Japan hiring portfolio — readiness target **March 2027**. 
 
 CI: GitHub Actions [`.github/workflows/android.yml`](../.github/workflows/android.yml) runs `assembleDebug` and `testDebugUnitTest` for every app. Domain unit tests cover all five apps, including Spot Journal. Commands: [docs/testing.md](../docs/testing.md).
 
-English strings are `res/values/strings.xml`. Japanese is `res/values-ja/strings.xml`. Each app limits packaged locales to `en` and `ja` and lists them in `xml/locales_config.xml`. Icons are adaptive mipmaps (background, foreground, monochrome) plus legacy launcher PNGs. Pulse Weather schedules a WorkManager refresh with retry. Focus Timer has one instrumentation smoke test that is not in CI. Compose UI tests and Sync Notes WorkManager hooks are still open: [ROADMAP.md](../ROADMAP.md). Accessibility notes: [docs/accessibility.md](../docs/accessibility.md).
+English strings are `res/values/strings.xml`. Japanese is `res/values-ja/strings.xml`. Each app limits packaged locales to `en` and `ja` and lists them in `xml/locales_config.xml`. Icons are adaptive mipmaps (background, foreground, monochrome) plus legacy launcher PNGs. Pulse Weather schedules a WorkManager refresh with retry. A separate emulator CI job runs Compose UI tests for all five apps. Sync Notes uses explicit and lifecycle sync triggers. Accessibility notes: [docs/accessibility.md](../docs/accessibility.md).
 
 ## Requirements
 
-- JDK **17+**
-- Android SDK **34** / build-tools 34
-- Android Studio **Hedgehog** or newer recommended
+- JDK **17**
+- Android SDK **34** / build-tools 34.0.0
+- Android Studio with Android Gradle Plugin 8.5.2 support
 - minSdk **26** (Android 8.0)
 
 ## Build one app
