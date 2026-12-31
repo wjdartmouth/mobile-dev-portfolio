@@ -113,9 +113,13 @@ struct NotesRootView: View {
 
     private var accountBanner: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(repository.accountStatus.title, systemImage: repository.accountStatus.systemImage)
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: repository.accountStatus.systemImage)
+                    .accessibilityHidden(true)
+                Text(repository.accountStatus.title)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.subheadline.weight(.semibold))
             Text(modeCopy)
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)

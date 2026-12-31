@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotosUI
 import SwiftData
 
@@ -6,6 +7,8 @@ struct EntryEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: EntryEditorViewModel
+    @FocusState private var titleFocused: Bool
+    @State private var triedSaving = false
 
     init(locationService: LocationService, entry: JournalEntry?) {
         _viewModel = State(initialValue: EntryEditorViewModel(entry: entry, locationService: locationService))
@@ -17,7 +20,13 @@ struct EntryEditorView: View {
                 photoSection
                 Section("Details") {
                     TextField("Title", text: $viewModel.title)
+                        .focused($titleFocused)
                         .accessibilityLabel("Entry title")
+                    if triedSaving && !viewModel.canSave {
+                        Text("Title is required.")
+                            .foregroundStyle(.primary)
+                            .font(.footnote.bold())
+                    }
                     TextField("Short note", text: $viewModel.note, axis: .vertical)
                         .lineLimit(3...8)
                 }
@@ -36,6 +45,12 @@ struct EntryEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        triedSaving = true
+                        guard viewModel.canSave else {
+                            titleFocused = true
+                            UIAccessibility.post(notification: .announcement, argument: String(localized: "Title is required."))
+                            return
+                        }
                         do {
                             try viewModel.save(into: modelContext)
                             dismiss()
@@ -43,7 +58,7 @@ struct EntryEditorView: View {
                             viewModel.errorMessage = error.localizedDescription
                         }
                     }
-                    .disabled(!viewModel.canSave || viewModel.isSaving)
+                    .disabled(viewModel.isSaving)
                 }
             }
             .sheet(isPresented: $viewModel.showCamera) {
@@ -71,8 +86,10 @@ struct EntryEditorView: View {
                 Button("Remove photo", role: .destructive, action: viewModel.clearPhoto)
             }
             PhotosPicker(selection: $viewModel.selectedItem, matching: .images) {
-                Label("Choose from Library", systemImage: "photo.on.rectangle")
+                Label("Library", systemImage: "photo.on.rectangle")
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .accessibilityLabel("Choose from Library")
             Button {
                 viewModel.showCamera = true
             } label: {

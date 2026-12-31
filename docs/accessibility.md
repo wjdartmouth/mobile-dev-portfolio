@@ -25,6 +25,18 @@ The regression suites exercise accessibility labels and actions on synthetic dat
 
 The [Xcode 16.4 audit jobs](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52945986845) used iPhone 17 Pro Max simulators on iOS 26.2. The first pass identified clipping in the Sync Notes empty state and status, Pulse Weather error text, and Ledger Lite search and category controls. The follow-up makes the empty and error states scrollable, shortens search prompts, uses an inline category list, and changes the contrast of the retry and expense actions. The forced local mode also stops announcing an iCloud check. Focus Timer uses primary text for the pause state and daily count after contrast warnings. Review any remaining system toolbar and form label findings with VoiceOver before signing off.
 
+[Retest of the five UI schemes on `bc3bd7f`](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52949625527) passed all flow assertions including the bundled photo and denied-location case. The audit results were mixed.
+
+| App | Observed after the first fixes | Open checks |
+| --- | --- | --- |
+| Focus Timer | No findings logged for the two launch configurations. | Listen during countdown and completion. |
+| Pulse Weather | Error copy and retry contrast findings cleared. | Search field clipping flagged in English and Japanese. |
+| Sync Notes | Empty state text and iCloud check findings cleared. | Search, Japanese local status, metadata contrast and Dynamic Type. |
+| Ledger Lite | The audit no longer identified Food or the search prompt by name. | Toolbar scaling, contrast and an unidentified clipped element. |
+| Spot Journal | Photo persisted after denied location. | Disabled Save contrast, library and search text clipping, Japanese empty state and toolbar scaling. |
+
+The subsequent changes let users activate Save with an empty title and get focused validation feedback, shorten the photo action, wrap the empty state and lay out local status separately from its icon. Check the latest `AUDIT` lines for those controls. Automated findings are advisory because UIKit elements can report clipping even for short prompts. Verify visually and with speech before closing any open check.
+
 On a disposable emulator with TalkBack installed, the Android script also runs a separate focus probe. It attempts three right swipes and one left swipe in each foreground app while touch exploration is active. The probe records focus labels only for the matching package. Empty results, an absent service or a system dialog mean that navigation remains unverified.
 
 ## Manual walkthrough and remaining checks

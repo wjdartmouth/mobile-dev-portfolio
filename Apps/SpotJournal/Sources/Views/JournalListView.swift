@@ -12,11 +12,22 @@ struct JournalListView: View {
         NavigationStack {
             Group {
                 if viewModel.entries.isEmpty {
-                    ContentUnavailableView(
-                        "No spots yet",
-                        systemImage: "mappin.and.ellipse",
-                        description: Text("Capture a photo, a short note, and pin it on the map.")
-                    )
+                    ScrollView {
+                        VStack(spacing: 14) {
+                            Image(systemName: "mappin.and.ellipse")
+                                .font(.largeTitle)
+                                .accessibilityHidden(true)
+                            Text("No spots yet")
+                                .font(.title2.bold())
+                                .accessibilityAddTraits(.isHeader)
+                            Text("Capture a photo, a short note, and pin it on the map.")
+                        }
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                    }
+                    .defaultScrollAnchor(.center)
                 } else {
                     List {
                         ForEach(viewModel.entries, id: \.id) { entry in
