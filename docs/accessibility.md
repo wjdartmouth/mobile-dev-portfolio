@@ -1,10 +1,49 @@
-# Accessibility
+# Accessibility verification
 
-Checklist for the five portfolio apps on iOS and Android. The same pass that added this file also changed the apps. A checklist with no code behind it would not be useful in an interview.
+## Phase 2 scope
 
-## What was actually run (5 Dec 2026)
+The regression suites exercise accessibility labels and actions on synthetic data. They cannot verify speech, gesture navigation or how comfortable a screen is to read. The following checks are repeatable from the [test instructions](testing.md).
 
-This environment is a Linux cloud VM. It cannot run Xcode, an iOS simulator, VoiceOver, or Dynamic Type.
+| Platform | Automated checks | Limits |
+| --- | --- | --- |
+| iOS | Each UI scheme launches with English and Japanese. The second launch requests dark appearance and the largest accessibility category. XCTest checks the primary action and the title field in each editor. | The audit reports contrast, hit regions, descriptions, clipping, Dynamic Type and traits in the job log under `AUDIT`. Findings need review. Missing required controls and audit execution errors fail the test. |
+| Android | The disposable API 34 emulator changes from English, light and default density at 1.0 font scale to Japanese, dark and 480 dpi at 2.0. UI Automator checks the localized name and smaller dimension of each app's primary action against 48 dp with pixel rounding tolerance. | The bounds are those exposed to accessibility services. The script can scroll to reveal an action. It cannot verify contrast or speech. The five connected flows run separately with the default configuration. |
+
+## Device results on 31 December 2026
+
+[Android job on revision `434763d`](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52945986781/job/163923569061) used a Pixel 6 AVD, Google APIs x86_64, Android 14 and Debug builds. All five connected flows passed. Each target below appeared with its expected localized name. The smaller visible dimension was the same in both configurations.
+
+| App | English, light, 1.0, 420 dpi | Japanese, dark, 2.0, 480 dpi | Minimum |
+| --- | --- | --- | ---: |
+| Focus Timer | Start | 開始 | 72 dp |
+| Ledger Lite | Add expense | 支出を追加 | 56 dp |
+| Pulse Weather | Refresh | 更新 | 48 dp |
+| Spot Journal | New entry | 新しい記録 | 56 dp |
+| Sync Notes | New note | 新しいメモ | 56 dp |
+
+### iOS audit review
+
+The [Xcode 16.4 audit jobs](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52945986845) used iPhone 17 Pro Max simulators on iOS 26.2. The first pass identified clipping in the Sync Notes empty state and status, Pulse Weather error text, and Ledger Lite search and category controls. The follow-up makes the empty and error states scrollable, shortens search prompts, uses an inline category list, and changes the contrast of the retry and expense actions. The forced local mode also stops announcing an iCloud check. Focus Timer uses primary text for the pause state and daily count after contrast warnings. Review any remaining system toolbar and form label findings with VoiceOver before signing off.
+
+On a disposable emulator with TalkBack installed, the Android script also runs a separate focus probe. It attempts three right swipes and one left swipe in each foreground app while touch exploration is active. The probe records focus labels only for the matching package. Empty results, an absent service or a system dialog mean that navigation remains unverified.
+
+## Manual walkthrough and remaining checks
+
+**Unverified on both platforms** — VoiceOver and TalkBack gestures and speech, visual focus order, external keyboard or switch access, physical-device contrast and precise hit areas. The automated configurations pair English with light and Japanese with dark. Repeat each language in both appearances and at both standard and maximum text sizes. Also change Android display size independently. All combinations outside recorded runs remain open.
+
+Use a clean install and sample content. Record the app commit, model, OS, language, text size, density, appearance and screen-reader version. Swipe right through the actions, swipe left back to the starting point, then double-tap the focused action. Use two-finger scrolling on Android and three-finger scrolling on iOS. Record the first incorrect utterance or unreachable control, fix it and repeat the same steps.
+
+| Flow | Implemented behavior | Verify by hand |
+| --- | --- | --- |
+| Focus Timer | Scrollable timer on short screens, bounded digits, named controls and remaining time. The iOS history chart lists dates and minutes. Android bars have daily counts. | Start and pause. Listen for a meaningful time on focus, no repeated interruptions while reading other controls and a clear transition at completion. Reopen history. Check the widget and Live Activity on signed devices. |
+| Ledger Lite | Category totals are exposed in the Android chart description and in iOS rows. Android totals and expenses scroll together. iOS filter chips have a 44 pt minimum. | Filter a list with USD and JPY, compare chart and rows within each currency, enter an invalid amount, correct it and save. Check edit and delete focus separately. |
+| Spot Journal | iOS has a list of pins in the map toolbar. Android has rows below the map. The Android editor scrolls through stacked photo actions. | Open a pin from the list without touching the map. Deny permission, read the error, save without coordinates and reopen the photo. Check the real camera and photo picker. |
+| Pulse Weather | Android exposes refresh errors as polite live regions. iOS keeps retry clear of the empty state. | Search for a city, go offline, check cache age, units and forecast labels and retry. Confirm focus stays near the error until success. |
+| Sync Notes | The Android editor scrolls. iOS note titles wrap and timestamps use secondary text. | Create, pin, edit and reopen a local note. Confirm save, pending state, sync recovery and delete actions are distinct. |
+
+Check custom controls at 44 × 44 pt on iOS and 48 × 48 dp on Android. Test adjacent hit areas near the edges. Inspect light and dark contrast including errors and disabled actions. Screenshots alone cannot confirm speech or focus.
+
+## Historical checks on 5 December 2026
 
 ### Android emulator
 
@@ -36,41 +75,3 @@ English and Japanese screenshots are in [`docs/screenshots/`](screenshots/). App
 | Sync Notes | Local only, Sync status Local only, Sync now, New note |
 
 The map tab was not opened, so the Leaflet WebView was not dumped again.
-
-### iOS
-
-No VoiceOver run. No Dynamic Type run. Launch screenshots, not accessibility passes, exist for Focus Timer, Spot Journal, and Ledger Lite on an iPhone 17 Pro Max, iOS 26.2 (UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`), Xcode 16.4, `macos-15`, from [run 47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132). Pulse Weather and Sync Notes were not captured. The later green test run [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) did not take screenshots. The manual workflow `.github/workflows/ios-screenshots.yml` has not been run.
-
-## Checklist
-
-| Check | What “done” means |
-|-------|-------------------|
-| VoiceOver / TalkBack labels | Icon-only controls have a name. A row that is one action is one element, not a pile of unlabeled pieces. |
-| Traits | Buttons stay buttons. The selected filter exposes selected. The live timer is marked as updating. Section titles that are plain text are headings on Android. |
-| Dynamic Type / font scale | Body copy uses text styles (`.body`, `.headline`, Material `typography`). Display numbers use `@ScaledMetric` or `sp` / `displayLarge`, with `minimumScaleFactor` or `maxLines = 1` so they shrink instead of clipping. |
-| Content descriptions | Charts and maps have one description. Decorative glyphs are hidden when the text next to them already says the same thing. |
-| Contrast | Primary reading text uses the system or Material `onSurface` color, which tracks light and dark. Icon artwork uses white glyphs on the darker end of each brand gradient. Measured contrast of white on that darker color: Focus Timer 14.2:1, Spot Journal 10.3:1, Pulse Weather 9.2:1, Ledger Lite 16.7:1, Sync Notes 12.2:1. |
-| Hit targets | Custom controls aim for 44×44 pt on iOS and 48×48 dp on Android. System toolbar and Material icon buttons already sit on that grid. |
-
-## What changed in the apps
-
-| App | iOS | Android |
-|-----|-----|---------|
-| Focus Timer | Phase, remaining time, and the three controls are labeled. The countdown uses `@ScaledMetric` and is an updating element. The history chart is one element. | Tabs, controls, chart columns, and sliders have descriptions. The clock uses `displayLarge` (`sp`). The history row can grow past 120 dp. The Glance widget has one content description. |
-| Spot Journal | New-entry and map pins are labeled. Pin art is at least 44 pt. The photo in the editor is labeled. | List, map, gallery, camera, delete, and location controls have descriptions. Map rows are at least 48 dp tall. |
-| Pulse Weather | Temperature uses `@ScaledMetric`. Hourly cells combine into one element. The chart is one element. Wind and humidity numbers follow the locale. | Search, refresh, location, and the unit toggle are described. Forecast rows are at least 48 dp. The hourly chart is one element. |
-| Ledger Lite | Export, add, total, and each expense row are labeled. Category chips are at least 44 pt tall. The donut is one element. | Export, add, total, delete, and the donut are described. Category chips use the localized name. |
-| Sync Notes | Sync, new note, pin, and the account banner are labeled. Empty titles read as “Untitled” / 「無題」. | Sync, add, pin, delete, and the mode icon are described. Status text has an explicit description. |
-
-## Honest gaps
-
-- **No real device.** Nothing here was a phone in a hand. VoiceOver was not run. Dynamic Type was not run. TalkBack was only switched on long enough to see the service bind and a permission dialog; there was no screen-by-screen pass and no check of what it spoke.
-- **Font scale 1.3 is the standard slider maximum, not “largest display size.”** A scale of 2.0 and a density change were not tried.
-- **Widgets and Live Activities are not in CI.** Focus Timer’s iOS test action does not build the widget extension. The home-screen widget uses `@ScaledMetric` for the clock, but Lock Screen families are system-sized and were not exercised. The Android Glance widget uses `sp` (it scales) and a single content description; TalkBack on a launcher was not run.
-- **Charts are summaries.** VoiceOver / TalkBack get one description for a chart, not a bar or a point. Focus Timer on Android is the exception: each recent-day column has its own description.
-- **Spot Journal’s map is a WebView** (Leaflet). TalkBack sees one node for the map (`OpenStreetMap with N pins`). Markers inside the page are not separate accessibility nodes. The list under the map is.
-- **Editor fields.** Android note and body fields use `minLines` (4 and 6) instead of a fixed `120.dp` / `240.dp` height, so the field can grow with the font. The iOS photo still has a max height. Very large Dynamic Type on iOS was not run.
-- **Timer ring and weather symbol** are drawn, not text. The number next to them scales. The ring diameter stays 260 pt / 260 dp, so an extremely large clock shrinks via `minimumScaleFactor` / `maxLines` rather than pushing the controls off screen. That tradeoff was not checked on a device.
-- **CSV stays English.** Ledger headers and the word used for a missing category inside the file are the stable export, not UI copy. Domain tests lock that text.
-- **Duration tokens stay numeric** (`1:05`, `1h 01m`, `%02d:%02d`). Those strings are asserted by the timer tests. The labels around them are localized.
-- **Currency is not one model.** iOS formats with the device currency (major units, no stored code). Android stores USD cents and formats **USD** with the device locale’s symbol placement and separators, so ¥ is not applied to a cent value. English (United States) still shows `$48.50`.

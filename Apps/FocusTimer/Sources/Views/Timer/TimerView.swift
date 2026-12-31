@@ -77,7 +77,7 @@ struct TimerView: View {
                     .accessibilityAddTraits(.updatesFrequently)
                 Text(viewModel.isRunning ? "Running" : "Paused")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
             }
         }
         .frame(width: 260, height: 260)
@@ -129,7 +129,7 @@ struct TimerView: View {
                 .foregroundStyle(.green)
             Text(String(format: String(localized: "%lld focus sessions today"), locale: .current, viewModel.completedFocusCount))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
         }
         .accessibilityElement(children: .combine)
     }

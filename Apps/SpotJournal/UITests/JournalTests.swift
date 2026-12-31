@@ -17,6 +17,7 @@ final class JournalTests: XCTestCase {
         if !locate.isHittable { app.swipeUp() }
         locate.tap()
         let error = app.staticTexts["Location access is denied. Enable it in Settings."]
+        if !error.waitForExistence(timeout: 2) { app.swipeUp() }
         XCTAssertTrue(error.waitForExistence(timeout: 5))
         let field = app.textFields["Entry title"]
         if !field.isHittable { app.swipeDown() }
