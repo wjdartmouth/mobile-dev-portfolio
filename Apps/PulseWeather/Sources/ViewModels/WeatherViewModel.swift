@@ -38,6 +38,12 @@ final class WeatherViewModel {
     }
 
     func bootstrap() async {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UITestOffline") {
+            state = .failed(URLError(.notConnectedToInternet).localizedDescription)
+            return
+        }
+        #endif
         let last = await cache.load()
         guard forecastTask == nil, !Task.isCancelled else { return }
         await request(last.map { ForecastPlace($0) })

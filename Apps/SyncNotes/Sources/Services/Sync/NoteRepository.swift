@@ -30,6 +30,12 @@ final class NoteRepository {
     }
 
     func refreshAccountAndMode() async {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UITestLocalOnly") {
+            forceLocalMode()
+            return
+        }
+        #endif
         localOnly = false
         accountStatus = await cloud.accountStatus()
         activeMode = accountStatus.isCloudUsable && !localOnly ? .cloudKit : .localOnly

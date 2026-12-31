@@ -4,7 +4,7 @@ import XCTest
 final class PulseWeatherSmokeTests: XCTestCase {
     func testLaunchShowsWeatherSearch() {
         let app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-UITestOffline", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
 
         XCTAssertTrue(app.navigationBars["Pulse Weather"].waitForExistence(timeout: 20))

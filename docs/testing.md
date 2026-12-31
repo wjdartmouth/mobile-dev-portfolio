@@ -51,6 +51,9 @@ The workflow:
 | SpotJournal | `xcodebuild test -scheme SpotJournal` | Logic tests (`SpotJournalTests`) for save, search, order, pins, and photo scale. No host app. |
 | LedgerLite UI | `xcodebuild test -scheme LedgerLiteUI` | UI smoke test. Separate scheme so a launch failure does not fail `LedgerLiteTests`. The test forces English and expects the “Ledger Lite” navigation bar plus accessibility id `ledger-root`. |
 | PulseWeather UI | `xcodebuild test -scheme PulseWeatherUI` | UI smoke test. Separate scheme so a launch failure does not fail `PulseWeatherTests`. The test forces English and expects the “Pulse Weather” navigation bar plus the “Search city” search field. |
+| FocusTimer UI | `xcodebuild test -scheme FocusTimerUI` | Wait for a real countdown tick, pause, terminate, relaunch and verify the saved time. CI checks the embedded widget executable and extension point separately. |
+| SyncNotes UI | `xcodebuild test -scheme SyncNotesUI` | Force local mode in Debug, save a uniquely named note and reopen it after process termination. |
+| SpotJournal UI | `xcodebuild test -scheme SpotJournalUI` | Inject a PNG from the test bundle through the camera image encoder. Simulate denied location in Debug, save and verify the photo after relaunch without the fixture. |
 
 Result bundles go to the runner temp directory (`-resultBundlePath`). A failed job uploads that `.xcresult`.
 
@@ -69,24 +72,30 @@ xcodebuild test \
   -project FocusTimer.xcodeproj \
   -scheme FocusTimer \
   -destination "platform=iOS Simulator,id=${UDID}" \
+  -parallel-testing-enabled NO \
+  CODE_SIGN_ENTITLEMENTS="$PWD/../../.github/scripts/empty.entitlements" \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY=""
 ```
 
-Repeat `xcodebuild test` for `PulseWeather`, `LedgerLite`, `SyncNotes`, and `SpotJournal`. For the Ledger Lite UI smoke test, use `-scheme LedgerLiteUI` in `Apps/LedgerLite`. For the Pulse Weather UI smoke test, use `-scheme PulseWeatherUI` in `Apps/PulseWeather`. A name such as `iPhone 16` is often missing, or it matches several runtimes at once. Use the UDID.
+Generate the project in each app directory, then substitute the project and scheme names from the table. For the UI suite append `UI` to the scheme only. Pulse Weather uses a Debug offline error at launch to avoid live location and forecasts. All five UI schemes launch unsigned simulator apps. Screenshot publication stays separate in the manual `ios-screenshots.yml` workflow.
 
-On 5 Dec 2026, `macos-15` with Xcode 16.4 (16F6) selected **iPhone 17 Pro Max**, **iOS 26.2**, UDID `3E44926A-DE61-4F89-B5C6-C88573CF235E`. Runs [47466094132](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47466094132) and [47467467552](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/47467467552) completed the five domain-test jobs and the Ledger Lite UI smoke test. The first of those runs also saved Focus Timer, Spot Journal, and Ledger Lite screenshots. Pulse Weather and Sync Notes failed to compile as app targets in that screenshot job. `main` later fixed those two builds, added `PulseWeatherUI` to iOS CI, and moved capture to `.github/workflows/ios-screenshots.yml`, which is `workflow_dispatch` only and has not been run. Pulse Weather and Sync Notes iOS frames were later committed from a macOS simulator capture on 29 Dec 2026: iPhone 27.2, iOS 27.2, Xcode 27.2, macOS 26.6.2. The later green `main` run [52317870348](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52317870348) completed the five domain-test jobs plus `LedgerLiteUI` and `PulseWeatherUI`. A Linux checkout cannot run `xcodebuild`.
+On signed devices check CloudKit account changes and delivery, app-group sharing, notification delivery, Live Activities and widget installation. Also check real system permission dialogs, camera and library access, and location fixes. The fixture exercises image encoding and storage only.
 
-### Android UI smoke test (not in CI)
+### Android device regressions
 
-Focus Timer has one instrumentation test that launches `MainActivity` and asserts the focus-phase string from resources:
+With one fresh API 34 emulator running, run a single flow from its app directory with `./gradlew :app:connectedDebugAndroidTest`. For all five, run `bash .github/scripts/android-device.sh` from the repository root on a **disposable** emulator. This disables Wi-Fi and mobile data and Gradle removes installed test packages. The emulator job is separate from the five build jobs.
 
-```bash
-cd Android/FocusTimer && ./gradlew :app:connectedDebugAndroidTest
-```
+| App | Assertion |
+| --- | --- |
+| Focus Timer | Start, wait for the clock to change, pause and reset. |
+| Ledger Lite | Enter 1.15, recreate the activity and read 115 USD cents from Room. |
+| Pulse Weather | Seed Osaka, fail refresh through a fake service and verify retry replaces cached 11°C with 19°C. |
+| Sync Notes | Recreate the activity, reopen a local note and check its pending Room row. |
+| Spot Journal | Save and reopen an entry across activity recreation. |
 
-That needs a running emulator or device. On 5 Dec 2026 it passed: `1 tests` on AVD `portfolio_api34` (Android 14). GitHub Actions does not start an emulator for it. The unit-test job stays `testDebugUnitTest` only.
+Activity recreation keeps the process alive. Test process death separately. Failures retain reports, logcat and an end-of-run screenshot for seven days. The screenshot can show the launcher after teardown. The separate Firebase job runs the Auth and Firestore rules checks using a demo project. No production project or credentials are needed. Confirm three consecutive clean emulator jobs before considering a required check.
 
 Localization is not covered by the domain tests. English weather words (`Clear`, `Rain`, `Thunderstorm`, `Unknown`) stay on `weatherLabel` / `WeatherCode.description` so the existing assertions still pass. The apps read Japanese from the string catalog or `values-ja` at the UI layer. A Linux checkout cannot run `xcodebuild`; the iOS CI workflow on the pull request is the compile check for the catalogs.
 
