@@ -19,7 +19,8 @@ private val Light = lightColorScheme(
     surface = Color.White
 )
 private val Dark = darkColorScheme(
-    primary = GreenLight,
+    primary = Color(0xFF8BD8B3),
+    onPrimary = Color(0xFF073B28),
     secondary = Accent,
     tertiary = Green,
     background = Color(0xFF121212),

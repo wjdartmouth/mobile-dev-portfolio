@@ -16,21 +16,33 @@ def capture(app, package, appearance):
 
 
 def scroll(app, package):
-    def swipe(direction):
-        start, end = ("1650", "795") if direction == "up" else ("795", "1650")
-        shell("input", "swipe", "475", start, "475", end, "400")
-        time.sleep(1)
+    def rows():
+        tree = visible_tree(package)
+        return [(n.get("text"), n.get("bounds")) for n in tree.iter("node")
+                if n.get("text") and n.get("package") == package]
 
-    for iteration in range(6):
+    # One upward swipe per sample. Keep both endpoints in the list and
+    # check the displayed rows, so an idle window never counts as smooth.
+    valid = 0
+    for attempt in range(9):
+        before = rows()
         shell("dumpsys", "gfxinfo", package, "reset")
-        swipe("up")
-        swipe("down")
+        shell("input", "swipe", "475", "1850", "475", "1000", "700")
+        time.sleep(2)
         output = shell("dumpsys", "gfxinfo", package)
+        (OUT / f"{app}-attempt-{attempt}.txt").write_text(output)
         frames = re.search(r"Total frames rendered: (\d+)", output)
         slow = re.search(r"Janky frames: (\d+)", output)
-        assert frames and int(frames[1]) > 0 and slow, output[:500]
-        print("SCROLL", app, iteration, "janky", slow[1], "total", frames[1], flush=True)
-        (OUT / f"{app}-{iteration}.txt").write_text(output)
+        assert frames and slow, output[:500]
+        moved = before != rows()
+        if not moved or int(frames[1]) == 0:
+            print("INVALID", app, attempt, "moved", moved, "total", frames[1])
+            continue
+        print("SCROLL", app, valid, "janky", slow[1], "total", frames[1], flush=True)
+        valid += 1
+        if valid == 6:
+            return
+    raise AssertionError(f"{app} yielded only {valid} valid swipes")
 
 
 if __name__ == "__main__":
