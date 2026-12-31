@@ -44,7 +44,7 @@ The [driver](../../scripts/demos/capture.py) checks the process ID changed and t
 
 ## Recording instructions · 再収録
 
-The [original job](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53054061000/job/164283069244) recorded the three flows at `8968d8b`. To record a new take, dispatch [Portfolio recordings](../../.github/workflows/demos.yml) on GitHub Actions. Only run the harness on a fresh disposable emulator. It disables networking, grants permissions and writes test data. The workflow copies instrumentation into a temporary checkout. The normal build never packages these fixtures.
+The [original job](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53054061000/job/164283069244) recorded the three flows at `8968d8b`. To record a new take, dispatch [Portfolio recordings](../../.github/workflows/demos.yml) on GitHub Actions. Only run the harness on a fresh disposable emulator. It disables networking, grants permissions and writes test data. Changes to `scripts/demos/` on a pull request also run this check. The workflow copies instrumentation into a temporary checkout. The normal build never packages these fixtures.
 
 Download and unpack `japanese-demos` within seven days. Review the MP4s and timestamps in the job log. Adjust cuts, cue times and timer values in [render.py](../../scripts/demos/render.py) to match the new take before running `python3 scripts/demos/render.py /path/to/unpacked` from the repo root. The script targets Linux with FFmpeg, drawtext and Noto Sans CJK. If the emulator encoder is unavailable, inspect the timestamped PNGs and repeat on an encoder-equipped emulator.
 

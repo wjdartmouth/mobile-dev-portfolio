@@ -50,7 +50,8 @@ def record(name):
             recorder.wait(timeout=80)
         subprocess.run(["adb", "pull", remote, str(OUT / f"{name}.mp4")], check=False)
         print(shell("logcat", "-d", "-s", "DemoCue:I"))
-    assert len(list(folder.glob("*.png"))) >= 8 or (OUT / f"{name}.mp4").stat().st_size > 10000
+    video = OUT / f"{name}.mp4"
+    assert len(list(folder.glob("*.png"))) >= 8 or (video.exists() and video.stat().st_size > 10000)
 
 
 def install(app, test=False):
@@ -75,11 +76,14 @@ def wait_for_launcher(tree):
     title = tree.find(".//node[@package='android'][@resource-id='android:id/alertTitle']")
     if title is None or title.get("text") != "Pixel Launcher isn't responding":
         return False
-    wait = tree.find(".//node[@package='android'][@resource-id='android:id/aerr_wait']")
-    if wait is None:
+    # Waiting can cause the same modal to return over the next input.
+    action = tree.find(".//node[@package='android'][@resource-id='android:id/aerr_close']")
+    if action is None:
+        action = tree.find(".//node[@package='android'][@resource-id='android:id/aerr_wait']")
+    if action is None:
         return False
-    left, top, right, bottom = map(int, re.findall(r"\d+", wait.get("bounds")))
-    print("::warning::Waiting for Pixel Launcher to respond")
+    left, top, right, bottom = map(int, re.findall(r"\d+", action.get("bounds")))
+    print("::warning::Handling stalled Pixel Launcher on disposable emulator")
     shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
     return True
 
@@ -98,17 +102,17 @@ def visible_tree(package):
     raise AssertionError(f"{package} missing from foreground")
 
 
-def timer_screen(package):
+def timer_screen(package, action="開始"):
     for _ in range(6):
         tree = visible_tree(package)
-        button = tree.find(".//node[@content-desc='開始']")
+        button = tree.find(f".//node[@content-desc='{action}']")
         clock = next((n for n in tree.iter() if n.get("content-desc", "").startswith("残り時間 ")), None)
         if button is not None and clock is not None:
             left, top, right, bottom = map(int, re.findall(r"\d+", button.get("bounds")))
             return (str((left + right)//2), str((top + bottom)//2)), clock.get("content-desc")
         time.sleep(1)
     ET.ElementTree(tree).write(OUT / "timer.xml")
-    raise AssertionError("Japanese Start control or clock missing")
+    raise AssertionError(f"Japanese {action} control or clock missing")
 
 
 def focus():
@@ -120,11 +124,14 @@ def focus():
         time.sleep(3)
         shell("input", "tap", *point)
         time.sleep(4)
+        _, running = timer_screen(package, "一時停止")
+        assert "24:" in running, running
         shell("am", "force-stop", package)
         time.sleep(4)
         new = launch(package)
-        time.sleep(4)
-        shell("input", "tap", *point)
+        pause, restored = timer_screen(package, "一時停止")
+        assert "24:" in restored and restored < running, (running, restored)
+        shell("input", "tap", *pause)
         time.sleep(2)
         _, after = timer_screen(package)
         print(f"RESTORED {old} -> {new}, {before} -> {after}")

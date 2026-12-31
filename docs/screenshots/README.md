@@ -16,6 +16,8 @@ Select a frame for the full resolution image. The paired views use Japanese with
 
 ## Capture notes · 撮影条件
 
+[Capture job at `c4ddecd`](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53056509868/job/164290988607) produced these ten frames before a separate timer replay failed. The [contrast review](../accessibility.md#phase-3-screenshot-review) compares two controls with the prior capture.
+
 The [gallery script](../../scripts/demos/gallery.py) toggles system night mode and launches the normal Debug activities after preparing synthetic data. The [note conflict](../../scripts/demos/NoteConflictDemo.kt) and [weather retry](../../scripts/demos/WeatherDemo.kt) fixtures provide the saved state. The network stays off. Dates and system chrome follow the emulator clock and locale.
 
 The [iOS capture notes](../ios-screenshot-evidence.md) distinguish the committed frames from the manual release workflow. For scaled English text, see [Focus Timer](focus-timer/android-en-font-1.3.png) and [Ledger Lite](ledger-lite/android-en-font-1.3.png). [Accessibility checks](../accessibility.md) cover a separate configuration.

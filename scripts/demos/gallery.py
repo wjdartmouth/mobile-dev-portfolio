@@ -50,6 +50,9 @@ if __name__ == "__main__":
     shell("svc", "wifi", "disable")
     shell("svc", "data", "disable")
     shell("settings", "put", "system", "show_touches", "1")
+    # Record the cold process restart before package installation churn.
+    focus()
+    shell("pm", "clear", "com.jianwang.portfolio.focustimer")
     demo("SyncNotes", "NoteConflictDemo")
     demo("PulseWeather", "WeatherDemo")
     shell("settings", "put", "system", "show_touches", "0")
@@ -70,7 +73,3 @@ if __name__ == "__main__":
         launch(package)
         visible_tree(package)
         scroll(app, package)
-
-    shell("cmd", "uimode", "night", "no")
-    shell("settings", "put", "system", "show_touches", "1")
-    focus()

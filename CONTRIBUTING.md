@@ -11,7 +11,7 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 | `docs/` | Architecture, testing commands, the accessibility checklist, screenshot folders, Sync Notes sync guide, iOS screenshot evidence, interview Q&A, performance protocol, and readiness index. |
 | `.github/workflows/android.yml` | Five Android builds and unit suites, connected tests and isolated Firebase rules. |
 | `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus one UI scheme per app. |
-| `.github/workflows/demos.yml` | Manual [Japanese demo recording and gallery](docs/demos/README.md). Run only on a disposable emulator. |
+| `.github/workflows/demos.yml` | [Japanese demo recording and gallery](docs/demos/README.md) on manual dispatch or PR changes to `scripts/demos/`. Requires a disposable emulator. |
 | `.github/workflows/ios-screenshots.yml` | Manual iOS screenshot capture (`workflow_dispatch` only). |
 
 Package names stay `com.jianwang.portfolio.*`.
