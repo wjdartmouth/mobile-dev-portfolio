@@ -36,8 +36,11 @@ sealed interface WeatherUi {
     data class Error(val message: String, val cached: WeatherBundle? = null, val useF: Boolean = false) : WeatherUi
 }
 
-class WeatherViewModel(app: Application) : AndroidViewModel(app) {
-    private val api = WeatherApi()
+class WeatherViewModel(
+    app: Application,
+    private val api: com.jianwang.portfolio.pulseweather.data.WeatherService
+) : AndroidViewModel(app) {
+    constructor(app: Application) : this(app, WeatherApi())
     private val cache = (app as PulseWeatherApp).cache
 
     private val _ui = MutableStateFlow<WeatherUi>(WeatherUi.Idle)

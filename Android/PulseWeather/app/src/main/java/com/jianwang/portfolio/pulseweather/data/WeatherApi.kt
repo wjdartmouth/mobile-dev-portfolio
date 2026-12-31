@@ -7,8 +7,13 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class WeatherApi {
-    suspend fun searchCities(query: String): List<GeoResult> = withContext(Dispatchers.IO) {
+interface WeatherService {
+    suspend fun searchCities(query: String): List<GeoResult>
+    suspend fun forecast(lat: Double, lon: Double, placeName: String): WeatherBundle
+}
+
+class WeatherApi : WeatherService {
+    override suspend fun searchCities(query: String): List<GeoResult> = withContext(Dispatchers.IO) {
         val q = query.trim()
         require(q.isNotEmpty())
         val language = if (Locale.getDefault().language == "ja") "ja" else "en"
@@ -17,7 +22,7 @@ class WeatherApi {
         OpenMeteoDecoding.decodeCities(body)
     }
 
-    suspend fun forecast(lat: Double, lon: Double, placeName: String): WeatherBundle = withContext(Dispatchers.IO) {
+    override suspend fun forecast(lat: Double, lon: Double, placeName: String): WeatherBundle = withContext(Dispatchers.IO) {
         val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
             "&current_weather=true" +
             "&hourly=temperature_2m,weathercode" +
