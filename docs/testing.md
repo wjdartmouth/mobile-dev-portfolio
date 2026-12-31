@@ -95,7 +95,7 @@ With one fresh API 34 emulator running, run a single flow from its app directory
 | Sync Notes | Recreate the activity, reopen a local note and check its pending Room row. |
 | Spot Journal | Save and reopen an entry across activity recreation. |
 
-Activity recreation keeps the process alive. Test process death separately. Failures retain reports, logcat and an end-of-run screenshot for seven days. The screenshot can show the launcher after teardown. The separate Firebase job runs the Auth and Firestore rules checks using a demo project. No production project or credentials are needed. Confirm three consecutive clean emulator jobs before considering a required check.
+Activity recreation keeps the process alive. Test process death separately. Failures retain reports, logcat and the latest sampled app screenshot for seven days. The one-second sampling interval may miss the failing frame. The separate Firebase job runs the Auth and Firestore rules checks using a demo project. No production project or credentials are needed. Confirm three consecutive clean emulator jobs before considering a required check.
 
 Localization is not covered by the domain tests. English weather words (`Clear`, `Rain`, `Thunderstorm`, `Unknown`) stay on `weatherLabel` / `WeatherCode.description` so the existing assertions still pass. The apps read Japanese from the string catalog or `values-ja` at the UI layer. A Linux checkout cannot run `xcodebuild`; the iOS CI workflow on the pull request is the compile check for the catalogs.
 

@@ -24,7 +24,8 @@ class EntryFlowTest {
             ui.onAllNodes(hasText(title) and !hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
         }
         ui.activityRule.scenario.recreate()
-        ui.waitUntil(15_000) { ui.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty() }
+        // A recreated activity can publish semantics before its first visible frame.
+        ui.waitUntil(15_000) { ui.onNodeWithText(title).isDisplayed() }
         ui.onNodeWithText(title).assertIsDisplayed()
         val app = ui.activity.application as LedgerLiteApp
         val row = kotlinx.coroutines.runBlocking { app.database.expenses().observeAll().first() }

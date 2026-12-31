@@ -25,7 +25,7 @@ class FocusTimerSmokeTest {
         .around(compose)
 
     @Test
-    fun showsFocusPhaseOnLaunch() {
+    fun startsPausesAndResets() {
         val phase = compose.activity.getString(R.string.phase_focus)
         compose.waitUntil(15_000) { compose.onAllNodesWithText(phase).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(phase).assertIsDisplayed()

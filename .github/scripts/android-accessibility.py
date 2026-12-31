@@ -36,6 +36,9 @@ def check_control(package, name, density):
     raise AssertionError(f"{package} missing accessible action {name}")
 
 
+if shell("getprop", "ro.kernel.qemu") != "1":
+    raise RuntimeError("Use a disposable Android emulator")
+
 apps = {"FocusTimer": "cd_start", "LedgerLite": "cd_add", "SyncNotes": "cd_new",
         "SpotJournal": "cd_new_entry", "PulseWeather": "cd_refresh"}
 for app in apps:
@@ -63,3 +66,41 @@ for locale, resources, night, font, density in [
             path.with_suffix(".png").write_bytes(subprocess.check_output(["adb", "exec-out", "screencap", "-p"]))
             adb("pull", "/sdcard/window.xml", str(path.with_suffix(".xml")))
             raise
+
+
+def talkback_probe():
+    # UI Automator dumps suppress accessibility services, so use a separate
+    # instrumentation connection that explicitly keeps TalkBack active.
+    package = "com.google.android.marvin.talkback"
+    if not shell("pm", "list", "packages", package):
+        print("::warning::TalkBack is absent on this image")
+        return
+    enabled = shell("settings", "get", "secure", "enabled_accessibility_services")
+    if enabled not in ("null", ""):
+        print("::warning::Skipping TalkBack probe because another service is configured")
+        return
+    service = package + "/com.google.android.marvin.talkback.TalkBackService"
+    shell("pm", "grant", package, "android.permission.POST_NOTIFICATIONS")
+    adb("install", "-r", "Android/FocusTimer/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk")
+    try:
+        shell("settings", "put", "secure", "enabled_accessibility_services", service)
+        shell("settings", "put", "secure", "accessibility_enabled", "1")
+        time.sleep(6)
+        state = shell("dumpsys", "accessibility")
+        if "touchExplorationEnabled=true" not in state:
+            print("::warning::Touch exploration unavailable. No gestures verified.")
+            return
+        prefix = "com.jianwang.portfolio.focustimer"
+        adb("logcat", "-c")
+        result = shell("am", "instrument", "-w", "-e", "class", prefix + ".TalkBackProbe",
+                       "-e", "portfolioProbe", "true", prefix + ".test/androidx.test.runner.AndroidJUnitRunner")
+        print(result)
+        print(adb("logcat", "-d", "-s", "PortfolioProbe:I"))
+        if "OK (1 test)" not in result:
+            print("::warning::TalkBack probe did not complete")
+    finally:
+        shell("settings", "delete", "secure", "enabled_accessibility_services")
+        shell("settings", "put", "secure", "accessibility_enabled", "0")
+
+
+talkback_probe()
