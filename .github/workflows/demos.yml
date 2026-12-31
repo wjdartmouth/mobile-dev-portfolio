@@ -30,7 +30,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           cp scripts/demos/NoteConflictDemo.kt Android/SyncNotes/app/src/androidTest/java/
           cp scripts/demos/WeatherDemo.kt Android/PulseWeather/app/src/androidTest/java/
-          for app in SyncNotes PulseWeather; do
+          cp scripts/demos/JournalSeed.kt Android/SpotJournal/app/src/androidTest/java/
+          cp scripts/demos/LedgerSeed.kt Android/LedgerLite/app/src/androidTest/java/
+          for app in SyncNotes PulseWeather SpotJournal LedgerLite; do
             (cd Android/$app && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest)
           done
       - uses: reactivecircus/android-emulator-runner@v2
@@ -40,7 +42,9 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: python3 -u scripts/demos/capture.py
+          script: |
+            python3 -u scripts/demos/capture.py
+            python3 -u scripts/demos/gallery.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
