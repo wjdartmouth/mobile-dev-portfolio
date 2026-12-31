@@ -1,5 +1,5 @@
 """Capture the five Japanese launch screens and measure two seeded lists."""
-from capture import shell, install, launch, OUT
+from capture import shell, install, launch, visible_tree, focus, demo, OUT
 import re
 import subprocess
 import time
@@ -9,7 +9,7 @@ def capture(app, package, appearance):
     shell("am", "force-stop", package)
     launch(package)
     time.sleep(4)
-    assert package in shell("dumpsys", "activity", "top"), app
+    visible_tree(package)
     data = subprocess.check_output(["adb", "exec-out", "screencap", "-p"])
     assert data.startswith(bytes.fromhex("89504e47"))
     (OUT / f"{app}-{appearance}.png").write_bytes(data)
@@ -34,8 +34,14 @@ def scroll(app, package):
 
 
 if __name__ == "__main__":
-    assert shell("getprop", "ro.kernel.qemu") == "1"
+    assert shell("getprop", "ro.kernel.qemu") == "1", "Use a disposable emulator"
+    shell("svc", "wifi", "disable")
+    shell("svc", "data", "disable")
+    shell("settings", "put", "system", "show_touches", "1")
+    demo("SyncNotes", "NoteConflictDemo")
+    demo("PulseWeather", "WeatherDemo")
     shell("settings", "put", "system", "show_touches", "0")
+    install("FocusTimer")
     for app, seed in [("LedgerLite", "LedgerSeed"), ("SpotJournal", "JournalSeed")]:
         package = install(app, test=True)
         result = shell("am", "instrument", "-w", "-e", "class", f"{package}.{seed}",
@@ -47,5 +53,12 @@ if __name__ == "__main__":
         for app in ("FocusTimer", "SyncNotes", "PulseWeather", "SpotJournal", "LedgerLite"):
             package = "com.jianwang.portfolio." + app.lower()
             capture(app, package, appearance)
-            if mode == "no" and app in ("LedgerLite", "SpotJournal"):
-                scroll(app, package)
+    for app in ("LedgerLite", "SpotJournal"):
+        package = "com.jianwang.portfolio." + app.lower()
+        launch(package)
+        visible_tree(package)
+        scroll(app, package)
+
+    shell("cmd", "uimode", "night", "no")
+    shell("settings", "put", "system", "show_touches", "1")
+    focus()

@@ -69,26 +69,52 @@ def launch(package):
     return shell("pidof", package)
 
 
-def timer_screen():
+def wait_for_launcher(tree):
+    # The Pixel launcher can stall during bulk APK installation on hosted
+    # emulators. Never dismiss an ANR from the app under test.
+    title = tree.find(".//node[@package='android'][@resource-id='android:id/alertTitle']")
+    if title is None or title.get("text") != "Pixel Launcher isn't responding":
+        return False
+    wait = tree.find(".//node[@package='android'][@resource-id='android:id/aerr_wait']")
+    if wait is None:
+        return False
+    left, top, right, bottom = map(int, re.findall(r"\d+", wait.get("bounds")))
+    print("::warning::Waiting for Pixel Launcher to respond")
+    shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    return True
+
+
+def visible_tree(package):
     for _ in range(6):
-        shell("uiautomator", "dump", "/sdcard/timer.xml")
-        tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/timer.xml"))
+        shell("uiautomator", "dump", "/sdcard/window.xml")
+        xml = adb("exec-out", "cat", "/sdcard/window.xml")
+        tree = ET.fromstring(xml)
+        if wait_for_launcher(tree):
+            continue
+        if tree.find(f".//node[@package='{package}']") is not None:
+            return tree
+        time.sleep(1)
+    (OUT / f"{package}.xml").write_text(xml)
+    raise AssertionError(f"{package} missing from foreground")
+
+
+def timer_screen(package):
+    for _ in range(6):
+        tree = visible_tree(package)
         button = tree.find(".//node[@content-desc='開始']")
         clock = next((n for n in tree.iter() if n.get("content-desc", "").startswith("残り時間 ")), None)
         if button is not None and clock is not None:
             left, top, right, bottom = map(int, re.findall(r"\d+", button.get("bounds")))
             return (str((left + right)//2), str((top + bottom)//2)), clock.get("content-desc")
         time.sleep(1)
+    ET.ElementTree(tree).write(OUT / "timer.xml")
     raise AssertionError("Japanese Start control or clock missing")
 
 
 def focus():
-    start = time.monotonic()
-    subprocess.run(["./gradlew", ":app:assembleDebug"], cwd="Android/FocusTimer", check=True)
     package = install("FocusTimer")
     old = launch(package)
-    point, before = timer_screen()
-    print(f"FIRST_LAUNCH build through visible clock {time.monotonic()-start:.1f}s {before}", flush=True)
+    point, before = timer_screen(package)
     assert before.endswith("25:00")
     with record("FocusTimer"):
         time.sleep(3)
@@ -100,7 +126,7 @@ def focus():
         time.sleep(4)
         shell("input", "tap", *point)
         time.sleep(2)
-        _, after = timer_screen()
+        _, after = timer_screen(package)
         print(f"RESTORED {old} -> {new}, {before} -> {after}")
         assert old and new and old != new and "24:" in after
         assert int(after.split(":")[-1]) <= 50
@@ -114,13 +140,3 @@ def demo(app, name):
                        f"{package}.test/androidx.test.runner.AndroidJUnitRunner")
         print(result)
         assert "OK (1 test)" in result, app
-
-
-if __name__ == "__main__":
-    assert shell("getprop", "ro.kernel.qemu") == "1", "Use a disposable emulator"
-    shell("svc", "wifi", "disable")
-    shell("svc", "data", "disable")
-    shell("settings", "put", "system", "show_touches", "1")
-    focus()
-    demo("SyncNotes", "NoteConflictDemo")
-    demo("PulseWeather", "WeatherDemo")

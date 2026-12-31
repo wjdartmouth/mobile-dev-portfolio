@@ -32,6 +32,7 @@ jobs:
           cp scripts/demos/WeatherDemo.kt Android/PulseWeather/app/src/androidTest/java/
           cp scripts/demos/JournalSeed.kt Android/SpotJournal/app/src/androidTest/java/
           cp scripts/demos/LedgerSeed.kt Android/LedgerLite/app/src/androidTest/java/
+          (cd Android/FocusTimer && ./gradlew :app:assembleDebug)
           for app in SyncNotes PulseWeather SpotJournal LedgerLite; do
             (cd Android/$app && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest)
           done
@@ -43,7 +44,6 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            python3 -u scripts/demos/capture.py
             python3 -u scripts/demos/gallery.py
       - uses: actions/upload-artifact@v4
         if: always()
