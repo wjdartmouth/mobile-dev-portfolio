@@ -14,12 +14,29 @@ def shell(*args):
     return adb("shell", *args)
 
 
+def wait_for_launcher(tree):
+    # The Pixel launcher can stall during bulk APK installation on hosted
+    # emulators. Never dismiss an ANR from the app under test.
+    title = tree.find(".//node[@package='android'][@resource-id='android:id/alertTitle']")
+    if title is None or title.get("text") != "Pixel Launcher isn't responding":
+        return False
+    wait = tree.find(".//node[@package='android'][@resource-id='android:id/aerr_wait']")
+    if wait is None:
+        return False
+    left, top, right, bottom = map(int, re.findall(r"\d+", wait.get("bounds")))
+    print("::warning::Waiting for Pixel Launcher to respond")
+    shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    return True
+
+
 def check_control(package, name, density):
     # Compose may put the label on a child of the clickable node.
     for attempt in range(4):
         time.sleep(1)
         shell("uiautomator", "dump", "/sdcard/window.xml")
         tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
+        if wait_for_launcher(tree):
+            continue
         for node in tree.iter("node"):
             if node.get("package") != package or node.get("clickable") != "true":
                 continue
