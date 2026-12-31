@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import PhotosUI
 import SwiftData
 
@@ -7,8 +6,7 @@ struct EntryEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: EntryEditorViewModel
-    @FocusState private var titleFocused: Bool
-    @State private var triedSaving = false
+    @State private var showMissingTitle = false
 
     init(locationService: LocationService, entry: JournalEntry?) {
         _viewModel = State(initialValue: EntryEditorViewModel(entry: entry, locationService: locationService))
@@ -20,13 +18,7 @@ struct EntryEditorView: View {
                 photoSection
                 Section("Details") {
                     TextField("Title", text: $viewModel.title)
-                        .focused($titleFocused)
                         .accessibilityLabel("Entry title")
-                    if triedSaving && !viewModel.canSave {
-                        Text("Title is required.")
-                            .foregroundStyle(.primary)
-                            .font(.footnote.bold())
-                    }
                     TextField("Short note", text: $viewModel.note, axis: .vertical)
                         .lineLimit(3...8)
                 }
@@ -45,10 +37,8 @@ struct EntryEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        triedSaving = true
                         guard viewModel.canSave else {
-                            titleFocused = true
-                            UIAccessibility.post(notification: .announcement, argument: String(localized: "Title is required."))
+                            showMissingTitle = true
                             return
                         }
                         do {
@@ -60,6 +50,9 @@ struct EntryEditorView: View {
                     }
                     .disabled(viewModel.isSaving)
                 }
+            }
+            .alert("Title is required.", isPresented: $showMissingTitle) {
+                Button("OK", role: .cancel) { }
             }
             .sheet(isPresented: $viewModel.showCamera) {
                 CameraPicker { image in

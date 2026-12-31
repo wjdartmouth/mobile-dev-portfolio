@@ -22,7 +22,10 @@ final class JournalTests: XCTestCase {
         let field = app.textFields["Entry title"]
         if !field.isHittable { app.swipeDown() }
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts["Title is required."].waitForExistence(timeout: 5))
+        let validation = app.alerts.firstMatch
+        XCTAssertTrue(validation.waitForExistence(timeout: 5))
+        XCTAssertTrue(validation.staticTexts["Title is required."].exists)
+        validation.buttons["OK"].tap()
         field.tap()
         field.typeText(title)
         app.buttons["Save"].tap()

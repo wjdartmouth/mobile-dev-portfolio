@@ -35,9 +35,11 @@ The [Xcode 16.4 audit jobs](https://github.com/wjdartmouth/mobile-dev-portfolio/
 | Ledger Lite | The audit no longer identified Food or the search prompt by name. | Toolbar scaling, contrast and an unidentified clipped element. |
 | Spot Journal | Photo persisted after denied location. | Disabled Save contrast, library and search text clipping, Japanese empty state and toolbar scaling. |
 
-The subsequent changes let users activate Save with an empty title and get focused validation feedback, shorten the photo action, wrap the empty state and lay out local status separately from its icon. Check the latest `AUDIT` lines for those controls. Automated findings are advisory because UIKit elements can report clipping even for short prompts. Verify visually and with speech before closing any open check.
+The subsequent changes let users activate Save with an empty title and receive a native validation alert, shorten the photo action, wrap the empty state and lay out local status separately from its icon. Check the latest `AUDIT` lines for those controls. Automated findings are advisory because UIKit elements can report clipping even for short prompts. Verify visually and with speech before closing any open check.
 
 On a disposable emulator with TalkBack installed, the Android script also runs a separate focus probe. It attempts three right swipes and one left swipe in each foreground app while touch exploration is active. The probe records focus labels only for the matching package. Empty results, an absent service or a system dialog mean that navigation remains unverified.
+
+On revision `813dd65`, [the Android TalkBack probe](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52951825344/job/163943099106) attempted swipes in Japanese at enlarged scale. It returned the same label four times for Focus Timer and Sync Notes, and blank labels for Ledger Lite, Spot Journal and Pulse Weather. This does not confirm traversal. The [Sync Notes retest](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52951825263/job/163943500236) no longer flagged local status. [Spot Journal](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52951825263/job/163943500230) still reported near-threshold contrast, toolbar scaling and clipping in search and the English library action. Its inline title validation timed out on the simulator, prompting the alert change.
 
 ## Manual walkthrough and remaining checks
 
