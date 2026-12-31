@@ -22,11 +22,8 @@ struct JournalMapView: View {
                                     selected = entry
                                 } label: {
                                     VStack(spacing: 2) {
-                                        if let image = ImageStore.image(from: entry.photoData) {
-                                            Image(uiImage: image)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 44, height: 44)
+                                        if entry.photoData != nil {
+                                            JournalThumbnailView(data: entry.photoData, side: 44)
                                                 .clipShape(Circle())
                                                 .overlay(Circle().stroke(.white, lineWidth: 2))
                                         } else {
