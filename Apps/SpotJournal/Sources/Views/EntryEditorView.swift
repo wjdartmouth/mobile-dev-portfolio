@@ -15,13 +15,13 @@ struct EntryEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                photoSection
                 Section("Details") {
                     TextField("Title", text: $viewModel.title)
                         .accessibilityLabel("Entry title")
                     TextField("Short note", text: $viewModel.note, axis: .vertical)
                         .lineLimit(3...8)
                 }
+                photoSection
                 locationSection
                 if let error = viewModel.errorMessage {
                     Section {
@@ -29,6 +29,7 @@ struct EntryEditorView: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(viewModel.isEditing ? "Edit Spot" : "New Spot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -69,10 +70,10 @@ struct EntryEditorView: View {
     private var photoSection: some View {
         Section("Photo") {
             if let image = ImageStore.image(from: viewModel.photoData) {
-                    Image(uiImage: image)
+                Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(maxHeight: 220)
+                    .frame(height: 220)
                     .clipped()
                     .accessibilityLabel(String(localized: "Selected photo"))
                     .listRowInsets(EdgeInsets())
@@ -80,7 +81,6 @@ struct EntryEditorView: View {
             }
             PhotosPicker(selection: $viewModel.selectedItem, matching: .images) {
                 Label("Library", systemImage: "photo.on.rectangle")
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityLabel("Choose from Library")
             Button {
