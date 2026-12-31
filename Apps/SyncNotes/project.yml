@@ -56,7 +56,7 @@ schemes:
   SyncNotes:
     build:
       targets:
-        SyncNotes: [run, profile, analyze, archive]
+        SyncNotes: [run, test, profile, analyze, archive]
         SyncNotesTests: [test]
     run:
       config: Debug

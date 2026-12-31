@@ -52,13 +52,14 @@ actor CloudKitNoteSyncService: NoteSyncing {
             try Task.checkCancellation()
             let record: CKRecord
             do {
-                record = try await database.record(for: id)
-                guard let existing = Self.payload(from: record), existing.id == note.id else {
+                let fetched = try await database.record(for: id)
+                guard let existing = Self.payload(from: fetched), existing.id == note.id else {
                     throw SyncError.malformedRecord
                 }
                 if !NoteConflictPolicy.shouldPreferRemote(note.version, over: existing.version) {
                     return existing
                 }
+                record = fetched
             } catch let error as CKError where error.code == .unknownItem {
                 record = CKRecord(recordType: recordType, recordID: id)
             }

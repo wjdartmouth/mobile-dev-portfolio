@@ -54,10 +54,8 @@ Or: Android Studio → **File → Open** → select the app directory → Run.
 
 ### Sync Notes + Firebase (optional)
 
-1. Create a Firebase project and enable Firestore.
-2. Download `google-services.json` into `SyncNotes/app/`.
-3. Follow the enable steps in [`SyncNotes/README.md`](SyncNotes/README.md).
-4. **Never commit** `google-services.json` or API keys.
+See the [opt-in emulator and private project guide](../docs/sync-notes-sync.md).
+The default build needs no Firebase configuration.
 
 ## Hygiene
 

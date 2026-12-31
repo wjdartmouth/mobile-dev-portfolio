@@ -10,6 +10,8 @@ struct NoteEditorView: View {
     @State private var title: String = ""
     @State private var bodyText: String = ""
     @State private var note: Note?
+    @State private var originalTitle = ""
+    @State private var originalBody = ""
     @State private var saveTask: Task<Void, Never>?
 
     var body: some View {
@@ -70,6 +72,8 @@ struct NoteEditorView: View {
         note = try? modelContext.fetch(descriptor).first
         title = note?.title ?? ""
         bodyText = note?.body ?? ""
+        originalTitle = title
+        originalBody = bodyText
     }
 
     private func scheduleSave() {
@@ -82,9 +86,13 @@ struct NoteEditorView: View {
     }
 
     private func persistNow() {
-        guard let note, !note.isDeleted, note.title != title || note.body != bodyText else { return }
+        guard let note, !note.isDeleted, originalTitle != title || originalBody != bodyText else { return }
         note.title = title
         note.body = bodyText
         repository.save(note)
+        if note.title == title && note.body == bodyText {
+            originalTitle = title
+            originalBody = bodyText
+        }
     }
 }

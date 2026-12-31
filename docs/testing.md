@@ -44,10 +44,10 @@ The workflow:
 
 | App | CI command | Why |
 |-----|------------|-----|
-| FocusTimer | `xcodebuild test -scheme FocusTimer` | Logic tests (`FocusTimerTests`). The scheme builds that bundle for the test action. The app and widget extension are on run / profile / analyze / archive, so CI does not sign or install the widget or Live Activity. |
+| FocusTimer | `xcodebuild test -scheme FocusTimer` | Logic tests (`FocusTimerTests`). The test action also compiles the app and widget. It does not install the widget or launch a Live Activity. |
 | PulseWeather | `xcodebuild test -scheme PulseWeather` | Logic tests over the Open-Meteo decoder. No host app. |
 | LedgerLite | `xcodebuild test -scheme LedgerLite` | Logic tests over filter, totals, and CSV. No host app. |
-| SyncNotes | `xcodebuild test -scheme SyncNotes` | Logic tests over last-write-wins. The CloudKit entitlements stay on the app target, which this test action does not build. |
+| SyncNotes | `xcodebuild test -scheme SyncNotes` | Logic tests over last-write-wins. The test action also builds the app without signing. It does not contact CloudKit. |
 | SpotJournal | `xcodebuild test -scheme SpotJournal` | Logic tests (`SpotJournalTests`) for save, search, order, pins, and photo scale. No host app. |
 | LedgerLite UI | `xcodebuild test -scheme LedgerLiteUI` | UI smoke test. Separate scheme so a launch failure does not fail `LedgerLiteTests`. The test forces English and expects the “Ledger Lite” navigation bar plus accessibility id `ledger-root`. |
 | PulseWeather UI | `xcodebuild test -scheme PulseWeatherUI` | UI smoke test. Separate scheme so a launch failure does not fail `PulseWeatherTests`. The test forces English and expects the “Pulse Weather” navigation bar plus the “Search city” search field. |
