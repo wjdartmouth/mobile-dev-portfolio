@@ -7,6 +7,7 @@ enum SyncMode: String, Codable {
 }
 
 enum AccountSyncStatus: Equatable {
+    case localOnly
     case checking
     case available
     case noAccount
@@ -17,6 +18,7 @@ enum AccountSyncStatus: Equatable {
 
     var title: String {
         switch self {
+        case .localOnly: return String(localized: "Local only")
         case .checking: return String(localized: "Checking iCloud…")
         case .available: return String(localized: "iCloud Ready")
         case .noAccount: return String(localized: "No iCloud Account")
@@ -30,6 +32,7 @@ enum AccountSyncStatus: Equatable {
     var systemImage: String {
         switch self {
         case .available: return "checkmark.icloud.fill"
+        case .localOnly: return "internaldrive"
         case .checking: return "icloud"
         default: return "xmark.icloud.fill"
         }

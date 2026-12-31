@@ -5,7 +5,7 @@ final class JournalTests: XCTestCase {
         let title = "Lake" + String(UUID().uuidString.prefix(8))
         let app = XCUIApplication()
         app.launchArguments = ["-UITestDeniedLocation", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        let fixture = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "AppIcon-1024", withExtension: "png"))
+        let fixture = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "JournalPhoto", withExtension: "png"))
         app.launchEnvironment["UITEST_PHOTO"] = try Data(contentsOf: fixture).base64EncodedString()
         app.launch()
         let create = app.buttons["New entry"]

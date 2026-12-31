@@ -38,12 +38,6 @@ final class WeatherViewModel {
     }
 
     func bootstrap() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-UITestOffline") {
-            state = .failed(URLError(.notConnectedToInternet).localizedDescription)
-            return
-        }
-        #endif
         let last = await cache.load()
         guard forecastTask == nil, !Task.isCancelled else { return }
         await request(last.map { ForecastPlace($0) })
@@ -96,6 +90,11 @@ final class WeatherViewModel {
         isOfflineCache = false
         let task = Task {
             do {
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-UITestOffline") {
+                    throw URLError(.notConnectedToInternet)
+                }
+                #endif
                 let place: ForecastPlace
                 if let requested { place = requested }
                 else { place = try await locate() }
@@ -120,6 +119,10 @@ final class WeatherViewModel {
                 try? await cache.save(fresh)
             } catch {
                 guard !Task.isCancelled else { return }
+                if (error as? URLError)?.code == .notConnectedToInternet && target == nil {
+                    state = .failed(String(localized: "Check your internet connection and try again."))
+                    return
+                }
                 let message = target.map { String(format: String(localized: "Could not update %@."), $0.name) }
                 state = .failed(message ?? error.localizedDescription)
             }

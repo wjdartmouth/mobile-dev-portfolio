@@ -58,8 +58,6 @@ targets:
     sources:
       - path: UITests
       - path: ../UITestSupport
-      - path: Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
-        buildPhase: resources
     dependencies:
       - target: SpotJournal
     settings:
