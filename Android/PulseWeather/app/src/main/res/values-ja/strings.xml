@@ -33,4 +33,6 @@
     <string name="temp_range">%1$d° / %2$d°</string>
     <string name="hour_temp">%1$s、%2$s</string>
     <string name="day_row">%1$s、%2$s、%3$s</string>
+    <string name="error_city">%1$s の天気を更新できませんでした。</string>
+    <string name="retry">再試行</string>
 </resources>

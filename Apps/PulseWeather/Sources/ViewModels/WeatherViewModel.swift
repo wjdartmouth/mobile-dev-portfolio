@@ -1,5 +1,5 @@
 import Foundation
-import SwiftUI
+import Observation
 
 enum WeatherLoadState: Equatable {
     case idle
@@ -20,103 +20,106 @@ final class WeatherViewModel {
 
     private let api: any WeatherServing
     private let cache: WeatherCache
-    private let location: LocationProvider
+    private let locate: () async throws -> ForecastPlace
+    private var target: ForecastPlace?
+    private var forecastTask: Task<Void, Never>?
+    private var searchTask: Task<Void, Never>?
+    private var retrySearch = false
 
-    init(
-        api: (any WeatherServing)? = nil,
-        cache: WeatherCache? = nil,
-        location: LocationProvider? = nil
-    ) {
-        self.api = api ?? OpenMeteoClient()
-        self.cache = cache ?? .shared
-        self.location = location ?? LocationProvider()
+    init(api: any WeatherServing = OpenMeteoClient(), cache: WeatherCache = .shared,
+         locate: (() async throws -> ForecastPlace)? = nil) {
+        self.api = api
+        self.cache = cache
+        let provider = LocationProvider()
+        self.locate = locate ?? {
+            let coord = try await provider.coordinate()
+            return ForecastPlace(coord.latitude, coord.longitude, String(localized: "Current Location"))
+        }
     }
 
     func bootstrap() async {
-        if let cached = await cache.load() {
-            bundle = cached
-            isOfflineCache = true
-            state = .loaded
-        }
-        location.request()
-        await refreshUsingLocation()
-    }
-
-    func refreshUsingLocation() async {
-        state = .loading
-        do {
-            let coord = try await location.coordinate()
-            try await loadForecast(
-                latitude: coord.latitude,
-                longitude: coord.longitude,
-                placeName: String(localized: "Current Location")
-            )
-        } catch {
-            if bundle != nil {
-                state = .loaded
-                isOfflineCache = true
-            } else {
-                state = .failed(error.localizedDescription)
-            }
-        }
+        let last = await cache.load()
+        guard forecastTask == nil, !Task.isCancelled else { return }
+        await request(last.map { ForecastPlace($0) })
     }
 
     func select(_ place: GeoResult) async {
         searchQuery = ""
         searchResults = []
-        state = .loading
-        do {
-            try await loadForecast(
-                latitude: place.latitude,
-                longitude: place.longitude,
-                placeName: place.displayName
-            )
-        } catch {
-            state = .failed(error.localizedDescription)
-        }
+        searchTask?.cancel()
+        await request(ForecastPlace(place.latitude, place.longitude, place.displayName))
     }
 
     func search() async {
-        let q = searchQuery
-        guard !q.trimmingCharacters(in: .whitespaces).isEmpty else {
-            searchResults = []
-            return
+        searchTask?.cancel()
+        searchResults = []
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return }
+        let task = Task {
+            do {
+                let results = try await api.searchCities(query: query)
+                guard !Task.isCancelled else { return }
+                searchResults = results
+                if retrySearch {
+                    retrySearch = false
+                    state = bundle == nil ? .failed(String(localized: "Choose a city")) : .loaded
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                retrySearch = true
+                state = .failed(String(localized: "City search failed."))
+            }
         }
-        do {
-            searchResults = try await api.searchCities(query: q)
-        } catch {
-            searchResults = []
-        }
+        searchTask = task
+        await task.value
     }
 
     func refresh() async {
-        guard let bundle else {
-            await refreshUsingLocation()
-            return
-        }
-        state = .loading
-        do {
-            try await loadForecast(
-                latitude: bundle.latitude,
-                longitude: bundle.longitude,
-                placeName: bundle.placeName
-            )
-        } catch {
-            if self.bundle != nil {
-                state = .loaded
-                isOfflineCache = true
-            } else {
-                state = .failed(error.localizedDescription)
-            }
-        }
+        if retrySearch { await search() }
+        else { await request(target) }
     }
 
-    private func loadForecast(latitude: Double, longitude: Double, placeName: String) async throws {
-        let fresh = try await api.forecast(latitude: latitude, longitude: longitude, placeName: placeName)
-        bundle = fresh
+    func refreshUsingLocation() async { await request(nil) }
+
+    private func request(_ requested: ForecastPlace?) async {
+        forecastTask?.cancel()
+        retrySearch = false
+        target = requested
+        state = .loading
+        bundle = nil
         isOfflineCache = false
-        state = .loaded
-        try? await cache.save(fresh)
+        let task = Task {
+            do {
+                let place: ForecastPlace
+                if let requested { place = requested }
+                else { place = try await locate() }
+                try Task.checkCancellation()
+                target = place
+                let cached = await cache.load(place)
+                try Task.checkCancellation()
+                if let cached {
+                    bundle = cached
+                    isOfflineCache = true
+                }
+                var fresh = try await api.forecast(latitude: place.latitude,
+                    longitude: place.longitude, placeName: place.name)
+                try Task.checkCancellation()
+                // Open-Meteo returns grid coordinates. Keep the requested city as the cache key.
+                fresh.latitude = place.latitude
+                fresh.longitude = place.longitude
+                fresh.placeName = place.name
+                bundle = fresh
+                isOfflineCache = false
+                state = .loaded
+                try? await cache.save(fresh)
+            } catch {
+                guard !Task.isCancelled else { return }
+                let message = target.map { String(format: String(localized: "Could not update %@."), $0.name) }
+                state = .failed(message ?? error.localizedDescription)
+            }
+        }
+        forecastTask = task
+        await task.value
     }
 
     func displayTemp(_ value: Double) -> String {

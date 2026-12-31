@@ -18,13 +18,23 @@ struct WeatherRootView: View {
                     )
                     .overlay(alignment: .bottom) {
                         Button("Try again") {
-                            Task { await viewModel.refreshUsingLocation() }
+                            Task { await viewModel.refresh() }
                         }
                         .buttonStyle(.borderedProminent)
                         .padding()
                     }
                 default:
                     WeatherDashboardView(viewModel: viewModel)
+                }
+            }
+            .safeAreaInset(edge: .top) {
+                if case .failed(let message) = viewModel.state, viewModel.bundle != nil {
+                    HStack {
+                        Text(message)
+                        Button("Try again") { Task { await viewModel.refresh() } }
+                    }
+                    .padding(.horizontal)
+                    .background(.regularMaterial)
                 }
             }
             .navigationTitle("Pulse Weather")
