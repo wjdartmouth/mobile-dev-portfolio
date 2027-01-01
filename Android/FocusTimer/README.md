@@ -22,4 +22,8 @@ JVM tests cover `TimerSession` recovery plus `FocusCyclePolicy` and `TimerMath` 
 
 Use JDK 17, Android SDK platform 36 and Build Tools 35.0.0. The wrapper uses Gradle 8.11.1 with Android Gradle Plugin 8.10.1. The minimum device API is 26.
 
+## Google Play internal testing
+
+Use the [release workflow](../../.github/workflows/focus-timer.yml) for the unsigned AAB, manifest, checksums and bilingual [listing drafts](play/). The workflow installs a non-debug APK built from the AAB on a disposable Android 16 emulator. Follow the [owner signing steps](../../docs/distribution.md#sign-locally-with-the-upload-key) before internal distribution.
+
 [Android support and privacy](../../docs/focus-timer-support.md) · [Google Play preparation](../../docs/distribution.md)

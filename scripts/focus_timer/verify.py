@@ -49,15 +49,21 @@ def verify_bundle(path):
     with ZipFile(path) as archive:
         if archive.testzip() is not None:
             raise ValueError("Corrupt AAB")
+        expected = {"arm64-v8a", "x86_64"}
+        checked = set()
         for name in archive.namelist():
             if name.upper().startswith("META-INF/") and name.upper().endswith((".SF", ".RSA", ".DSA", ".EC")):
                 raise ValueError("Expected an unsigned AAB")
-            if name.endswith(".so") and name.split("/")[-2] in ("arm64-v8a", "x86_64"):
+            abi = Path(name).parent.name
+            if name.endswith(".so") and abi in expected:
+                checked.add(abi)
                 with tempfile.NamedTemporaryFile() as lib:
                     lib.write(archive.read(name))
                     lib.flush()
                     check_alignment(subprocess.check_output(["readelf", "-lW", lib.name], text=True), name)
                 print("16 KiB aligned:", name)
+        if expected - checked:
+            raise ValueError(f"Missing expected native libraries for {sorted(expected - checked)}")
 
 
 if __name__ == "__main__":

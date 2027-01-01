@@ -52,6 +52,8 @@ jobs:
           git archive 5c87b3fc973c53b918ad36a855992a9b12f392ae Android/FocusTimer | tar -x -C "$RUNNER_TEMP/previous"
           (cd "$RUNNER_TEMP/previous/Android/FocusTimer" && ./gradlew :app:assembleDebug)
       - name: Test, lint and validate the release bundle
+        env:
+          PREVIOUS_APK: ${{ runner.temp }}/previous/Android/FocusTimer/app/build/outputs/apk/debug/app-debug.apk
         run: bash scripts/focus_timer/prepare.sh
       - name: Test the generated APK and capture both locales
         uses: reactivecircus/android-emulator-runner@v2

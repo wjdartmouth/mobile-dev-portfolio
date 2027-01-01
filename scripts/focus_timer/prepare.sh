@@ -18,8 +18,18 @@ java -jar "$jar" validate --bundle="$bundle"
 java -jar "$jar" dump manifest --bundle="$bundle" --module=base > "$work/manifest.xml"
 python3 scripts/focus_timer/verify.py "$work/manifest.xml" "$bundle"
 
-# bundletool uses the same standard debug keystore as the previous test APK.
-java -jar "$jar" build-apks --bundle="$bundle" --mode=universal --overwrite --output="$work/test.apks"
+# Explicitly use a new disposable identity for both emulator APKs. Never sign the AAB.
+keydir=$(mktemp -d)
+trap 'rm -f "$keydir/test.p12"; rmdir "$keydir"' EXIT
+key="$keydir/test.p12"
+keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias androiddebugkey \
+    -keyalg RSA -keysize 2048 -validity 7 -storepass android -dname "CN=Android Debug,O=Android,C=US"
+if [[ -n "${PREVIOUS_APK:-}" ]]; then
+    "$tools/apksigner" sign --ks "$key" --ks-pass pass:android --out "$work/previous.apk" "$PREVIOUS_APK"
+    "$tools/apksigner" verify --print-certs "$work/previous.apk"
+fi
+java -jar "$jar" build-apks --bundle="$bundle" --mode=universal --overwrite --output="$work/test.apks" \
+    --ks="$key" --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
 unzip -p "$work/test.apks" universal.apk > "$work/universal.apk"
 "$tools/apksigner" verify --print-certs "$work/universal.apk"
 "$tools/zipalign" -c -P 16 4 "$work/universal.apk"

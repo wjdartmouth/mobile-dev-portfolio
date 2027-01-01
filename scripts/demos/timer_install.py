@@ -1,5 +1,5 @@
 """Exercise a bundletool Release APK on a disposable Android 16 emulator."""
-import os
+import xml.etree.ElementTree as ET
 import re
 import subprocess
 from pathlib import Path
@@ -9,7 +9,7 @@ from capture import OUT, adb, launch, shell, timer_screen, visible_tree
 
 PACKAGE = "com.jianwang.portfolio.focustimer"
 BUILD = Path("Android/FocusTimer/app/build")
-PREVIOUS = BUILD / "outputs/apk/debug/app-debug.apk"
+PREVIOUS = BUILD / "bundle-verification/previous.apk"
 APK = BUILD / "bundle-verification/universal.apk"
 NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
 
@@ -121,14 +121,16 @@ def check_install():
     time.sleep(15)
     shell("wm", "dismiss-keyguard")
     assert not shell("pm", "list", "packages", PACKAGE), "Requires a clean AVD"
-    adb("install", "-g", str(Path(os.environ["RUNNER_TEMP"]) / "previous" / PREVIOUS))
+    adb("install", "-g", str(PREVIOUS))
     start, clock = open_timer()
     assert clock.endswith("25:00")
     saved = pause_timer(start)
     shell("am", "force-stop", PACKAGE)
     adb("install", "-r", str(APK))
     installed = shell("dumpsys", "package", PACKAGE)
-    assert "DEBUGGABLE" not in installed and "versionCode=2 " in installed
+    manifest = ET.parse(BUILD / "play-review/manifest.xml").getroot()
+    code = manifest.attrib["{http://schemas.android.com/apk/res/android}versionCode"]
+    assert "DEBUGGABLE" not in installed and f"versionCode={code} " in installed
     _, restored = open_timer()
     assert saved == restored, (saved, restored)
     print("UPGRADE preserved paused time", restored)
