@@ -1,0 +1,51 @@
+name: Android list scrolling
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Android/LedgerLite/app/src/main/**/ui/**'
+      - 'Android/SpotJournal/app/src/main/**/ui/**'
+      - '.github/workflows/list-scroll.yml'
+      - '.github/performance/lists.*'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build both revisions in disposable checkouts
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          bash .github/performance/lists.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: PYTHONPATH=scripts/demos python3 -u .github/performance/lists.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scroll-samples
+          path: captures/
+          retention-days: 7

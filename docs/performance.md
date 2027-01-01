@@ -58,6 +58,27 @@ The [repeat at `28f1a06`](https://github.com/wjdartmouth/mobile-dev-portfolio/ac
 
 Both lists still missed deadlines frequently. The hosted machines vary across runs, so the percentages do not establish a speed change on phones.
 
+### Paired release builds on one emulator
+
+The [list workflow](../.github/workflows/list-scroll.yml) compares the Phase 4 merge `e419a3d` with the checked-out revision. Run **Android list scrolling** in Actions or open a PR changing either list UI. The [build script](../.github/performance/lists.sh) uses temporary source copies and signs both non-debug, unminified Release APKs with the runner's disposable debug key. No store keys are involved.
+
+The [driver](../.github/performance/lists.py) seeds each database once on a fresh Pixel 6 API 34 emulator. It installs the two APKs over the same data in baseline, candidate, candidate, baseline order. Each pass requests ART speed compilation, opens the Japanese dark-mode list at 1.0× text, verifies the first sample title and uses the swipe procedure above. It drops one valid warm-up per pass. Each revision contributes ten measured swipes per app.
+
+The job summary reports pooled frame counts, the median percentage of janky frames per swipe and the median of the ten Android p90 frame times. The `scroll-samples` artifact retains individual dumps and both commit IDs for seven days. Compare the two revisions within one job. The earlier Debug runs use different builds. Emulator scheduling, graphics and input timing still vary. There is no fixed speed threshold.
+
+Both apps now prepare date strings when Room emits a list. Ledger Lite also prepares currency strings and recalculates chart data for the filtered rows. Formatting runs on a background dispatcher before Compose renders the rows. This trades extra work and memory per database snapshot for less work while scrolling. The swipe test excludes first load, editing and photo decoding. Test larger datasets and photo-heavy journals on hardware before drawing conclusions about those cases.
+
+#### First paired run on 1 January 2027
+
+The [first comparison](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53093820551/job/164411200433) covered background formatting and list item types at `09bfbf3`. GitHub tested `83ae618`, with the same files. Each cell compares the baseline with that intermediate revision.
+
+| List | Janky frames / total | Median janky share | Median swipe p90 |
+| --- | --- | --- | --- |
+| Ledger Lite | 188/212 → 172/200 | 89.7% → 84.2% | 103 → 105 ms |
+| Spot Journal | 182/228 → 192/234 | 81.4% → 83.3% | 87 → 95 ms |
+
+Results were mixed. The emulator flagged slow command submission on 86% of candidate Ledger frames and 82% of Journal frames, compared with slow UI threads on 41% and 38%. These counters overlap and cannot identify a single cause. The next revision draws a rounded background directly on each padded row, keeping photo clipping, content colors and accessibility grouping. See [PR #19](https://github.com/wjdartmouth/mobile-dev-portfolio/pull/19) for the repeat on that revision.
+
 ### Photo previews on iOS
 
 [Spot Journal](../Apps/SpotJournal/Sources/Views/JournalThumbnailView.swift) uses ImageIO off the main thread to decode a preview for a 64 pt list row or 44 pt pin. The [size tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) cover 3× scale, aspect ratio and malformed input. The long-edge cap can soften a cropped wide photo. The Android text-only scroll run cannot measure the iOS decoder. Replay the same photo-heavy list in Instruments with Time Profiler and Allocations to check peak memory and repeated decoding.
