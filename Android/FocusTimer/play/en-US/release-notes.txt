@@ -1,0 +1,1 @@
+Updated for Android 16. Please check that a paused session survives the update and that timing works without alerts.

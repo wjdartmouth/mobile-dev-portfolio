@@ -12,6 +12,7 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 | `.github/workflows/release-checks.yml` | Run `bash scripts/check-release.sh` before review. [Offline checks and media updates](docs/testing.md#release-checks) |
 | `.github/workflows/android.yml` | Five Android builds and unit suites, connected tests and isolated Firebase rules. |
 | `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus one UI scheme per app. |
+| `.github/workflows/focus-timer.yml` | [Focus Timer release checks and local signing](docs/distribution.md). CI uses no Play credentials. |
 | `.github/workflows/demos.yml` | [Japanese demo recording and gallery](docs/demos/README.md) on manual dispatch or PR changes to `scripts/demos/`. Requires a disposable emulator. |
 | `.github/workflows/ios-screenshots.yml` | Manual iOS screenshot capture (`workflow_dispatch` only). |
 

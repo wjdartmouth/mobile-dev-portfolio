@@ -1,0 +1,88 @@
+name: Focus Timer release
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Android/FocusTimer/**'
+      - 'scripts/focus_timer/**'
+      - 'scripts/demos/capture.py'
+      - 'scripts/demos/timer_install.py'
+      - '.github/workflows/focus-timer.yml'
+      - 'docs/focus-timer-support.md'
+  push:
+    branches: [main]
+    paths:
+      - 'Android/FocusTimer/**'
+      - 'scripts/focus_timer/**'
+      - 'scripts/demos/capture.py'
+      - 'scripts/demos/timer_install.py'
+      - '.github/workflows/focus-timer.yml'
+      - 'docs/focus-timer-support.md'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Validate bundle and install on Android 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      REVIEW: Android/FocusTimer/app/build/play-review
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 platforms;android-36 build-tools;35.0.0
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the previous APK and prepare a disposable emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          mkdir "$RUNNER_TEMP/previous"
+          git archive 5c87b3fc973c53b918ad36a855992a9b12f392ae Android/FocusTimer | tar -x -C "$RUNNER_TEMP/previous"
+          (cd "$RUNNER_TEMP/previous/Android/FocusTimer" && ./gradlew :app:assembleDebug)
+      - name: Test, lint and validate the release bundle
+        env:
+          PREVIOUS_APK: ${{ runner.temp }}/previous/Android/FocusTimer/app/build/outputs/apk/debug/app-debug.apk
+        run: bash scripts/focus_timer/prepare.sh
+      - name: Test the generated APK and capture both locales
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2  # 1080 × 1920 portrait listing captures
+          disable-animations: true
+          script: python3 -u scripts/demos/timer_install.py
+      - name: Record provenance and checksums
+        run: |
+          cd "$REVIEW"
+          printf 'Commit %s\nRun %s/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > source.txt
+          find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          echo "Unsigned AAB for owner review at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum focus-timer-unsigned.aab | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focus-timer-unsigned-${{ github.sha }}
+          path: ${{ env.REVIEW }}/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: timer-diagnostics
+          path: |
+            captures/
+            Android/FocusTimer/app/build/reports/lint-results-release.txt
+          retention-days: 7

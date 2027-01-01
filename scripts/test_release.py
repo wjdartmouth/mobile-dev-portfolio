@@ -27,6 +27,17 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing Japanese keys.*start"):
             check_android(self.root)
 
+    def test_android_session_count_needs_localized_plural_forms(self):
+        xml = '<resources><plurals name="sessions">{}</plurals></resources>'
+        singular = '<item quantity="one">1 session</item>'
+        plural = '<item quantity="other">%1$d sessions</item>'
+        self.write("values-ja/strings.xml", xml.format('<item quantity="other">%1$d 回</item>'))
+        self.write("values/strings.xml", xml.format(singular + plural))
+        self.assertEqual(check_android(self.root), 1)
+        self.write("values/strings.xml", xml.format(plural))
+        with self.assertRaisesRegex(ValueError, "missing quantity"):
+            check_android(self.root)
+
     def test_ios_rejects_unfinished_and_empty_translations(self):
         for state, text in [("needs_review", "開始"), ("translated", " ")]:
             with self.subTest(state=state):

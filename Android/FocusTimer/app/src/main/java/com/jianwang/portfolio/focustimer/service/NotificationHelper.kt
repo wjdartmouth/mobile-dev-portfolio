@@ -1,9 +1,12 @@
 package com.jianwang.portfolio.focustimer.service
 
+import android.Manifest
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.jianwang.portfolio.focustimer.FocusTimerApp
 import com.jianwang.portfolio.focustimer.MainActivity
@@ -12,6 +15,10 @@ import com.jianwang.portfolio.focustimer.data.TimerPhase
 
 object NotificationHelper {
     fun notifySessionEnd(context: Context, phase: TimerPhase) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+
         val title = context.getString(
             when (phase) {
                 TimerPhase.FOCUS -> R.string.notify_focus_title
@@ -36,6 +43,10 @@ object NotificationHelper {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
         val nm = context.getSystemService(NotificationManager::class.java)
-        nm.notify(1001, notification)
+        try {
+            nm.notify(1001, notification)
+        } catch (_: SecurityException) {
+            // The user can revoke notification permission between the check and the post.
+        }
     }
 }
