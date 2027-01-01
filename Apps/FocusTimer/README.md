@@ -33,7 +33,7 @@ MVVM: views observe `@Observable` view models; persistence via SwiftData `ModelC
 ## Requirements
 
 - iOS 17.0+
-- Xcode 15+
+- Xcode 16+
 - Apple Developer Team for device + Live Activities
 - App Group: `group.com.jianwang.portfolio.focustimer` (already in entitlements)
 
@@ -46,7 +46,7 @@ xcodegen generate
 open FocusTimer.xcodeproj
 ```
 
-Select the **FocusTimer** scheme, set your signing team, and run on a simulator or device.  
+Select the **FocusTimer** scheme. Follow the [unsigned simulator instructions](../../docs/run.md#ios) or configure your signing team for a device.
 To try widgets: long-press Home Screen → Add Widget → Focus Timer.  
 Live Activities need a physical device (or a simulator with Dynamic Island).
 

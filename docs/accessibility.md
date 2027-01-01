@@ -1,5 +1,16 @@
 # Accessibility verification
 
+## Phase 3 screenshot review
+
+The first Japanese light and dark gallery exposed two low-contrast color pairs. The table uses solid foreground and background pixels from the two Android captures and the WCAG relative luminance formula. It excludes antialiased edges.
+
+| Element | Earlier foreground / background | Ratio | Revised foreground / background | Ratio |
+| --- | --- | ---: | --- | ---: |
+| [Focus Timer dark Start icon](screenshots/focus-timer/android-ja-dark.png) | `#381E72` / `#2E7D5B` | 2.63:1 | `#073B28` / `#8BD8B3` | 7.55:1 |
+| [Pulse Weather light offline label](screenshots/pulse-weather/android-ja-light.png) | `#E39B2D` / `#E6E0E9` | 1.80:1 | `#794600` / `#E6E0E9` | 6.03:1 |
+
+See the [earlier gallery](https://github.com/wjdartmouth/mobile-dev-portfolio/tree/30f253a/docs/screenshots) and [updated gallery](screenshots/README.md). These two checks cover the captured states only. Review other controls, system overlays, gesture order and speech separately.
+
 ## Phase 2 scope
 
 The regression suites exercise accessibility labels and actions on synthetic data. They cannot verify speech, gesture navigation or how comfortable a screen is to read. The following checks are repeatable from the [test instructions](testing.md).

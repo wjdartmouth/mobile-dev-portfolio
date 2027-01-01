@@ -34,6 +34,23 @@ Both builds use Debug, English, a fresh installation, the default focus duration
 
 The measured interval includes test synchronization, animation and accessibility queries. It does not measure frame presentation or pure application CPU time. Compare only within a platform. The fixed baseline-first order, host scheduling and shared caches can affect the second run. Five observations do not support a tail percentile or a speedup claim. This timer scenario does not measure peak memory. Measure allocations separately for photo decoding.
 
+## Scrolling two lists on Android
+
+[Capture job at `c4ddecd`](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53056509868/job/164290988607) on 31 December 2026. The gallery and scrolling measurements completed before a launcher dialog interrupted a separate timer recording. These results come from the completed `SCROLL` entries. The overall job failed.
+
+On one hosted Pixel 6 AVD (Android 14, API 34, Google APIs x86_64, 1080 × 2400), the [driver](../scripts/demos/gallery.py) opened the Japanese Debug activities in dark mode. [Ledger Lite](../scripts/demos/LedgerSeed.kt) had 80 expenses, including six built-in examples. [Spot Journal](../scripts/demos/JournalSeed.kt) had 80 text entries. For each upward swipe, reset `adb shell dumpsys gfxinfo PACKAGE reset`, swipe from (475, 1850) to (475, 1000) over 700 ms, wait two seconds and read `gfxinfo`. Require a changed row snapshot and a nonzero frame count. The five samples below follow one excluded warm-up.
+
+| List | Warm-up | Janky frames / total, in order | Median share per swipe | Combined count |
+| --- | --- | --- | ---: | ---: |
+| Ledger Lite | 13/15 | 14/17, 14/17, 16/17, 15/18, 15/19 | 82.4% | 74/88 |
+| Spot Journal | 16/18 | 19/20, 16/20, 16/19, 16/18, 17/20 | 85.0% | 84/97 |
+
+Both lists frequently missed deadlines on this emulator. Across the five swipes, Android flagged slow draw command submission on 73 Ledger and 82 Journal frames, and a slow UI thread on 69 and 78 respectively. The counters overlap. This single Debug run cannot isolate application work from emulator rendering and CPU contention. Repeat on a dedicated device with a profileable build, Macrobenchmark frame timing and a Perfetto trace before attributing the delay.
+
+### Photo previews on iOS
+
+[Spot Journal](../Apps/SpotJournal/Sources/Views/JournalThumbnailView.swift) uses ImageIO off the main thread to decode a preview for a 64 pt list row or 44 pt pin. The [size tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) cover 3× scale, aspect ratio and malformed input. The long-edge cap can soften a cropped wide photo. The Android text-only scroll run cannot measure the iOS decoder. Replay the same photo-heavy list in Instruments with Time Profiler and Allocations to check peak memory and repeated decoding.
+
 ## Scenarios
 
 Use a fresh checkout of the commit being measured. Record the app, commit,

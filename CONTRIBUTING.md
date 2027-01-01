@@ -9,15 +9,16 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 | `Apps/<App>/` | iOS sources plus an XcodeGen `project.yml`. No `.xcodeproj` is checked in. |
 | `Android/<App>/` | Standalone Gradle project (`./gradlew` lives in that folder). |
 | `docs/` | Architecture, testing commands, the accessibility checklist, screenshot folders, Sync Notes sync guide, iOS screenshot evidence, interview Q&A, performance protocol, and readiness index. |
-| `.github/workflows/android.yml` | Android `assembleDebug` + unit tests for all five apps. |
-| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus Ledger Lite and Pulse Weather UI smoke schemes. |
+| `.github/workflows/android.yml` | Five Android builds and unit suites, connected tests and isolated Firebase rules. |
+| `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus one UI scheme per app. |
+| `.github/workflows/demos.yml` | [Japanese demo recording and gallery](docs/demos/README.md) on manual dispatch or PR changes to `scripts/demos/`. Requires a disposable emulator. |
 | `.github/workflows/ios-screenshots.yml` | Manual iOS screenshot capture (`workflow_dispatch` only). |
 
 Package names stay `com.jianwang.portfolio.*`.
 
 ## iOS
 
-Generate a project, then open it in Xcode 15+ and set your signing team:
+Generate a project, then open it in Xcode 16+ and configure signing for physical devices.
 
 ```bash
 brew install xcodegen
@@ -39,7 +40,7 @@ xcodebuild test \
   CODE_SIGN_IDENTITY=""
 ```
 
-GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild test` (`SpotJournalTests`). Ledger Lite’s UI smoke test is scheme `LedgerLiteUI`, and Pulse Weather’s is scheme `PulseWeatherUI`, both separate from the logic tests. Screenshot capture is the manual workflow [`.github/workflows/ios-screenshots.yml`](.github/workflows/ios-screenshots.yml). See [docs/testing.md](docs/testing.md).
+GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflows/ios.yml). Spot Journal is `xcodebuild test` (`SpotJournalTests`). Each app has a separate UI scheme named after the app with a `UI` suffix. Screenshot capture is the manual workflow [`.github/workflows/ios-screenshots.yml`](.github/workflows/ios-screenshots.yml). See [docs/testing.md](docs/testing.md).
 
 ## Android
 
@@ -50,7 +51,7 @@ cd Android/FocusTimer   # or SpotJournal / PulseWeather / LedgerLite / SyncNotes
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
-Spot Journal’s domain tests run in the same `testDebugUnitTest` task as the other apps. Focus Timer also has `connectedDebugAndroidTest`, which needs an emulator and is not part of CI.
+Spot Journal’s domain tests run in the same `testDebugUnitTest` task as the other apps. A separate API 34 job runs `connectedDebugAndroidTest` in all five apps.
 
 ## Do not commit
 

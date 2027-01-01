@@ -45,6 +45,7 @@ targets:
     sources:
       - path: Tests
       - path: Sources/Domain
+      - path: Sources/Services/JournalThumbnail.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

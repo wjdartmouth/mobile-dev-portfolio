@@ -93,22 +93,8 @@ struct EntryRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Group {
-                if let image = ImageStore.image(from: entry.photoData) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .accessibilityLabel(String(localized: "Journal photo"))
-                } else {
-                    ZStack {
-                        Color.secondary.opacity(0.15)
-                        Image(systemName: "photo")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .frame(width: 64, height: 64)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            JournalThumbnailView(data: entry.photoData, side: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.title)
