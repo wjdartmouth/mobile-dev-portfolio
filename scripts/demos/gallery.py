@@ -31,7 +31,7 @@ def scroll(app, package):
 
     # One upward swipe per sample. Keep both endpoints in the list and
     # check the displayed rows, so an idle window never counts as smooth.
-    valid = 0
+    samples = []
     for attempt in range(9):
         before = rows()
         shell("dumpsys", "gfxinfo", package, "reset")
@@ -46,11 +46,11 @@ def scroll(app, package):
         if not moved or int(frames[1]) == 0:
             print("INVALID", app, attempt, "moved", moved, "total", frames[1])
             continue
-        print("SCROLL", app, valid, "janky", slow[1], "total", frames[1], flush=True)
-        valid += 1
-        if valid == 6:
-            return
-    raise AssertionError(f"{app} yielded only {valid} valid swipes")
+        print("SCROLL", app, len(samples), "janky", slow[1], "total", frames[1], flush=True)
+        samples.append((int(slow[1]), int(frames[1]), output))
+        if len(samples) == 6:
+            return samples[1:]  # Discard the warm-up.
+    raise AssertionError(f"{app} yielded only {len(samples)} valid swipes")
 
 
 if __name__ == "__main__":

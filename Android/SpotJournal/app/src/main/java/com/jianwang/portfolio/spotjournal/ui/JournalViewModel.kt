@@ -11,13 +11,16 @@ import com.jianwang.portfolio.spotjournal.data.LocationHelper
 import com.jianwang.portfolio.spotjournal.data.PhotoStore
 import com.jianwang.portfolio.spotjournal.domain.JournalDraft
 import com.jianwang.portfolio.spotjournal.domain.JournalQuery
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 data class EditorState(
@@ -41,9 +44,12 @@ class JournalViewModel(app: Application) : AndroidViewModel(app) {
     private val query = MutableStateFlow("")
     val searchQuery: StateFlow<String> = query.asStateFlow()
 
-    val entries = combine(dao.observeAll(), query) { all, raw ->
-        JournalQuery.filter(all, raw, { it.title }, { it.note }, { it.placeLabel })
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    internal fun rows(locale: Locale, zone: TimeZone) = dao.observeAll()
+        .map { prepareEntries(it, locale, zone) }
+        .combine(query) { rows, raw ->
+            JournalQuery.filter(rows, raw, { it.entry.title }, { it.entry.note }, { it.entry.placeLabel })
+        }
+        .flowOn(Dispatchers.Default)
 
     private val _editor = MutableStateFlow(EditorState())
     val editor: StateFlow<EditorState> = _editor.asStateFlow()

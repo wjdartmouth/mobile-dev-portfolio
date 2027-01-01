@@ -7,15 +7,16 @@ import com.jianwang.portfolio.ledgerlite.LedgerLiteApp
 import com.jianwang.portfolio.ledgerlite.R
 import com.jianwang.portfolio.ledgerlite.data.Expense
 import com.jianwang.portfolio.ledgerlite.data.ExpenseCategory
-import com.jianwang.portfolio.ledgerlite.data.toLedgerLine
-import com.jianwang.portfolio.ledgerlite.domain.LedgerAnalytics
+import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 data class FormState(
@@ -34,10 +35,11 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     val searchQuery = query.asStateFlow()
     val selectedCategory = categoryFilter.asStateFlow()
 
-    val expenses = combine(dao.observeAll(), query, categoryFilter) { all, q, cat ->
-        val kept = LedgerAnalytics.filter(all.map { it.toLedgerLine() }, q, cat?.name).map { it.id }.toSet()
-        all.filter { it.id in kept }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    internal fun ledger(locale: Locale, zone: TimeZone) = combine(
+        dao.observeAll().map { prepareExpenses(it, locale, zone) }, query, categoryFilter
+    ) { rows, text, category ->
+        ledgerContent(rows, text, category?.name, locale)
+    }.flowOn(Dispatchers.Default)
 
     private val _form = MutableStateFlow(FormState())
     val form: StateFlow<FormState> = _form.asStateFlow()

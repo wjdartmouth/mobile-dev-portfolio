@@ -60,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -80,8 +81,7 @@ import com.jianwang.portfolio.spotjournal.R
 import com.jianwang.portfolio.spotjournal.data.JournalEntry
 import com.jianwang.portfolio.spotjournal.domain.JournalPin
 import java.io.File
-import java.text.DateFormat
-import java.util.Date
+import java.util.TimeZone
 import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
@@ -91,7 +91,10 @@ fun SpotJournalRoot(vm: JournalViewModel = viewModel()) {
     val nav = rememberNavController()
     val back by nav.currentBackStackEntryAsState()
     val route = back?.destination?.route ?: "list"
-    val entries by vm.entries.collectAsState()
+    val locale = LocalConfiguration.current.locales[0]
+    val zone = TimeZone.getDefault()
+    val rows by remember(vm, locale, zone) { vm.rows(locale, zone) }
+        .collectAsState(initial = emptyList())
     val query by vm.searchQuery.collectAsState()
 
     Scaffold(
@@ -124,12 +127,12 @@ fun SpotJournalRoot(vm: JournalViewModel = viewModel()) {
     ) { padding ->
         NavHost(nav, startDestination = "list", modifier = Modifier.padding(padding)) {
             composable("list") {
-                ListScreen(entries, query, onQuery = vm::setQuery, onOpen = {
+                ListScreen(rows, query, onQuery = vm::setQuery, onOpen = {
                     vm.edit(it); nav.navigate("edit/${it.id}")
                 }, onDelete = vm::delete)
             }
             composable("map") {
-                MapScreen(entries) { entry ->
+                MapScreen(remember(rows) { rows.map { it.entry } }) { entry ->
                     vm.edit(entry); nav.navigate("edit/${entry.id}")
                 }
             }
@@ -146,7 +149,7 @@ fun SpotJournalRoot(vm: JournalViewModel = viewModel()) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ListScreen(
-    entries: List<JournalEntry>,
+    rows: List<JournalRow>,
     query: String,
     onQuery: (String) -> Unit,
     onOpen: (JournalEntry) -> Unit,
@@ -161,14 +164,14 @@ private fun ListScreen(
             placeholder = { Text(stringResource(R.string.search_hint)) },
             singleLine = true
         )
-        if (entries.isEmpty()) {
+        if (rows.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.empty_spots), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(entries, key = { it.id }) { entry ->
-                    EntryCard(entry, onOpen, onDelete)
+                items(rows, key = { it.entry.id }, contentType = { it.entry.photoPath != null }) { row ->
+                    EntryCard(row, onOpen, onDelete)
                 }
             }
         }
@@ -176,8 +179,8 @@ private fun ListScreen(
 }
 
 @Composable
-private fun EntryCard(entry: JournalEntry, onOpen: (JournalEntry) -> Unit, onDelete: (JournalEntry) -> Unit) {
-    val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, java.util.Locale.getDefault()) }
+private fun EntryCard(row: JournalRow, onOpen: (JournalEntry) -> Unit, onDelete: (JournalEntry) -> Unit) {
+    val entry = row.entry
     Card(Modifier.fillMaxWidth().clickable { onOpen(entry) }) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (entry.photoPath != null) {
@@ -192,7 +195,7 @@ private fun EntryCard(entry: JournalEntry, onOpen: (JournalEntry) -> Unit, onDel
             Column(Modifier.weight(1f)) {
                 Text(entry.title, fontWeight = FontWeight.SemiBold)
                 if (entry.placeLabel != null) Text(entry.placeLabel!!, style = MaterialTheme.typography.bodySmall)
-                Text(fmt.format(Date(entry.createdAt)), style = MaterialTheme.typography.bodySmall)
+                Text(row.date, style = MaterialTheme.typography.bodySmall)
             }
             IconButton(onClick = { onDelete(entry) }) {
                 Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete, entry.title))
@@ -217,7 +220,7 @@ private fun MapScreen(entries: List<JournalEntry>, onOpen: (JournalEntry) -> Uni
         } else {
             OsmMap(withCoords, Modifier.weight(1f).fillMaxWidth())
             LazyColumn(Modifier.height(160.dp), contentPadding = PaddingValues(8.dp)) {
-                items(withCoords) { e ->
+                items(withCoords, key = { it.id }) { e ->
                     val place = e.placeLabel ?: "${e.latitude}, ${e.longitude}"
                     Text(
                         stringResource(R.string.map_row, e.title, place),

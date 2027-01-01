@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -61,13 +62,7 @@ import com.jianwang.portfolio.ledgerlite.R
 import com.jianwang.portfolio.ledgerlite.data.CsvExporter
 import com.jianwang.portfolio.ledgerlite.data.Expense
 import com.jianwang.portfolio.ledgerlite.data.ExpenseCategory
-import com.jianwang.portfolio.ledgerlite.data.toLedgerLine
-import com.jianwang.portfolio.ledgerlite.domain.LedgerAnalytics
-import java.text.DateFormat
-import java.text.NumberFormat
-import java.util.Currency
-import java.util.Date
-import java.util.Locale
+import java.util.TimeZone
 
 private val categoryColors = listOf(
     Color(0xFF4CAF50), Color(0xFF2196F3), Color(0xFF9C27B0),
@@ -77,7 +72,10 @@ private val categoryColors = listOf(
 @Composable
 fun LedgerRoot(vm: LedgerViewModel = viewModel()) {
     val nav = rememberNavController()
-    val expenses by vm.expenses.collectAsState()
+    val locale = LocalConfiguration.current.locales[0]
+    val zone = TimeZone.getDefault()
+    val ledger by remember(vm, locale, zone) { vm.ledger(locale, zone) }
+        .collectAsState(initial = LedgerContent())
     val query by vm.searchQuery.collectAsState()
     val cat by vm.selectedCategory.collectAsState()
     val context = LocalContext.current
@@ -85,12 +83,12 @@ fun LedgerRoot(vm: LedgerViewModel = viewModel()) {
     NavHost(nav, startDestination = "home") {
         composable("home") {
             HomeScreen(
-                expenses, query, cat,
+                ledger, query, cat,
                 onQuery = vm::setQuery,
                 onCategory = vm::setCategoryFilter,
                 onDelete = vm::delete,
                 onAdd = { vm.resetForm(); nav.navigate("add") },
-                onShare = { CsvExporter.share(context, expenses) }
+                onShare = { CsvExporter.share(context, ledger.rows.map { it.expense }) }
             )
         }
         composable("add") {
@@ -102,7 +100,7 @@ fun LedgerRoot(vm: LedgerViewModel = viewModel()) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreen(
-    expenses: List<Expense>,
+    ledger: LedgerContent,
     query: String,
     category: ExpenseCategory?,
     onQuery: (String) -> Unit,
@@ -111,8 +109,6 @@ private fun HomeScreen(
     onAdd: () -> Unit,
     onShare: () -> Unit
 ) {
-    val lines = remember(expenses) { expenses.map { it.toLedgerLine() } }
-    val groups = remember(lines) { LedgerAnalytics.groups(lines) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -148,46 +144,46 @@ private fun HomeScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(groups.toList()) { (code, rows) ->
-                    val total = LedgerAnalytics.totalCents(rows)
-                    val byCat = LedgerAnalytics.categoryTotals(rows).associate { it.category to it.totalCents }
+                items(ledger.summaries, key = { "summary:${it.code}" }, contentType = { "summary" }) { summary ->
                     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            DonutChart(byCat, code, Modifier.size(96.dp))
+                            DonutChart(summary, Modifier.size(96.dp))
                             Spacer(Modifier.size(16.dp))
                             Column {
                                 Text(stringResource(R.string.total), style = MaterialTheme.typography.labelMedium)
-                                val totalLabel = stringResource(R.string.cd_total, formatMoney(total, code))
-                                Text(formatMoney(total, code), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+                                val totalLabel = stringResource(R.string.cd_total, summary.amount)
+                                Text(summary.amount, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
                                     modifier = Modifier.semantics { contentDescription = totalLabel })
-                                Text(stringResource(R.string.expense_count, rows.size), style = MaterialTheme.typography.bodyMedium)
+                                Text(stringResource(R.string.expense_count, summary.count), style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                     }
                 }
-                if (expenses.isEmpty()) {
+                if (ledger.rows.isEmpty()) {
                     item { Text(stringResource(R.string.empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
-                items(expenses, key = { it.id }) { e -> ExpenseRow(e, onDelete) }
+                items(ledger.rows, key = { it.expense.id }, contentType = { "expense" }) { row ->
+                    ExpenseRow(row, onDelete)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun DonutChart(byCat: Map<String, Long>, code: String, modifier: Modifier) {
-    val total = byCat.values.sum().coerceAtLeast(1)
+private fun DonutChart(summary: CurrencySummary, modifier: Modifier) {
+    val total = summary.minor.coerceAtLeast(1)
     val entries = ExpenseCategory.entries
-    val totals = byCat.map { (name, value) ->
+    val totals = summary.categories.map { (name, value) ->
         val category = ExpenseCategory.entries.firstOrNull { it.name == name }
         val label = category?.let { stringResource(it.labelRes) } ?: name
-        "$label ${formatMoney(value, code)}"
+        "$label ${value.amount}"
     }
     val chartLabel = (listOf(stringResource(R.string.cd_chart)) + totals).joinToString(", ")
     Canvas(modifier.semantics { contentDescription = chartLabel }) {
         var start = -90f
         entries.forEachIndexed { idx, cat ->
-            val value = byCat[cat.name] ?: 0L
+            val value = summary.categories[cat.name]?.minor ?: 0L
             if (value == 0L) return@forEachIndexed
             val sweep = 360f * value / total
             drawArc(
@@ -203,16 +199,16 @@ private fun DonutChart(byCat: Map<String, Long>, code: String, modifier: Modifie
 }
 
 @Composable
-private fun ExpenseRow(expense: Expense, onDelete: (Expense) -> Unit) {
-    val fmt = remember { DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault()) }
+private fun ExpenseRow(row: ExpenseDisplay, onDelete: (Expense) -> Unit) {
+    val expense = row.expense
     val categoryLabel = stringResource(expense.categoryRes())
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(expense.title, fontWeight = FontWeight.Medium)
-                Text(stringResource(R.string.row_meta, categoryLabel, fmt.format(Date(expense.spentAt))), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.row_meta, categoryLabel, row.date), style = MaterialTheme.typography.bodyMedium)
             }
-            Text(formatMoney(expense.amountCents, expense.currency), fontWeight = FontWeight.SemiBold)
+            Text(row.amount, fontWeight = FontWeight.SemiBold)
             IconButton(onClick = { onDelete(expense) }) {
                 Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete, expense.title))
             }
@@ -248,15 +244,6 @@ private fun AddExpenseScreen(vm: LedgerViewModel, onBack: () -> Unit, onSaved: (
         form.error?.let { Text(it, color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
     }
-}
-
-private fun formatMoney(cents: Long, code: String): String {
-    val fmt = NumberFormat.getCurrencyInstance(Locale.getDefault())
-    fmt.currency = Currency.getInstance(code)
-    val amount = com.jianwang.portfolio.ledgerlite.domain.Money.major(cents, code)
-    fmt.minimumFractionDigits = amount.scale()
-    fmt.maximumFractionDigits = amount.scale()
-    return fmt.format(amount)
 }
 
 private fun Expense.categoryRes(): Int =
