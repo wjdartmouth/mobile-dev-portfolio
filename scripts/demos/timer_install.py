@@ -53,11 +53,14 @@ def wait_node(label):
     raise AssertionError(f"Missing {label}")
 
 
-def tap(label, left_edge=False):
+def center(label):
     node = wait_node(label)
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-    x = x1 + 2 if left_edge else (x1 + x2) // 2
-    shell("input", "tap", str(x), str((y1 + y2) // 2))
+    return str((x1 + x2) // 2), str((y1 + y2) // 2)
+
+
+def tap(label):
+    shell("input", "tap", *center(label))
 
 
 def screenshot(locale, screen):
@@ -85,7 +88,10 @@ def check_completion():
     # Set the shortest supported interval through the real settings UI.
     tap("タイマーをリセット")
     tap("設定")
-    tap("集中（分）、25", left_edge=True)
+    # Compose expands the accessibility bounds beyond the tappable track.
+    # Start inside the slider and drag past its minimum.
+    x, y = center("集中（分）、25")
+    shell("input", "swipe", x, y, "0", y, "600")
     wait_node("集中（分）、5")
     screenshot("ja-JP", "settings")
     tap("タイマー")
