@@ -2,6 +2,36 @@
 
 Domain policies are pure (no SwiftData, Room, or UI). View models and repositories call them. Coverage is all five apps. Spot Journal’s iOS and Android save rules differ, and the tests lock that difference instead of inventing one shared rule.
 
+## Release checks
+
+Run the [same checks as GitHub Actions](../.github/workflows/release-checks.yml) from a Git checkout with Bash and Python 3.10 or later. No SDK, emulator, account or network access is needed. Stage any new files first. The checker uses Git's list of tracked paths and reads the working copies.
+
+```bash
+bash scripts/check-release.sh
+```
+
+The workflow runs on pull requests, pushes to `main` and manual dispatch. On a pull request, the logged SHA identifies GitHub's test merge. After merging, check the release, Android and iOS results on the same `main` commit.
+
+| Check | What a failure means |
+| --- | --- |
+| Tracked paths | Git tracks a file covered by a repository `.gitignore` rule. Review the file and the rule. This check cannot detect arbitrary secrets. |
+| Interview packet | A local link, heading, thumbnail, gallery dimension or media digest differs from the reviewed packet. External links and the visual content still need review. |
+| Localization | Check matching Android string names and nonempty text in default and Japanese resources. The current iOS catalogs use explicit translated English and Japanese string units, including permission and widget text. Review wording and layout on devices. |
+| Regression tests | The release verifier or Android recorder accepted bad input or rejected a valid fixture. |
+| SQLite migrations | Inspect the [fixture checks](../scripts/check-room-upgrades.py) for rollback and data preservation. Repeat upgrades on installed apps separately. |
+
+### Updating reviewed media
+
+Keep the [iOS workflow manifest](screenshots/ios-manifest.md) with the exact five PNGs from its [successful capture](ios-screenshot-evidence.md). For Android, inspect the four frames per app and keep each `android-ja.png` identical to `android-ja-light.png`. Review all changed [demo clips](demos/README.md) against their transcripts.
+
+After an intentional Android or GIF update, rebuild [the digest list](media.sha256) from the repository root in Bash. Inspect the diff against the intended files and rerun the checks. CI never refreshes the list.
+
+```bash
+(cd docs && shasum -a 256 demos/*.gif screenshots/*/android-{en,en-font-1.3,ja-dark,ja-light}.png | LC_ALL=C sort -k2 > media.sha256)
+git diff -- docs/media.sha256
+bash scripts/check-release.sh
+```
+
 ## Android (required CI path)
 
 Run from the repository root with [JDK 17 and the Android SDK](run.md#android).

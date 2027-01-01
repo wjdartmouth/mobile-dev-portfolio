@@ -2,6 +2,12 @@
 
 [English](../README.md) · [日本語](../README.ja.md) · [Release notes](release-notes.md) · [Run an app](run.md) · [Interview guide](interview-qa.md)
 
+## Post-merge verification
+
+[PR #17](https://github.com/wjdartmouth/mobile-dev-portfolio/pull/17) merged as [`e419a3d`](https://github.com/wjdartmouth/mobile-dev-portfolio/commit/e419a3de491ee441cf4a75b2cd3360d95dc0a2d1) on 1 January 2027. Its tree matches the final PR revision `099cda3`. The [Android run](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53078016422) and [iOS run](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53078016415) cover that merge. The [final recording run](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53074781233) and [simulator replay](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53074781631) passed on `099cda3`. The gallery below keeps the original capture dates and hashes.
+
+For subsequent changes, run [the offline release checks](testing.md#release-checks) with `bash scripts/check-release.sh`. The workflow validates the checked-in evidence alongside the platform builds. New screenshots still require a separate capture and visual review.
+
 ## Frozen candidate
 
 The March interview packet uses [candidate `28f1a06`](https://github.com/wjdartmouth/mobile-dev-portfolio/tree/28f1a06ac8b74b0a5e9ca09a34f15dc4efa8500d). All four Actions runs below are associated with that revision. The manual simulator workflow checked out the candidate directly. Pull-request jobs used GitHub's test merge `adb8fe42195cd80700707a235850157121609c74` over `5c87b3f`. A GitHub comparison found zero file differences between the candidate and that test merge. Subsequent commits leave app sources unchanged.
