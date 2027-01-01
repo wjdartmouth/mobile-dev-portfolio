@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -38,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -51,6 +55,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -202,8 +207,16 @@ private fun DonutChart(summary: CurrencySummary, modifier: Modifier) {
 private fun ExpenseRow(row: ExpenseDisplay, onDelete: (Expense) -> Unit) {
     val expense = row.expense
     val categoryLabel = stringResource(expense.categoryRes())
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Only the background needs rounded corners. Avoid clipping every child as the list moves.
+    val colors = CardDefaults.cardColors()
+    CompositionLocalProvider(LocalContentColor provides colors.contentColor) {
+        Row(
+            Modifier.fillMaxWidth()
+                .background(colors.containerColor, CardDefaults.shape)
+                .semantics { isTraversalGroup = true }
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(expense.title, fontWeight = FontWeight.Medium)
                 Text(stringResource(R.string.row_meta, categoryLabel, row.date), style = MaterialTheme.typography.bodyMedium)

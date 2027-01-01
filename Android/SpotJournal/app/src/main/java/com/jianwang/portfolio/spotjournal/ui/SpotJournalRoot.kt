@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +37,8 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -51,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +68,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -81,8 +85,8 @@ import com.jianwang.portfolio.spotjournal.R
 import com.jianwang.portfolio.spotjournal.data.JournalEntry
 import com.jianwang.portfolio.spotjournal.domain.JournalPin
 import java.io.File
-import java.util.TimeZone
 import java.util.Locale
+import java.util.TimeZone
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -181,8 +185,16 @@ private fun ListScreen(
 @Composable
 private fun EntryCard(row: JournalRow, onOpen: (JournalEntry) -> Unit, onDelete: (JournalEntry) -> Unit) {
     val entry = row.entry
-    Card(Modifier.fillMaxWidth().clickable { onOpen(entry) }) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Only the background needs rounded corners. Avoid clipping every child as the list moves.
+    val colors = CardDefaults.cardColors()
+    CompositionLocalProvider(LocalContentColor provides colors.contentColor) {
+        Row(
+            Modifier.fillMaxWidth().clickable { onOpen(entry) }
+                .background(colors.containerColor, CardDefaults.shape)
+                .semantics { isTraversalGroup = true }
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             if (entry.photoPath != null) {
                 AsyncImage(
                     model = File(entry.photoPath),
@@ -359,7 +371,7 @@ private fun EditorScreen(vm: JournalViewModel, onBack: () -> Unit, onSaved: () -
                     )
                 } else Text(
                     state.placeLabel ?: state.latitude?.let {
-                        String.format(java.util.Locale.getDefault(), "%.4f, %.4f", it, state.longitude)
+                        String.format(Locale.getDefault(), "%.4f, %.4f", it, state.longitude)
                     } ?: stringResource(R.string.no_location),
                     style = MaterialTheme.typography.bodyLarge
                 )

@@ -68,6 +68,17 @@ The job summary reports pooled frame counts, the median percentage of janky fram
 
 Both apps now prepare date strings when Room emits a list. Ledger Lite also prepares currency strings and recalculates chart data for the filtered rows. Formatting runs on a background dispatcher before Compose renders the rows. This trades extra work and memory per database snapshot for less work while scrolling. The swipe test excludes first load, editing and photo decoding. Test larger datasets and photo-heavy journals on hardware before drawing conclusions about those cases.
 
+#### First paired run on 1 January 2027
+
+The [first comparison](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53093820551/job/164411200433) covered background formatting and list item types at `09bfbf3`. GitHub tested `83ae618`, with the same files. Each cell compares the baseline with that intermediate revision.
+
+| List | Janky frames / total | Median janky share | Median swipe p90 |
+| --- | --- | --- | --- |
+| Ledger Lite | 188/212 → 172/200 | 89.7% → 84.2% | 103 → 105 ms |
+| Spot Journal | 182/228 → 192/234 | 81.4% → 83.3% | 87 → 95 ms |
+
+Results were mixed. The emulator flagged slow command submission on 86% of candidate Ledger frames and 82% of Journal frames, compared with slow UI threads on 41% and 38%. These counters overlap and cannot identify a single cause. The next revision draws a rounded background directly on each padded row, keeping photo clipping, content colors and accessibility grouping. See [PR #19](https://github.com/wjdartmouth/mobile-dev-portfolio/pull/19) for the repeat on that revision.
+
 ### Photo previews on iOS
 
 [Spot Journal](../Apps/SpotJournal/Sources/Views/JournalThumbnailView.swift) uses ImageIO off the main thread to decode a preview for a 64 pt list row or 44 pt pin. The [size tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) cover 3× scale, aspect ratio and malformed input. The long-edge cap can soften a cropped wide photo. The Android text-only scroll run cannot measure the iOS decoder. Replay the same photo-heavy list in Instruments with Time Profiler and Allocations to check peak memory and repeated decoding.
