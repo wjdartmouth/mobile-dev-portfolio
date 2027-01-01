@@ -20,4 +20,6 @@ cd Android/FocusTimer
 
 JVM tests cover `TimerSession` recovery plus `FocusCyclePolicy` and `TimerMath` (cadence, zero minutes, `65` → `1:05`, `3660` → `1h 01m`). The unused WorkManager dependency is unchanged.
 
-Requires JDK 17 and Android SDK 34.
+Use JDK 17, Android SDK platform 36 and Build Tools 35.0.0. The wrapper uses Gradle 8.11.1 with Android Gradle Plugin 8.10.1. The minimum device API is 26.
+
+[Android support and privacy](../../docs/focus-timer-support.md) · [Google Play preparation](../../docs/distribution.md)

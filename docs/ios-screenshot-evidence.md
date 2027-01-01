@@ -45,4 +45,8 @@ For a hiring packet, pair the artifact with:
 - [the accessibility checklist](accessibility.md);
 - [the testing notes](testing.md).
 
-If the workflow is not run, that workflow still produces no artifact. Committed frames under `docs/screenshots/<app>/ios.png` now cover all five apps. Focus Timer, Spot Journal, and Ledger Lite are the earlier `macos-15` / Xcode 16.4 / iPhone 17 Pro Max / iOS 26.2 frames. Pulse Weather and Sync Notes were captured on 29 Dec 2026 on macOS 26.6.2 with Xcode 27.2, simulator iPhone 27.2 / iOS 27.2. The [gallery](screenshots/README.md) links to the original frames. The manual workflow still has not been run.
+## First capture and correction
+
+The [initial workflow on main](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53069862046) produced five PNGs and five successful TSV rows. The Markdown renderer used a literal backslash and the letter t as separators, splitting app names and losing the status fields. The Pulse Weather frame also showed a loading state. That run is excluded from the release evidence.
+
+The updated workflow uses a tab separator, an explicit English Debug build, the offline Pulse Weather launch argument and local-only Sync Notes. The [validator](../scripts/verify-portfolio.py) rejects missing, duplicate or unsuccessful app rows, and checks each image against its recorded dimensions and SHA-256. Run `python3 scripts/verify-portfolio.py --ios-capture ios-screenshot-out` against the extracted artifact, or omit the argument to check the committed gallery and repository links.

@@ -37,8 +37,8 @@ English strings are `res/values/strings.xml`. Japanese is `res/values-ja/strings
 ## Requirements
 
 - JDK **17**
-- Android SDK **34** / build-tools 34.0.0
-- Android Studio with Android Gradle Plugin 8.5.2 support
+- Focus Timer uses SDK **36** and Build Tools 35.0.0. The other apps use SDK **34** and Build Tools 34.0.0.
+- Use an Android Studio version supporting Android Gradle Plugin 8.10.1 for Focus Timer and 8.5.2 for the other apps.
 - minSdk **26** (Android 8.0)
 
 ## Build one app

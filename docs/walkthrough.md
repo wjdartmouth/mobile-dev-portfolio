@@ -27,3 +27,26 @@ Pick one language per pass. The first column gives the elapsed time and the next
 | 4:10 [Evidence](readiness.md) | I separate what each test establishes. A database assertion checks the saved value. A UI test checks what the user can find after reopening. The accessibility audit found clipped labels, but a passing automation run cannot tell me whether a screen reader lands on the right control after a retry. I would check that on a device and repeat the note deletion scenario with two installed clients. Which failure would you like to explore in the code? | 保存した値はデータベースで、再起動後に利用者が見つけられるかは UI テストで確認します。自動検査ではラベルの見切れを発見できましたが、再試行後に読み上げのフォーカスが適切な場所に戻るかは実機での確認が必要です。次はその確認と、実機 2 台でのメモ削除と再接続を試します。ここまでの例の中で、詳しくコードをご覧になりたい箇所はありますか。 |
 
 Timing is a practice aid. Allow a few seconds at each cue for pointing and switching tabs. The cue check budgets 120 English words or 260 Japanese characters per minute, plus the measured clip durations in the longer version. Personal speaking pace and live questions will change the duration. 時間配分は練習用の目安です。説明の速さに合わせて画面を指す時間を調整してください。
+
+## Independent review · 初見での確認
+
+Give a reviewer only the repository home page, a prepared SDK and a running simulator or emulator. Keep the answer key below folded. No cloud sign-in is necessary. Record elapsed time and the first confusing step. An automated link check cannot establish a person's time to find the demo.
+
+初めて見る人にはトップページと準備済みの開発環境だけを渡します。下の確認例は閉じたまま、所要時間と最初に迷った箇所を記録します。クラウドへのログインは不要です。
+
+1. Find a failure-and-recovery clip in 30 seconds. Name the failure and identify any simulated service. 30 秒以内に復旧の動画を見つけ、失敗した操作と模擬環境の有無を説明してください。
+2. Launch one app from the documented steps. Time from cloning to the first usable screen. 手順に従って 1 本起動し、クローンから操作可能になるまでの時間を測ってください。
+3. Find the test protecting that behavior. Say which assertion would fail if the bug returned. その動作を守るテストを探し、不具合が再発した場合に失敗する検証を説明してください。
+
+<details>
+<summary>Reviewer key · 確認例</summary>
+
+| Story | Failure → recovery | Test to inspect |
+| --- | --- | --- |
+| [Timer](demos/README.md#focus-timer) | Lost callbacks → recover elapsed time. 描画停止後も経過時間を反映。 | [Paused value after relaunch](../Apps/FocusTimer/UITests/TimerTests.swift) and [running recovery](../scripts/demos/capture.py) |
+| [Notes](demos/README.md#sync-notes) | Competing edits → both stores agree on revision 3. 競合後も第 3 版で一致。 | [Both Room stores agree after two syncs](../scripts/demos/NoteConflictDemo.kt) |
+| [Weather](demos/README.md#pulse-weather) | Failed request → keep Osaka at 11°C and retry to 19°C. 大阪の保存データから同じ地点を再取得。 | [City, temperature and retry assertions](../Android/PulseWeather/app/src/androidTest/java/com/jianwang/portfolio/pulseweather/OfflineRetryTest.kt) |
+
+For each language, try giving the explanation without the clip, then compare with the transcript. If the reviewer misses a step, record the device, language, elapsed time, missed link and expected label. Use a fresh reviewer to check any navigation change.
+
+</details>

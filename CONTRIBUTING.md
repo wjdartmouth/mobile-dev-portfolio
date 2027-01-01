@@ -44,7 +44,7 @@ GitHub Actions runs that matrix in [`.github/workflows/ios.yml`](.github/workflo
 
 ## Android
 
-JDK 17 and Android SDK 34:
+Use JDK 17 with [the SDK versions for each app](docs/run.md#android).
 
 ```bash
 cd Android/FocusTimer   # or SpotJournal / PulseWeather / LedgerLite / SyncNotes
