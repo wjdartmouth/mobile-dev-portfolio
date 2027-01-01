@@ -6,6 +6,7 @@ struct EntryEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var viewModel: EntryEditorViewModel
+    @State private var showMissingTitle = false
 
     init(locationService: LocationService, entry: JournalEntry?) {
         _viewModel = State(initialValue: EntryEditorViewModel(entry: entry, locationService: locationService))
@@ -14,13 +15,13 @@ struct EntryEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                photoSection
                 Section("Details") {
                     TextField("Title", text: $viewModel.title)
                         .accessibilityLabel("Entry title")
                     TextField("Short note", text: $viewModel.note, axis: .vertical)
                         .lineLimit(3...8)
                 }
+                photoSection
                 locationSection
                 if let error = viewModel.errorMessage {
                     Section {
@@ -28,6 +29,7 @@ struct EntryEditorView: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(viewModel.isEditing ? "Edit Spot" : "New Spot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -36,6 +38,10 @@ struct EntryEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        guard viewModel.canSave else {
+                            showMissingTitle = true
+                            return
+                        }
                         do {
                             try viewModel.save(into: modelContext)
                             dismiss()
@@ -43,8 +49,11 @@ struct EntryEditorView: View {
                             viewModel.errorMessage = error.localizedDescription
                         }
                     }
-                    .disabled(!viewModel.canSave || viewModel.isSaving)
+                    .disabled(viewModel.isSaving)
                 }
+            }
+            .alert("Title is required.", isPresented: $showMissingTitle) {
+                Button("OK", role: .cancel) { }
             }
             .sheet(isPresented: $viewModel.showCamera) {
                 CameraPicker { image in
@@ -61,18 +70,19 @@ struct EntryEditorView: View {
     private var photoSection: some View {
         Section("Photo") {
             if let image = ImageStore.image(from: viewModel.photoData) {
-                    Image(uiImage: image)
+                Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(maxHeight: 220)
+                    .frame(height: 220)
                     .clipped()
                     .accessibilityLabel(String(localized: "Selected photo"))
                     .listRowInsets(EdgeInsets())
                 Button("Remove photo", role: .destructive, action: viewModel.clearPhoto)
             }
             PhotosPicker(selection: $viewModel.selectedItem, matching: .images) {
-                Label("Choose from Library", systemImage: "photo.on.rectangle")
+                Label("Library", systemImage: "photo.on.rectangle")
             }
+            .accessibilityLabel("Choose from Library")
             Button {
                 viewModel.showCamera = true
             } label: {

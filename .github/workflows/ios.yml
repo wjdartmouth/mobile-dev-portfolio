@@ -51,6 +51,15 @@ jobs:
           - app: PulseWeather
             scheme: PulseWeatherUI
             action: test
+          - app: FocusTimer
+            scheme: FocusTimerUI
+            action: test
+          - app: SpotJournal
+            scheme: SpotJournalUI
+            action: test
+          - app: SyncNotes
+            scheme: SyncNotesUI
+            action: test
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -130,11 +139,13 @@ jobs:
           xcrun simctl boot "${udid}" || true
           xcrun simctl bootstatus "${udid}" -b
           # Unsigned simulator build. No Apple Developer team, profile, or secret.
-          # FocusTimer's test action builds FocusTimerTests only (not the widget).
+          # All UI targets run on the selected simulator without clones.
           xcodebuild "${{ matrix.action }}" \
             -project "${{ matrix.app }}.xcodeproj" \
             -scheme "${{ matrix.scheme }}" \
             -destination "platform=iOS Simulator,id=${udid}" \
+            -parallel-testing-enabled NO \
+            CODE_SIGN_ENTITLEMENTS="$GITHUB_WORKSPACE/.github/scripts/empty.entitlements" \
             -destination-timeout 180 \
             -derivedDataPath "${RUNNER_TEMP}/DerivedData" \
             -resultBundlePath "${RUNNER_TEMP}/${{ matrix.app }}.xcresult" \
@@ -142,6 +153,13 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             COMPILER_INDEX_STORE_ENABLE=NO
+
+      - name: Verify the widget binary embedded by the app
+        if: matrix.scheme == 'FocusTimerUI'
+        run: |
+          widget="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/FocusTimer.app/PlugIns/FocusTimerWidgets.appex"
+          test -x "$widget/FocusTimerWidgets"
+          plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Info.plist" | grep -Fx com.apple.widgetkit-extension
 
       - name: Upload result bundle
         if: failure()

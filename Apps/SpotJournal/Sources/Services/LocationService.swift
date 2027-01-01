@@ -32,10 +32,16 @@ final class LocationService: NSObject, ObservableObject {
     }
 
     func requestPermission() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UITestDeniedLocation") { return }
+        #endif
         manager.requestWhenInUseAuthorization()
     }
 
     func currentLocation() async throws -> CLLocation {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UITestDeniedLocation") { throw LocationError.denied }
+        #endif
         authorization = manager.authorizationStatus
         switch authorization {
         case .notDetermined:

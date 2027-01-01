@@ -11,16 +11,30 @@ struct WeatherRootView: View {
                     ProgressView("Loading weather…")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .failed(let message) where viewModel.bundle == nil:
-                    ContentUnavailableView(
-                        "Couldn't load weather",
-                        systemImage: "wifi.slash",
-                        description: Text(message)
-                    )
-                    .overlay(alignment: .bottom) {
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            Image(systemName: "wifi.slash")
+                                .font(.largeTitle)
+                                .accessibilityHidden(true)
+                            Text("Couldn't load weather")
+                                .font(.title2.bold())
+                                .accessibilityAddTraits(.isHeader)
+                            Text(message)
+                        }
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                    }
+                    .defaultScrollAnchor(.center)
+                    .safeAreaInset(edge: .bottom) {
                         Button("Try again") {
                             Task { await viewModel.refresh() }
                         }
                         .buttonStyle(.borderedProminent)
+                        .tint(Color(red: 0.08, green: 0.32, blue: 0.64))
+                        .foregroundStyle(.white)
+                        .controlSize(.large)
                         .padding()
                     }
                 default:

@@ -11,4 +11,9 @@ final class LedgerLiteSmokeTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["ledger-root"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.navigationBars["Ledger Lite"].waitForExistence(timeout: 5))
     }
+
+    func testAccessibility() throws {
+        try checkAccessibility(arguments: [], primary: ["Add expense", "支出を追加"],
+                               editor: ["Expense title", "支出のタイトル"])
+    }
 }

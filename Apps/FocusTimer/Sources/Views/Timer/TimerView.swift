@@ -8,17 +8,24 @@ struct TimerView: View {
         NavigationStack {
             ZStack {
                 backgroundGradient
-                VStack(spacing: 32) {
-                    phaseBadge
-                    ring
-                    controls
-                    todaySummary
+                ViewThatFits(in: .vertical) {
+                    timerContent.fixedSize(horizontal: false, vertical: true)
+                    ScrollView { timerContent }
                 }
-                .padding()
             }
             .navigationTitle("Focus Timer")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    private var timerContent: some View {
+        VStack(spacing: 32) {
+            phaseBadge
+            ring
+            controls
+            todaySummary
+        }
+        .padding()
     }
 
     private var backgroundGradient: some View {
@@ -70,7 +77,7 @@ struct TimerView: View {
                     .accessibilityAddTraits(.updatesFrequently)
                 Text(viewModel.isRunning ? "Running" : "Paused")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary)
             }
         }
         .frame(width: 260, height: 260)
@@ -122,7 +129,7 @@ struct TimerView: View {
                 .foregroundStyle(.green)
             Text(String(format: String(localized: "%lld focus sessions today"), locale: .current, viewModel.completedFocusCount))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
         }
         .accessibilityElement(children: .combine)
     }

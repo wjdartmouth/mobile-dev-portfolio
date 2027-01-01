@@ -29,7 +29,7 @@ struct LedgerRootView: View {
                 }
             }
             .navigationTitle("Ledger Lite")
-            .searchable(text: $viewModel.searchText, prompt: "Search expenses")
+            .searchable(text: $viewModel.searchText, prompt: "Search")
             .onChange(of: viewModel.searchText) { _, _ in viewModel.reload() }
             .onChange(of: viewModel.currency) { _, _ in viewModel.reload() }
             .onChange(of: viewModel.filter) { _, _ in viewModel.reload() }

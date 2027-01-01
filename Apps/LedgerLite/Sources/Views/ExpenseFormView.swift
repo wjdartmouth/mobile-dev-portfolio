@@ -41,6 +41,7 @@ struct ExpenseFormView: View {
                                 Label(CategoryCopy.name(category.name), systemImage: category.symbol).tag(Optional(category))
                             }
                         }
+                        .pickerStyle(.inline)
                         .accessibilityLabel("Category picker")
                     }
                 }

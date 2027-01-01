@@ -1,5 +1,7 @@
 package com.jianwang.portfolio.syncnotes.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -225,7 +227,7 @@ private fun NoteCard(
 @Composable
 private fun EditorScreen(vm: NotesViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
     val editor by vm.editor.collectAsState()
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TopAppBar(
             title = { Text(stringResource(if (editor.id == null) R.string.new_note else R.string.edit_note)) },
             navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.close)) } },

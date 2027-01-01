@@ -19,7 +19,6 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-    resources:
       - path: Resources/Assets.xcassets
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
@@ -53,6 +52,22 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
+  SpotJournalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+      - path: ../UITestSupport
+    dependencies:
+      - target: SpotJournal
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.jianwang.portfolio.spotjournal.uitests
+        TEST_TARGET_NAME: SpotJournal
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
 schemes:
   SpotJournal:
     build:
@@ -65,3 +80,14 @@ schemes:
       config: Debug
       targets:
         - name: SpotJournalTests
+  SpotJournalUI:
+    build:
+      targets:
+        SpotJournal: [run, test]
+        SpotJournalUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: SpotJournalUITests

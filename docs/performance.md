@@ -1,18 +1,38 @@
-# Performance and instrumentation protocol
+# Performance and instrumentation
 
-This document defines how to collect performance evidence for the portfolio.
-It is a measurement plan and evidence template; it does not report results that
-have not been observed.
+## Focus Timer results on 31 December 2026
 
-## Current status
+[Paired run](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52945987312) compared `4c4a732` with PR revision `434763d` (test merge `1591d72`). Times are milliseconds from Start to the Pause control. One excluded warm-up and five retained samples per row.
 
-As of 21 December 2026:
+| Device and build | Revision | Warm-up | Samples in order | Median |
+| --- | --- | ---: | --- | ---: |
+| Android 14 API 34, Pixel 6 AVD, Debug | Baseline | 178.83 | 179.63, 265.59, 201.52, 156.61, 100.80 | 179.63 |
+| Same emulator | Candidate | 147.81 | 172.41, 147.88, 144.80, 121.59, 170.47 | 147.88 |
+| iOS 26.2, iPhone 17 Pro Max simulator, Debug | Baseline | 3657.15 | 2183.50, 1652.52, 1759.62, 1581.22, 1575.71 | 1652.52 |
+| Same simulator | Candidate | 3399.89 | 1602.15, 1628.02, 1524.77, 1575.86, 1530.82 | 1575.86 |
 
-- No performance numbers are claimed for iOS or Android.
-- No Instruments or Macrobenchmark run has been committed.
-- The repository contains no production analytics or production credentials.
-- CI proves the documented build/test jobs, not frame pacing, memory, or battery behavior.
-- The screenshot workflow proves simulator image provenance only; it is not a performance test.
+### iOS trace review
+
+The [macOS job](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52945987312/job/163923571635) used Xcode 16.4 on a virtual Apple M1 and simulator runtime 23C54. The Instruments 16.0 Time Profiler recordings lasted 46.32 and 46.23 seconds. XCTest started its separate replays approximately 26 and 18 seconds into those recordings. Both traces cover initial interactions and stop before the final tap. The trace tables of contents identify the widget but do not establish app-specific CPU attribution. There is no CPU improvement claim. Future recordings request 90 seconds to allow for test runner setup. This does not change the five timings collected before each replay.
+
+### Android trace review
+
+The [Linux job](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52945987312/job/163923571180) used Google APIs x86_64 image `UE1A.230829.050/12077443`. Both 18-second Perfetto replays completed. Trace Processor v60 reported no data-loss counters. The longest main-thread traversal in each replay occurred at startup, before the measured loop. It took 312.0 ms on the baseline and 578.9 ms on the candidate.
+
+[Inspecting scheduler states](../.github/performance/first-traversal.sql) showed 75.0 versus 288.4 ms runnable but waiting for CPU (R and R+), 137.7 versus 189.7 ms running, and 99.3 versus 100.8 ms sleeping. Scheduler delay accounts for about 213 ms of the 267 ms startup gap. The remaining CPU difference warrants repeated cold-launch profiling on dedicated hardware. A single startup in each replay cannot establish a launch regression.
+
+## Repeating the Focus Timer comparison
+
+The [measurement workflow](../.github/workflows/performance.yml) extracts the Phase 1 baseline `4c4a732` and runs it before the candidate on one freshly booted virtual device per platform. Run it from Actions with **Focus Timer measurements** on the desired revision. The scripts assume a disposable checkout and emulator. They install and remove Focus Timer and write test sources into the checkout.
+
+Both builds use Debug, English, a fresh installation, the default focus duration and no prior sessions. The iOS harness uses the same project specification and test source for both revisions. It skips the notification prompt. Android grants the notification permission and disables the network. The test resets the timer, waits for Start, taps it, observes Pause, pauses, and repeats. It never finishes a session or builds up history.
+
+- Android uses elapsed realtime from immediately before Compose `performClick` through the Pause visibility assertion.
+- iOS uses system uptime from immediately before XCUITest `tap` through Pause appearing in the accessibility tree.
+- Sample zero warms up the process. The [summary script](../.github/performance/summarize.py) checks for six distinct iterations and reports the median of samples 1–5. Filtering the logs for `TIMINGS` gives the raw values.
+- A separate replay collects a Perfetto system trace on Android and attempts Instruments Time Profiler on iOS. The workflow retains logs and traces for seven days. Do not use real user data.
+
+The measured interval includes test synchronization, animation and accessibility queries. It does not measure frame presentation or pure application CPU time. Compare only within a platform. The fixed baseline-first order, host scheduling and shared caches can affect the second run. Five observations do not support a tail percentile or a speedup claim. This timer scenario does not measure peak memory. Measure allocations separately for photo decoding.
 
 ## Scenarios
 
@@ -87,18 +107,6 @@ try {
 }
 ~~~
 
-This is an example for a future instrumentation pass. The existing Android CI
-does not run a Macrobenchmark or a connected performance test.
-
-## Evidence table
-
-Complete this table only after the run. Use medians and state the sample size.
-A blank or TBD cell is preferable to an estimate.
-
-| Commit | App / scenario | Platform + device | Build | n | Median | P95 | Memory peak | Artifact / notes |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
-
 ## Interpretation rules
 
 - Compare a build with its own baseline on the same device and OS.
@@ -107,16 +115,3 @@ A blank or TBD cell is preferable to an estimate.
 - A simulator result can reveal regressions but is not a battery or radio measurement for physical hardware.
 - If the scenario is not repeatable, document the confounder instead of publishing a precise-looking number.
 - Do not add analytics SDKs or production endpoints just to obtain portfolio evidence.
-
-## Interview framing
-
-A defensible answer is:
-
-> "I defined repeatable cold, warm, offline, list, image, and sync scenarios
-> first. I would capture Instruments and Macrobenchmark traces on a fixed
-> device, publish medians with sample size and environment, and keep the
-> instrumentation debug-only. The repository currently documents the protocol;
-> it does not claim measurements that have not been run."
-
-Next step: run one iOS scenario and one Android scenario, then replace the
-template row with observed values and links to sanitized trace notes.

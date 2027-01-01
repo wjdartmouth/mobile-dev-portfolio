@@ -39,6 +39,12 @@ final class EntryEditorViewModel {
             longitude = entry.longitude
             placeName = entry.placeName
         }
+        #if DEBUG
+        if entry == nil, let fixture = ProcessInfo.processInfo.environment["UITEST_PHOTO"],
+           let data = Data(base64Encoded: fixture), let image = UIImage(data: data) {
+            setCameraImage(image)
+        }
+        #endif
     }
 
     func loadPhoto() async {

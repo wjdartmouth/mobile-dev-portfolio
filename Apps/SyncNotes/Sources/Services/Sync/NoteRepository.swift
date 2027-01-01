@@ -30,6 +30,12 @@ final class NoteRepository {
     }
 
     func refreshAccountAndMode() async {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UITestLocalOnly") {
+            forceLocalMode()
+            return
+        }
+        #endif
         localOnly = false
         accountStatus = await cloud.accountStatus()
         activeMode = accountStatus.isCloudUsable && !localOnly ? .cloudKit : .localOnly
@@ -38,7 +44,8 @@ final class NoteRepository {
     func forceLocalMode() {
         localOnly = true
         activeMode = .localOnly
-        syncMessage = String(localized: "Local only")
+        accountStatus = .localOnly
+        syncMessage = nil
     }
 
     func create() -> Note? {
@@ -78,6 +85,7 @@ final class NoteRepository {
             retry = false
             await refreshAccountAndMode()
             guard activeMode == .cloudKit else {
+                if localOnly { return }
                 syncMessage = String(localized: "CloudKit unavailable — working in local fallback mode.")
                 return
             }

@@ -3,6 +3,8 @@ package com.jianwang.portfolio.pulseweather.ui
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -120,7 +122,8 @@ fun WeatherRoot(vm: WeatherViewModel = viewModel()) {
                     CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
                 }
                 is WeatherUi.Error -> Column(Modifier.fillMaxSize()) {
-                    Text(state.message, color = MaterialTheme.colorScheme.error)
+                    Text(state.message, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     androidx.compose.material3.TextButton(onClick = vm::refresh) {
                         Text(stringResource(R.string.retry))
                     }

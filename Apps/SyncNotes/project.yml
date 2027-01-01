@@ -19,7 +19,6 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-    resources:
       - path: Resources/Assets.xcassets
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
@@ -52,6 +51,22 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
+  SyncNotesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+      - path: ../UITestSupport
+    dependencies:
+      - target: SyncNotes
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.jianwang.portfolio.syncnotes.uitests
+        TEST_TARGET_NAME: SyncNotes
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
 schemes:
   SyncNotes:
     build:
@@ -64,3 +79,14 @@ schemes:
       config: Debug
       targets:
         - name: SyncNotesTests
+  SyncNotesUI:
+    build:
+      targets:
+        SyncNotes: [run, test]
+        SyncNotesUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: SyncNotesUITests

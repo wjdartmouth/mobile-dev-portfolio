@@ -52,7 +52,7 @@ struct FilterChip: View {
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .frame(minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .background(
                     Capsule().fill(selected ? color.opacity(0.25) : Color.secondary.opacity(0.12))
                 )

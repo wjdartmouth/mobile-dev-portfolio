@@ -14,11 +14,18 @@ struct NotesRootView: View {
         NavigationStack(path: $path) {
             Group {
                 if listVM.notes.isEmpty {
-                    ContentUnavailableView(
-                        "No notes yet",
-                        systemImage: "note.text",
-                        description: Text("Create a note. It stays on-device and syncs when iCloud is available.")
-                    )
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            Label("No notes yet", systemImage: "note.text")
+                                .font(.title2.bold())
+                                .accessibilityAddTraits(.isHeader)
+                            Text("Create a note. It stays on-device and syncs when iCloud is available.")
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                            accountBanner
+                        }
+                        .padding()
+                    }
                 } else {
                     List {
                         accountBanner
@@ -52,7 +59,7 @@ struct NotesRootView: View {
                 }
             }
             .navigationTitle("Sync Notes")
-            .searchable(text: $listVM.searchText, prompt: "Search notes")
+            .searchable(text: $listVM.searchText, prompt: "Search")
             .onChange(of: listVM.searchText) { _, _ in listVM.reload() }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -76,12 +83,6 @@ struct NotesRootView: View {
             }
             .navigationDestination(for: UUID.self) { id in
                 NoteEditorView(noteID: id)
-            }
-            .safeAreaInset(edge: .bottom) {
-                if listVM.notes.isEmpty {
-                    accountBanner
-                        .padding()
-                }
             }
         }
         .onChange(of: path.count) { _, _ in listVM.reload() }
@@ -112,15 +113,20 @@ struct NotesRootView: View {
 
     private var accountBanner: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(repository.accountStatus.title, systemImage: repository.accountStatus.systemImage)
-                .font(.subheadline.weight(.semibold))
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: repository.accountStatus.systemImage)
+                    .accessibilityHidden(true)
+                Text(repository.accountStatus.title)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.subheadline.weight(.semibold))
             Text(modeCopy)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
             if let message = repository.syncMessage {
                 Text(message)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let last = repository.lastSyncAt {
                 Text(
@@ -130,8 +136,8 @@ struct NotesRootView: View {
                         last.formatted(date: .abbreviated, time: .shortened)
                     )
                 )
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,14 +170,14 @@ struct NoteRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(note.title.isEmpty ? String(localized: "Untitled") : note.title)
                     .font(.headline)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(note.preview)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                 Text(note.updatedAt, format: .dateTime.month().day().hour().minute())
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
