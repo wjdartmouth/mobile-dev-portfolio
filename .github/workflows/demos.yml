@@ -80,7 +80,16 @@ jobs:
           ./gradlew :app:assembleDebug :app:bundleRelease
           bundle=app/build/outputs/bundle/release/app-release.aab
           unzip -tq "$bundle"
-          unzip -Z1 "$bundle" | grep -E '\.so$' || true
+          # Check every 64-bit ELF load segment against the 16 KiB minimum.
+          unzip -q "$bundle" 'base/lib/*/*.so' -d "$RUNNER_TEMP/libs"
+          for lib in "$RUNNER_TEMP"/libs/base/lib/{arm64-v8a,x86_64}/*.so; do
+            echo "$lib"
+            readelf -lW "$lib" | awk '$1 == "LOAD" {print $NF}' > "$RUNNER_TEMP/alignment"
+            test -s "$RUNNER_TEMP/alignment"
+            while read -r alignment; do
+              test "$((alignment))" -ge 16384
+            done < "$RUNNER_TEMP/alignment"
+          done
           manifest=$(find app/build/intermediates/merged_manifests -path '*/release/*/AndroidManifest.xml' -print -quit)
           grep -E 'uses-permission|targetSdkVersion|versionCode|versionName' "$manifest"
           grep -q 'android:targetSdkVersion="36"' "$manifest"
@@ -92,3 +101,10 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: python3 -u scripts/demos/timer_install.py
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: timer-install-diagnostics
+          path: captures/
+          retention-days: 7
