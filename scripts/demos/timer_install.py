@@ -1,9 +1,10 @@
 """Exercise a bundletool Release APK on a disposable Android 16 emulator."""
-import xml.etree.ElementTree as ET
 import re
+import struct
 import subprocess
 from pathlib import Path
 import time
+import xml.etree.ElementTree as ET
 
 from capture import OUT, adb, launch, shell, timer_screen, visible_tree
 
@@ -64,6 +65,8 @@ def screenshot(locale, screen):
     dest.mkdir(parents=True, exist_ok=True)
     data = subprocess.check_output(["adb", "exec-out", "screencap", "-p"], timeout=20)
     assert data.startswith(b"\x89PNG\r\n\x1a\n")
+    dimensions = struct.unpack(">II", data[16:24])
+    assert dimensions == (1080, 1920), dimensions
     (dest / f"{screen}.png").write_bytes(data)
 
 
@@ -107,6 +110,7 @@ def check_completion():
     tap("Timer")
     tap("Skip phase")
     wait_node("Focus")
+    wait_node("1 focus session today")
     tap("Start")
     wait_node("Pause")
     screenshot("en-US", "running")
@@ -116,6 +120,7 @@ def check_completion():
 
 def check_install():
     shell("input", "keyevent", "KEYCODE_WAKEUP")
+    shell("settings", "put", "system", "screen_off_timeout", "1800000")
     shell("wm", "dismiss-keyguard")
     shell("input", "keyevent", "KEYCODE_HOME")
     time.sleep(15)

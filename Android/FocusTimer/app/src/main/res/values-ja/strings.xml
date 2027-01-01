@@ -11,7 +11,9 @@
     <string name="phase_long_break">長休憩</string>
     <string name="running">計測中</string>
     <string name="paused">一時停止</string>
-    <string name="sessions_today">今日の集中は %1$d 回</string>
+    <plurals name="sessions_today">
+        <item quantity="other">今日の集中は %1$d 回</item>
+    </plurals>
     <string name="cd_timer_progress">タイマーの進行 %1$d パーセント</string>
     <string name="cd_remaining">残り時間 %1$s</string>
     <string name="cd_reset">タイマーをリセット</string>
@@ -21,7 +23,9 @@
     <string name="history_empty">まだ記録がありません。集中タイマーを始めましょう。</string>
     <string name="chart_title">集中セッション（最近）</string>
     <string name="cd_chart">日ごとの最近の集中回数</string>
-    <string name="chart_bar">%1$s、%2$d 回</string>
+    <plurals name="chart_bar">
+        <item quantity="other">%1$s、%2$d 回</item>
+    </plurals>
     <string name="minutes_short">%1$d分</string>
     <string name="settings_focus">集中（分）</string>
     <string name="settings_short">小休憩</string>

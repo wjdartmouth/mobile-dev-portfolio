@@ -23,7 +23,7 @@ Use [Focus Timer release](../.github/workflows/focus-timer.yml) on a reviewed co
 
 1. Download the `focus-timer-unsigned-<commit>` artifact within 14 days. Extract it outside the repository on a trusted computer. Save the AAB SHA-256 from the job summary independently of the ZIP.
 2. Inside the extracted directory, run `shasum -a 256 -c SHA256SUMS` and inspect `source.txt`. Match the AAB digest to the job summary. The checksum file alone cannot establish who built the package.
-3. Review `manifest.xml`, the bilingual text under `play/`, the screenshots and the support text. Check the version code against every Play track, including drafts. If a change is needed, update the app version and [release expectations](../scripts/focus_timer/verify.py), rerun CI and review the new artifact.
+3. Review `manifest.xml`, the lint report, the bilingual text under `play/`, the screenshots and the support text. Check the version code against every Play track, including drafts. If a change is needed, update the app version and [release expectations](../scripts/focus_timer/verify.py), rerun CI and review the new artifact.
 4. For a local rebuild on Linux with [JDK 17 and the Android SDK](run.md#android), install Bash, Python 3.10+, curl, unzip, binutils and coreutils. Run `bash scripts/focus_timer/prepare.sh` from a clean checkout. This produces the unsigned bundle and a local test APK. CI separately adds the device checks, screenshots and provenance.
 
 The [preparation script](../scripts/focus_timer/prepare.sh) runs Release unit tests, Android lint and `bundleRelease`. It checks the published digest of [bundletool 1.18.3](https://github.com/google/bundletool/releases/tag/1.18.3), validates the AAB, reads its base manifest, checks native load alignment and generates a universal APK. It verifies the APK signature and 16 KiB ZIP alignment. Unexpected permissions, a debug or test-only manifest, or a mismatched package or version stop the build.
@@ -55,12 +55,12 @@ The upgrade preserved 24:54, and a fresh install counted down from 25:00 to 24:5
 
 ## Listing drafts
 
-The [English](../Android/FocusTimer/play/en-US/) and [Japanese](../Android/FocusTimer/play/ja-JP/) folders contain separate title, short description, full description and internal release notes files. The release artifact adds running-timer, settings and history screenshots in both languages. Review each against the corresponding signed build. Confirm the current Play asset requirements and supply the owner-approved store icon, feature graphic, support email and public privacy URL before submission.
+The [English](../Android/FocusTimer/play/en-US/) and [Japanese](../Android/FocusTimer/play/ja-JP/) folders contain separate title, short description, full description and internal release notes files. The release artifact adds 1080 × 1920 portrait screenshots of the running timer, settings and history in both languages. Review each against the corresponding signed build. Confirm the current Play asset requirements and supply the owner-approved store icon, feature graphic, support email and public privacy URL before submission.
 
 ## Owner-run internal test
 
 1. Check account verification, testing eligibility, package ownership, target policy, app access, audience, content rating, ads, data safety and support details. Verify the signed bundle in Play Console and inspect the pre-launch report.
-2. Invite consenting testers on the internal track. Test a clean install using the Play opt-in link and a phone without restored data. Verify English and Japanese, large type, TalkBack order, widget state, rotation and notification denial.
+2. Invite consenting testers on the internal track and share the [bilingual test guide](../Android/FocusTimer/play/README.md). Test a clean install using the Play opt-in link and a phone without restored data. Verify English and Japanese, large type, TalkBack order, widget state, rotation and notification denial.
 3. On a second phone, install the previous signed build, save settings, complete one focus session and pause another. Update through Play without uninstalling. Compare the settings, history count and remaining time. Reboot, relaunch and check for duplicate alerts.
 4. Record build codes, Android version, model, locale, results and redacted failures. Stop rollout for lost data, duplicate completions or broken timing. Fix forward with a higher code and repeat affected checks. Keep tester identities private.
 5. Review beta feedback and rollout scope with the account owner. Record internal distribution, submission, approval and public availability separately. Keep [recordings](demos/README.md) and [local installation](run.md) available for interviews independently of store access.

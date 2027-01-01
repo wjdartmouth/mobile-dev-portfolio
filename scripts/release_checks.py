@@ -6,10 +6,18 @@ import xml.etree.ElementTree as ET
 
 def android_keys(path):
     keys = set()
-    for string in ET.parse(path).findall("string"):
+    for string in ET.parse(path).getroot():
+        if string.tag not in ("string", "plurals"):
+            continue
         if string.get("translatable") == "false":
             continue
         name = string.attrib["name"]
+        if string.tag == "plurals":
+            name = f"plurals/{name}"
+            forms = {item.get("quantity"): "".join(item.itertext()).strip() for item in string.findall("item")}
+            required = {"other"} if path.parent.name == "values-ja" else {"one", "other"}
+            if not all(forms.get(key) for key in required):
+                raise ValueError(f"{path}: missing quantity in {name}")
         if name in keys or not "".join(string.itertext()).strip():
             raise ValueError(f"{path}: duplicate or empty string {name}")
         keys.add(name)

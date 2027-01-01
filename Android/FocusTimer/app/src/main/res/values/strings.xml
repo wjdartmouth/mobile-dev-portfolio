@@ -11,7 +11,10 @@
     <string name="phase_long_break">Long Break</string>
     <string name="running">Running</string>
     <string name="paused">Paused</string>
-    <string name="sessions_today">%1$d focus sessions today</string>
+    <plurals name="sessions_today">
+        <item quantity="one">%1$d focus session today</item>
+        <item quantity="other">%1$d focus sessions today</item>
+    </plurals>
     <string name="cd_timer_progress">Timer progress %1$d percent</string>
     <string name="cd_remaining">Remaining time %1$s</string>
     <string name="cd_reset">Reset timer</string>
@@ -21,7 +24,10 @@
     <string name="history_empty">No sessions yet. Start a focus timer!</string>
     <string name="chart_title">Focus sessions (recent)</string>
     <string name="cd_chart">Recent focus sessions by day</string>
-    <string name="chart_bar">%1$s, %2$d sessions</string>
+    <plurals name="chart_bar">
+        <item quantity="one">%1$s, %2$d session</item>
+        <item quantity="other">%1$s, %2$d sessions</item>
+    </plurals>
     <string name="minutes_short">%1$dm</string>
     <string name="settings_focus">Focus (minutes)</string>
     <string name="settings_short">Short break</string>

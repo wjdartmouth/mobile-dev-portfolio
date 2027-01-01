@@ -52,6 +52,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -133,7 +134,9 @@ private fun TimerScreen(vm: TimerViewModel) {
             modifier = Modifier.semantics { heading() }
         )
         Text(
-            text = stringResource(R.string.sessions_today, state.completedFocusCount),
+            text = pluralStringResource(
+                R.plurals.sessions_today, state.completedFocusCount, state.completedFocusCount
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -241,7 +244,7 @@ private fun DailyChart(sessions: List<FocusSession>) {
                 byDay.forEach { pair ->
                     val day = pair.first
                     val count = pair.second
-                    val barLabel = stringResource(R.string.chart_bar, day, count)
+                    val barLabel = pluralStringResource(R.plurals.chart_bar, count, day, count)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.semantics { contentDescription = barLabel }
