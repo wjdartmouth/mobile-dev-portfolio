@@ -11,15 +11,15 @@ git clone https://github.com/wjdartmouth/mobile-dev-portfolio.git
 cd mobile-dev-portfolio
 ```
 
-For an unmerged PR, check out its branch before continuing. For example, use `git switch phase-3/bilingual-portfolio` while PR #15 is open. After merge, use the default branch.
+When reviewing an open pull request, switch to its branch after cloning. For [PR #17](https://github.com/wjdartmouth/mobile-dev-portfolio/pull/17), run `git switch phase-4/release-candidate`. After merge, use `main`.
 
-PR #15 のレビュー中は、クローン後に `git switch phase-3/bilingual-portfolio` で切り替えてください。マージ後は既定のブランチを使います。
+レビュー中はクローン後に対象のブランチへ切り替えます。PR #17 では `git switch phase-4/release-candidate` を実行します。マージ後は `main` を使います。
 
 ## Android
 
-Use JDK 17 and the Android SDK with platform 34, Build Tools 34.0.0 and Platform Tools. Set `ANDROID_HOME`, put `adb` on PATH and start one API 34 emulator. The minimum app API is 26. Allow network access for Gradle dependencies on the first build. The wrapper supplies Gradle.
+Use JDK 17 and Android SDK Platform Tools. Focus Timer needs SDK platform 36 and Build Tools 35.0.0. For the other four apps install SDK platform 34 and Build Tools 34.0.0. Set `ANDROID_HOME`, put `adb` on PATH and start one API 34 emulator. The minimum app API is 26. Allow network access for Gradle dependencies on the first build. The wrapper supplies Gradle.
 
-JDK 17 と Android SDK（Platform 34、Build Tools 34.0.0、Platform Tools）を用意し、`ANDROID_HOME` と `adb` の PATH を設定します。API 34 のエミュレーターを1台起動してください。アプリは API 26 以上に対応しています。初回ビルドでは依存関係を取得するため通信が必要です。
+JDK 17 と Android SDK Platform Tools を用意します。Focus Timer には Platform 36 と Build Tools 35.0.0、ほかの 4 本には Platform 34 と Build Tools 34.0.0 が必要です。`ANDROID_HOME` と `adb` の PATH を設定します。API 34 のエミュレーターを1台起動してください。アプリは API 26 以上に対応しています。初回ビルドでは依存関係を取得するため通信が必要です。
 
 ```bash
 java -version
@@ -30,9 +30,9 @@ adb install -r "Android/$app/app/build/outputs/apk/debug/app-debug.apk"
 adb shell am start -W -n "com.jianwang.portfolio.$(echo "$app" | tr A-Z a-z)/.MainActivity"
 ```
 
-Alternatively, open `Android/FocusTimer` in Android Studio with Android Gradle Plugin 8.5.2 support and press Run. If more than one device is connected, set `ANDROID_SERIAL` before installing. You can decline notification access and still try the timer.
+Alternatively, open `Android/FocusTimer` in Android Studio with Android Gradle Plugin 8.10.1 support and press Run. If more than one device is connected, set `ANDROID_SERIAL` before installing. You can decline notification access and still try the timer.
 
-Android Studio（Android Gradle Plugin 8.5.2 対応版）で `Android/FocusTimer` を開き、Run を押しても起動できます。端末が複数ある場合は `ANDROID_SERIAL` を設定してください。通知を許可しなくてもタイマーを試せます。
+Android Studio（Android Gradle Plugin 8.10.1 対応版）で `Android/FocusTimer` を開き、Run を押しても起動できます。端末が複数ある場合は `ANDROID_SERIAL` を設定してください。通知を許可しなくてもタイマーを試せます。
 
 ## iOS
 
@@ -102,7 +102,7 @@ Deny location, enter a title, save and reopen. Use a sample photo if available. 
 
 ## Prepared-machine timings · 起動までの時間
 
-The 15-minute target assumes an installed SDK, available runtime and working dependency access. These are individual observations. CI checks out a clean tree and may restore dependency caches.
+These observations predate the Focus Timer SDK 36 upgrade. The 15-minute target assumes an installed SDK, available runtime and working dependency access. These are individual observations. CI checks out a clean tree and may restore dependency caches.
 
 | Check | Observed interval | Boundary |
 | --- | --- | --- |
@@ -112,4 +112,4 @@ The 15-minute target assumes an installed SDK, available runtime and working dep
 
 The iOS observation uses the CI test scheme. The interactive Simulator install commands above were not separately timed. No measurement includes downloading Xcode or a system image.
 
-SDK とランタイムを導入済みの環境では、両方の CI で 15 分以内に起動を確認しました。Android の 54 秒は APK 作成までです。iOS は UI テスト経由の結果で、手動インストールの所要時間は未計測です。初回の開発環境の構築時間は含みません。
+以下の計測は Focus Timer の SDK 36 移行前のものです。SDK とランタイムを導入済みの環境では、両方の CI で 15 分以内に起動を確認しました。Android の 54 秒は APK 作成までです。iOS は UI テスト経由の結果で、手動インストールの所要時間は未計測です。初回の開発環境の構築時間は含みません。

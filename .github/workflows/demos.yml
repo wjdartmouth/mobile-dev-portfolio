@@ -20,8 +20,10 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools platforms;android-34 build-tools;34.0.0
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 platforms;android-36 build-tools;35.0.0
       - uses: gradle/actions/setup-gradle@v4
+      - name: Check UI dump retries
+        run: python3 -m unittest discover -s scripts/demos -p test_capture.py
       - name: Build demo instrumentation in the disposable checkout
         run: |
           git rev-parse HEAD
@@ -49,5 +51,62 @@ jobs:
         if: always()
         with:
           name: japanese-demos
+          path: captures/
+          retention-days: 7
+
+  timer-install:
+    name: Focus Timer bundle and install checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 platforms;android-36 build-tools;35.0.0
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the upgrade pair and inspect the unsigned release
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          mkdir "$RUNNER_TEMP/previous"
+          git archive 5c87b3fc973c53b918ad36a855992a9b12f392ae Android/FocusTimer | tar -x -C "$RUNNER_TEMP/previous"
+          (cd "$RUNNER_TEMP/previous/Android/FocusTimer" && ./gradlew :app:assembleDebug)
+          cd Android/FocusTimer
+          ./gradlew :app:assembleDebug :app:bundleRelease
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          unzip -tq "$bundle"
+          # Check every 64-bit ELF load segment against the 16 KiB minimum.
+          unzip -q "$bundle" 'base/lib/*/*.so' -d "$RUNNER_TEMP/libs"
+          for lib in "$RUNNER_TEMP"/libs/base/lib/{arm64-v8a,x86_64}/*.so; do
+            echo "$lib"
+            readelf -lW "$lib" | awk '$1 == "LOAD" {print $NF}' > "$RUNNER_TEMP/alignment"
+            test -s "$RUNNER_TEMP/alignment"
+            while read -r alignment; do
+              test "$((alignment))" -ge 16384
+            done < "$RUNNER_TEMP/alignment"
+          done
+          manifest=$(find app/build/intermediates/merged_manifests -path '*/release/*/AndroidManifest.xml' -print -quit)
+          grep -E 'uses-permission|targetSdkVersion|versionCode|versionName' "$manifest"
+          grep -q 'android:targetSdkVersion="36"' "$manifest"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: python3 -u scripts/demos/timer_install.py
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: timer-install-diagnostics
           path: captures/
           retention-days: 7

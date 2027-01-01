@@ -89,10 +89,23 @@ def wait_for_launcher(tree):
 
 
 def visible_tree(package):
+    path = "/sdcard/window.xml"
     for _ in range(6):
-        shell("uiautomator", "dump", "/sdcard/window.xml")
-        xml = adb("exec-out", "cat", "/sdcard/window.xml")
-        tree = ET.fromstring(xml)
+        # A null accessibility root can exit with status 0 and leave the
+        # previous XML in place. Only read a confirmed new dump.
+        status = shell("uiautomator", "dump", path)
+        if not status.endswith(f"dumped to: {path}"):
+            xml = status or "UI Automator did not report a dump"
+            print(xml)
+            time.sleep(1)
+            continue
+        xml = adb("exec-out", "cat", path)
+        try:
+            tree = ET.fromstring(xml)
+        except ET.ParseError as error:
+            print("Invalid UI dump", error)
+            time.sleep(1)
+            continue
         if wait_for_launcher(tree):
             continue
         if tree.find(f".//node[@package='{package}']") is not None:

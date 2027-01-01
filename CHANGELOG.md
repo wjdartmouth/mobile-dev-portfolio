@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 4 · Portfolio release candidate · 1 January 2027
+
+- Published [notes for all five apps](docs/release-notes.md) and an [independent review exercise](docs/walkthrough.md).
+- Updated Focus Timer for Android 16. Added checks for the unsigned bundle, installation over the prior build, and a fresh installation with notifications denied.
+- Fixed tab parsing in the iOS screenshot manifest. Added an offline check for the five image digests and the portfolio links.
+- Prepared [Google Play testing material](docs/distribution.md). Store submission remains separate.
+
 ## Phase 3 · Portfolio and interview materials
 
 - Added English and Japanese entry points, recorded recovery scenarios and an interview guide.

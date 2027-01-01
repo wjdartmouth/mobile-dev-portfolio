@@ -12,7 +12,7 @@ for app in FocusTimer PulseWeather LedgerLite SyncNotes SpotJournal; do
 done
 ```
 
-Reports land in `app/build/reports/tests/testDebugUnitTest/`. GitHub Actions (`.github/workflows/android.yml`) runs the same two tasks for every app on Ubuntu with Temurin 17. SDK setup uses `android-actions/setup-android@v4` and installs `platform-tools`, `platforms;android-34`, and `build-tools;34.0.0`. It does not request the removed `tools` package.
+Reports land in `app/build/reports/tests/testDebugUnitTest/`. GitHub Actions (`.github/workflows/android.yml`) runs the same two tasks for every app on Ubuntu with Temurin 17. SDK setup uses `android-actions/setup-android@v4` and installs Platform Tools, SDK platforms 34 and 36, and Build Tools 34.0.0 and 35.0.0. See [the separate API 36 install checks](distribution.md).
 
 What the tests lock in:
 

@@ -17,6 +17,8 @@ I build native apps in SwiftUI and Jetpack Compose. These five apps support Engl
 
 **Start here** — [Launch Focus Timer on Android](docs/run.md#android) or [use an iPhone simulator](docs/run.md#ios). No cloud account required. [Browse all five apps in light and dark mode](docs/screenshots/README.md).
 
+**Last verified 1 January 2027** · [Release notes](docs/release-notes.md) · [Builds and open checks](docs/readiness.md)
+
 ## Three failures worth testing
 
 | User problem | Engineering decision | Observed behavior and test |

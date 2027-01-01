@@ -65,6 +65,7 @@ capture_one() {
   if ! xcodebuild build \
       -project "${ROOT}/Apps/${app}/${app}.xcodeproj" \
       -scheme "${app}" \
+      -configuration Debug \
       -destination "platform=iOS Simulator,id=${UDID}" \
       -destination-timeout 180 \
       -derivedDataPath "${derived}" \
@@ -98,7 +99,7 @@ capture_one() {
   xcrun simctl privacy "${UDID}" grant location "${bundle}" || true
   xcrun simctl privacy "${UDID}" grant photos "${bundle}" || true
   # shellcheck disable=SC2086
-  if ! xcrun simctl launch "${UDID}" "${bundle}" ${extra_args}; then
+  if ! xcrun simctl launch "${UDID}" "${bundle}" -AppleLanguages "(en)" -AppleLocale en_US ${extra_args}; then
     echo "${app}	${folder}	launch-failed	-	-" >> "${results}"
     echo "${app}=launch-failed" >> "${LOG}"
     failures=$((failures + 1))
@@ -126,9 +127,9 @@ capture_one() {
 
 capture_one FocusTimer   com.jianwang.portfolio.focustimer   focus-timer   "-SkipNotificationPrompt"
 capture_one SpotJournal  com.jianwang.portfolio.spotjournal  spot-journal
-capture_one PulseWeather com.jianwang.portfolio.pulseweather pulse-weather
+capture_one PulseWeather com.jianwang.portfolio.pulseweather pulse-weather "-UITestOffline"
 capture_one LedgerLite   com.jianwang.portfolio.ledgerlite   ledger-lite
-capture_one SyncNotes    com.jianwang.portfolio.syncnotes    sync-notes
+capture_one SyncNotes    com.jianwang.portfolio.syncnotes    sync-notes "-UITestLocalOnly"
 
 {
   echo "# iOS screenshot evidence"
@@ -136,13 +137,14 @@ capture_one SyncNotes    com.jianwang.portfolio.syncnotes    sync-notes
   echo "- **Commit:** ${RUN_SHA}"
   echo "- **Workflow run:** [${RUN_ID}](${RUN_URL})"
   echo "- **Simulator:** ${NAME} (${RUNTIME}), UDID \`${UDID}\`"
+  echo "- **Build:** Debug, English. Pulse Weather simulates offline mode. Sync Notes uses local storage."
   echo "- **Host:** \`macos-15\`"
-  echo "- **Xcode:** $(xcodebuild -version | tr '\\n' ' ')"
+  echo "- **Xcode:** $(xcodebuild -version | paste -sd ' ' -)"
   echo "- **Location supplied:** 35.681236, 139.767125"
   echo
   echo "| App | Status | Dimensions | SHA-256 |"
   echo "| --- | --- | --- | --- |"
-  while IFS=$'\\t' read -r app folder status dimensions hash; do
+  while IFS=$'\t' read -r app folder status dimensions hash; do
     echo "| ${app} | \`${status}\` | ${dimensions} | \`${hash}\` |"
   done < "${results}"
   echo
@@ -156,3 +158,5 @@ cat "${MANIFEST}"
 if [ "${failures}" -ne 0 ]; then
   exit 1
 fi
+
+python3 "${ROOT}/scripts/verify-portfolio.py" --ios-capture "${OUT}"

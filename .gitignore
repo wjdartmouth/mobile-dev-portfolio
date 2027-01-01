@@ -67,3 +67,18 @@ GoogleService-Info.plist
 *.pem
 *.key
 __pycache__/
+
+# Release checks and device evidence
+/ios-screenshot-out/
+/device-failures/
+*.xcresult.zip
+*.trace.zip
+*.apks
+*.idsig
+*.hprof
+*.pfx
+*.provisionprofile
+key.properties
+keystore.properties
+service-account*.json
+serviceAccount*.json

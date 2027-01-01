@@ -3,13 +3,21 @@ from capture import shell, install, launch, visible_tree, focus, demo, OUT
 import re
 import subprocess
 import time
+import xml.etree.ElementTree as ET
 
 
-def capture(app, package, appearance):
+def capture(app, package, appearance, locale):
     shell("am", "force-stop", package)
+    shell("cmd", "locale", "set-app-locales", package, "--locales", locale)
     launch(package)
     time.sleep(4)
-    visible_tree(package)
+    tree = visible_tree(package)
+    keys = {"FocusTimer": "cd_start", "LedgerLite": "cd_add", "SyncNotes": "cd_new",
+            "SpotJournal": "cd_new_entry", "PulseWeather": "cd_refresh"}
+    values = "values-ja" if locale == "ja-JP" else "values"
+    strings = ET.parse(f"Android/{app}/app/src/main/res/{values}/strings.xml")
+    expected = strings.find(f"./string[@name='{keys[app]}']").text
+    assert any(expected in n.get("content-desc", "").split("\n") for n in tree.iter()), (app, expected)
     data = subprocess.check_output(["adb", "exec-out", "screencap", "-p"])
     assert data.startswith(bytes.fromhex("89504e47"))
     (OUT / f"{app}-{appearance}.png").write_bytes(data)
@@ -63,11 +71,17 @@ if __name__ == "__main__":
                        f"{package}.test/androidx.test.runner.AndroidJUnitRunner")
         assert "OK (1 test)" in result, result
 
-    for appearance, mode in [("light", "no"), ("dark", "yes")]:
+    for appearance, locale, mode, scale in [
+        ("en", "en-US", "no", "1.0"),
+        ("en-font-1.3", "en-US", "no", "1.3"),
+        ("light", "ja-JP", "no", "1.0"),
+        ("dark", "ja-JP", "yes", "1.0"),
+    ]:
+        shell("settings", "put", "system", "font_scale", scale)
         shell("cmd", "uimode", "night", mode)
         for app in ("FocusTimer", "SyncNotes", "PulseWeather", "SpotJournal", "LedgerLite"):
             package = "com.jianwang.portfolio." + app.lower()
-            capture(app, package, appearance)
+            capture(app, package, appearance, locale)
     for app in ("LedgerLite", "SpotJournal"):
         package = "com.jianwang.portfolio." + app.lower()
         launch(package)

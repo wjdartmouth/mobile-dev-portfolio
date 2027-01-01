@@ -38,6 +38,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: android-actions/setup-android@v4
+        if: runner.os == 'Linux'
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 platforms;android-36 build-tools;35.0.0
       - uses: gradle/actions/setup-gradle@v4
         if: runner.os == 'Linux'
       - name: Prepare KVM

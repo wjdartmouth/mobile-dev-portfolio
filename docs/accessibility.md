@@ -9,7 +9,7 @@ The first Japanese light and dark gallery exposed two low-contrast color pairs. 
 | [Focus Timer dark Start icon](screenshots/focus-timer/android-ja-dark.png) | `#381E72` / `#2E7D5B` | 2.63:1 | `#073B28` / `#8BD8B3` | 7.55:1 |
 | [Pulse Weather light offline label](screenshots/pulse-weather/android-ja-light.png) | `#E39B2D` / `#E6E0E9` | 1.80:1 | `#794600` / `#E6E0E9` | 6.03:1 |
 
-See the [earlier gallery](https://github.com/wjdartmouth/mobile-dev-portfolio/tree/30f253a/docs/screenshots) and [updated gallery](screenshots/README.md). These two checks cover the captured states only. Review other controls, system overlays, gesture order and speech separately.
+See the [earlier gallery](https://github.com/wjdartmouth/mobile-dev-portfolio/tree/30f253a957a63999b92186b1d0746029908008de/docs/screenshots) and [updated gallery](screenshots/README.md). These two checks cover the captured states only. Review other controls, system overlays, gesture order and speech separately.
 
 ## Phase 2 scope
 
@@ -84,8 +84,8 @@ English and Japanese screenshots are in [`docs/screenshots/`](screenshots/). App
 
 **Font scale.** `adb shell settings put system font_scale 1.3`, which is the top of the standard Android font-size slider. Display size was not changed, and a scale above 1.3 was not used.
 
-- Focus Timer at 1.3 still shows `25:00`, the three controls, and the tabs. Frame: [`android-en-font-1.3.png`](screenshots/focus-timer/android-en-font-1.3.png).
-- Ledger Lite at 1.3 makes rows taller. Health and Shopping stay on the horizontal chip row (scroll sideways). The sixth expense starts under the add button; after a scroll, Headphones and its delete control sit fully above the button. The list bottom padding is 88 dp so that scroll can clear the button. Frame: [`android-en-font-1.3.png`](screenshots/ledger-lite/android-en-font-1.3.png).
+- Focus Timer at 1.3 still shows `25:00`, the three controls, and the tabs. Frame: [`android-en-font-1.3.png`](https://github.com/wjdartmouth/mobile-dev-portfolio/blob/5c87b3fc973c53b918ad36a855992a9b12f392ae/docs/screenshots/focus-timer/android-en-font-1.3.png).
+- Ledger Lite at 1.3 makes rows taller. Health and Shopping stay on the horizontal chip row (scroll sideways). The sixth expense starts under the add button; after a scroll, Headphones and its delete control sit fully above the button. The list bottom padding is 88 dp so that scroll can clear the button. Frame: [`android-en-font-1.3.png`](https://github.com/wjdartmouth/mobile-dev-portfolio/blob/5c87b3fc973c53b918ad36a855992a9b12f392ae/docs/screenshots/ledger-lite/android-en-font-1.3.png).
 
 **TalkBack.** `com.google.android.marvin.talkback` `versionName=14.2.0.618048417` is on this image. It was enabled (`enabled_accessibility_services` set, `touchExplorationEnabled=true`, service bound as TalkBack). The focused window was the system dialog “Allow Android Accessibility Suite to send you notifications?”. There was no TalkBack gesture walk of the five apps, and spoken output was not checked. The service was turned off afterward. This is not a TalkBack pass.
 

@@ -17,6 +17,8 @@ SwiftUI と Jetpack Compose で、日英両対応のアプリを5本開発しま
 
 **最初に試すなら**　アカウント不要の Focus Timer を [Android](docs/run.md#android) または [iPhone シミュレーター](docs/run.md#ios) で起動できます。[全5本のライト・ダーク表示](docs/screenshots/README.md)もご覧ください。
 
+**最終確認 2027 年 1 月 1 日** · [リリースノート](docs/release-notes.md) · [ビルドと未検証項目](docs/readiness.md)
+
 ## 操作が中断されたときの設計
 
 | アプリと利用場面 | 設計上の判断 | 確認した結果 |
