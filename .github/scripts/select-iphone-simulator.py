@@ -4,6 +4,7 @@
 Reads `xcrun simctl list devices available -j` on stdin.
 Prints the chosen UDID on stdout and a one-line description on stderr.
 When GITHUB_OUTPUT is set, also appends name, udid, and runtime for Actions.
+PREFERRED_IOS_RUNTIME optionally prefers a major.minor version, e.g. 18.5.
 Exits 1 when no iPhone simulator is available.
 """
 
@@ -55,7 +56,7 @@ def iphone_rank(name: str) -> tuple[int, int] | None:
     return generation, 1
 
 
-def select_iphone(payload: dict) -> dict | None:
+def select_iphone(payload: dict, preferred: str | None = None) -> dict | None:
     candidates: list[tuple] = []
     for runtime_id, devices in payload.get("devices", {}).items():
         version = runtime_version(runtime_id)
@@ -72,8 +73,10 @@ def select_iphone(payload: dict) -> dict | None:
             candidates.append((version, rank, name, udid))
     if not candidates:
         return None
-    candidates.sort()
-    version, _rank, name, udid = candidates[-1]
+    # Prefer a matching SDK only among usable iPhones. Keep the existing
+    # newest-runtime fallback when a runner drops the matching devices.
+    wanted = runtime_version(f"iOS {preferred}") if preferred else None
+    version, _rank, name, udid = max(candidates, key=lambda item: (item[0] == wanted, item))
     major, minor = version
     return {
         "name": name,
@@ -94,7 +97,7 @@ def main() -> int:
         )
         return 1
 
-    chosen = select_iphone(payload)
+    chosen = select_iphone(payload, os.environ.get("PREFERRED_IOS_RUNTIME"))
     if chosen is None:
         print(
             "No available iPhone simulator. "
