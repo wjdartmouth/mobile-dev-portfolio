@@ -67,7 +67,8 @@ The workflow:
 - Selects Xcode 16.4 when `/Applications/Xcode_16.4.app` exists, otherwise the newest Xcode 16, otherwise the newest Xcode 16 or newer. `macos-latest` is macOS 26 as of July 2026, so the workflow pins `macos-15` and its Xcode 16.4 default.
 - Installs XcodeGen with Homebrew (`brew install xcodegen`) and fails if `brew` is missing. The supported line is XcodeGen 2.x at 2.42 or newer (Homebrew was on 2.49.0 on 30 Nov 2026).
 - Runs a matrix with `fail-fast: false`: one domain scheme and one UI scheme for each app. Screenshot capture is not part of this workflow. It is the manual `.github/workflows/ios-screenshots.yml` job (`workflow_dispatch` only).
-- Picks a simulator with `.github/scripts/select-iphone-simulator.py`. That script reads `xcrun simctl list devices available -j`, keeps available iPhones, and chooses the newest iOS runtime, then the newest iPhone (Pro Max, then Pro, then Plus, then the plain model). It logs the name, runtime, and UDID. If no iPhone exists, the job fails with that message. Destinations are `platform=iOS Simulator,id=<UDID>`, so a missing or ambiguous `name=iPhone 16` cannot select the wrong runtime.
+- Picks a simulator with `.github/scripts/select-iphone-simulator.py`. That script reads `xcrun simctl list devices available -j`, keeps available iPhones, and by default chooses the newest iOS runtime, then the newest iPhone (Pro Max, then Pro, then Plus, then the plain model). It logs the name, runtime, and UDID. If no iPhone exists, the job fails with that message. Destinations are `platform=iOS Simulator,id=<UDID>`, so a missing or ambiguous `name=iPhone 16` cannot select the wrong runtime.
+- For `SpotJournalUI` only, prefer the runtime matching the selected Xcode simulator SDK. On Xcode 16.4 with iOS 26.2, [keyboard entry timed out](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53105583456/job/164447912721) even after a fresh launch. If there is no matching iPhone, the selector falls back to the newest available runtime. For a local run, export `PREFERRED_IOS_RUNTIME="$(xcrun --sdk iphonesimulator --show-sdk-version)"` before running the selector. Leave it unset to check the latest runtime separately.
 - Passes `CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""`. No Apple Developer team, provisioning profile, certificate, or repository secret.
 
 | App | CI command | Why |
@@ -81,7 +82,7 @@ The workflow:
 | PulseWeather UI | `xcodebuild test -scheme PulseWeatherUI` | UI smoke test. Separate scheme so a launch failure does not fail `PulseWeatherTests`. The test forces English and expects the “Pulse Weather” navigation bar plus the “Search city” search field. |
 | FocusTimer UI | `xcodebuild test -scheme FocusTimerUI` | Wait for a real countdown tick, pause, terminate, relaunch and verify the saved time. CI checks the embedded widget executable and extension point separately. |
 | SyncNotes UI | `xcodebuild test -scheme SyncNotesUI` | Force local mode in Debug, save a uniquely named note and reopen it after process termination. |
-| SpotJournal UI | `xcodebuild test -scheme SpotJournalUI` | Inject a PNG from the test bundle through the camera image encoder. Simulate denied location in Debug, save and verify the photo after relaunch without the fixture. |
+| SpotJournal UI | `xcodebuild test -scheme SpotJournalUI` | Inject a PNG from the test bundle through the camera image encoder. Simulate denied location in Debug. Validate a blank title, then in a separate launch type the title, save and verify the title and photo after relaunch without the fixture. |
 
 Result bundles go to the runner temp directory (`-resultBundlePath`). A failed job uploads that `.xcresult`.
 
