@@ -1,0 +1,51 @@
+"""Check a signed-with-debug-key upgrade and a clean install on a fresh AVD."""
+import os
+from pathlib import Path
+import time
+
+from capture import adb, launch, shell, timer_screen
+
+PACKAGE = "com.jianwang.portfolio.focustimer"
+APK = Path("Android/FocusTimer/app/build/outputs/apk/debug/app-debug.apk")
+NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
+
+
+def open_timer():
+    shell("cmd", "locale", "set-app-locales", PACKAGE, "--locales", "ja-JP")
+    launch(PACKAGE)
+    return timer_screen(PACKAGE)
+
+
+def pause_timer(start):
+    shell("input", "tap", *start)
+    time.sleep(3)
+    pause, running = timer_screen(PACKAGE, "一時停止")
+    assert "24:" in running, running
+    shell("input", "tap", *pause)
+    _, paused = timer_screen(PACKAGE)
+    assert "24:" in paused, paused
+    return paused
+
+
+if __name__ == "__main__":
+    assert shell("getprop", "ro.kernel.qemu") == "1", "Use a disposable emulator"
+    assert not shell("pm", "list", "packages", PACKAGE), "Requires a clean AVD"
+    adb("install", "-g", str(Path(os.environ["RUNNER_TEMP"]) / "previous" / APK))
+    start, clock = open_timer()
+    assert clock.endswith("25:00")
+    saved = pause_timer(start)
+    shell("am", "force-stop", PACKAGE)
+    adb("install", "-r", str(APK))
+    _, restored = open_timer()
+    assert saved == restored, (saved, restored)
+    print("UPGRADE preserved paused time", restored)
+
+    adb("uninstall", PACKAGE)
+    adb("install", str(APK))
+    # Simulate a prior denial without automating the system prompt.
+    shell("pm", "set-permission-flags", PACKAGE, NOTIFICATIONS, "user-set", "user-fixed")
+    start, clock = open_timer()
+    assert clock.endswith("25:00"), clock
+    paused = pause_timer(start)
+    assert NOTIFICATIONS + ": granted=false" in shell("dumpsys", "package", PACKAGE)
+    print("FRESH INSTALL with notifications denied", clock, "->", paused)

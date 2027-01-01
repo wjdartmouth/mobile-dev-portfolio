@@ -34,7 +34,7 @@ jobs:
           # v3's default still requests the removed "tools" package and fails
           # sdkmanager. v4 defaults to platform-tools and skips a bare "tools"
           # request. Pin the compile SDK and build-tools this repo uses.
-          packages: platform-tools platforms;android-34 build-tools;34.0.0
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 platforms;android-36 build-tools;35.0.0
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -57,7 +57,7 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools platforms;android-34 build-tools;34.0.0
+          packages: platform-tools platforms;android-34 build-tools;34.0.0 platforms;android-36 build-tools;35.0.0
       - uses: gradle/actions/setup-gradle@v4
       - name: Prepare KVM
         run: |
