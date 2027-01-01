@@ -53,9 +53,12 @@ def wait_node(label):
     raise AssertionError(f"Missing {label}")
 
 
+def bounds(label):
+    return tuple(map(int, re.findall(r"\d+", wait_node(label).get("bounds"))))
+
+
 def center(label):
-    node = wait_node(label)
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+    x1, y1, x2, y2 = bounds(label)
     return str((x1 + x2) // 2), str((y1 + y2) // 2)
 
 
@@ -89,9 +92,11 @@ def check_completion():
     tap("タイマーをリセット")
     tap("設定")
     # Compose expands the accessibility bounds beyond the tappable track.
-    # Start inside the slider and drag past its minimum.
-    x, y = center("集中（分）、25")
-    shell("input", "swipe", x, y, "0", y, "600")
+    # The label and actual track share a left inset. Tap inside the first
+    # tick instead of relying on the last move event of an emulator swipe.
+    left = bounds("集中（分）")[0]
+    _, y = center("集中（分）、25")
+    shell("input", "tap", str(left + 4), y)
     wait_node("集中（分）、5")
     screenshot("ja-JP", "settings")
     tap("タイマー")
