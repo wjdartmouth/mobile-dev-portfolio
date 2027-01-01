@@ -11,6 +11,10 @@ git clone https://github.com/wjdartmouth/mobile-dev-portfolio.git
 cd mobile-dev-portfolio
 ```
 
+When reviewing an open pull request, switch to its branch after cloning. For [PR #17](https://github.com/wjdartmouth/mobile-dev-portfolio/pull/17), run `git switch phase-4/release-candidate`. After merge, use `main`.
+
+レビュー中はクローン後に対象のブランチへ切り替えます。PR #17 では `git switch phase-4/release-candidate` を実行します。マージ後は `main` を使います。
+
 ## Android
 
 Use JDK 17 and Android SDK Platform Tools. Focus Timer needs SDK platform 36 and Build Tools 35.0.0. For the other four apps install SDK platform 34 and Build Tools 34.0.0. Set `ANDROID_HOME`, put `adb` on PATH and start one API 34 emulator. The minimum app API is 26. Allow network access for Gradle dependencies on the first build. The wrapper supplies Gradle.

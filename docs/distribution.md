@@ -28,6 +28,14 @@ unzip -tq Android/FocusTimer/app/build/outputs/bundle/release/app-release.aab
 
 The [Portfolio recordings workflow](../.github/workflows/demos.yml) builds both versions in isolation. Its [install check](../scripts/demos/timer_install.py) uses a fresh API 36 emulator and synthetic sessions. It compares the paused clock across `adb install -r`, uninstalls the app, verifies the initial 25:00 on a clean installation and runs the timer again with notifications denied via ADB. The fresh install check clears app data. Use only the disposable emulator.
 
+### Candidate observations
+
+The [1 January API 36 job](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071348944/job/164339343133) read code 2, version 1.0.1 and target 36 from the merged release manifest. It verified the AAB archive and checked all load segments of the AndroidX graphics path and DataStore native libraries for arm64-v8a and x86_64 against a 16 KiB minimum. Test Play-generated APKs on a [16 KB device](https://developer.android.com/guide/practices/page-sizes) too. ELF alignment alone cannot prove installation or runtime behavior on that configuration.
+
+The merged manifest requested notifications, vibration, boot completion, wake locks, network state and foreground service access, plus the app-specific dynamic receiver permission. It did not request Internet access. The app schedules a [replaceable inexact alarm](../Android/FocusTimer/app/src/main/java/com/jianwang/portfolio/focustimer/service/SessionAlarm.kt). Android can transfer or back up local data under [system backup settings](https://developer.android.com/identity/data/autobackup).
+
+The upgrade preserved 24:54, and a fresh install counted down from 25:00 to 24:55 with notifications denied. These are results on a Pixel 6 API 36 virtual device. The earlier run failed before exercising the upgrade when the previous build was not visible to UI Automator. The test now waits for startup and checks foreground focus.
+
 ## Listing drafts
 
 | Field | English | 日本語 |

@@ -47,6 +47,17 @@ On one hosted Pixel 6 AVD (Android 14, API 34, Google APIs x86_64, 1080 × 2400)
 
 Both lists frequently missed deadlines on this emulator. Across the five swipes, Android flagged slow draw command submission on 73 Ledger and 82 Journal frames, and a slow UI thread on 69 and 78 respectively. The counters overlap. This single Debug run cannot isolate application work from emulator rendering and CPU contention. Repeat on a dedicated device with a profileable build, Macrobenchmark frame timing and a Perfetto trace before attributing the delay.
 
+### Release candidate on 1 January 2027
+
+The [repeat at `28f1a06`](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071348944/job/164339343432) completed the full workflow using the same list fixtures, emulator configuration and swipe procedure.
+
+| List | Warm-up | Janky frames / total, in order | Median share per swipe | Combined count |
+| --- | --- | --- | ---: | ---: |
+| Ledger Lite | 14/17 | 24/29, 16/19, 16/20, 15/18, 17/19 | 83.3% | 88/105 |
+| Spot Journal | 16/20 | 18/22, 18/22, 18/23, 13/21, 16/22 | 78.3% | 83/110 |
+
+Both lists still missed deadlines frequently. The hosted machines vary across runs, so the percentages do not establish a speed change on phones.
+
 ### Photo previews on iOS
 
 [Spot Journal](../Apps/SpotJournal/Sources/Views/JournalThumbnailView.swift) uses ImageIO off the main thread to decode a preview for a 64 pt list row or 44 pt pin. The [size tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) cover 3× scale, aspect ratio and malformed input. The long-edge cap can soften a cropped wide photo. The Android text-only scroll run cannot measure the iOS decoder. Replay the same photo-heavy list in Instruments with Time Profiler and Allocations to check peak memory and repeated decoding.

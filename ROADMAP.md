@@ -9,7 +9,7 @@ This roadmap turns the current five paired apps (iOS + Android) into work that r
 
 ## Progress
 
-Use the [changelog](CHANGELOG.md) for dated work and the [evidence index](docs/readiness.md) for verified scope. The November–January sections below preserve the original planning milestones. The implementation sequence prioritizes recovery and data integrity in Phase 1, device regressions and measurements in Phase 2, and recruiting materials in Phase 3. Optional feature ideas stay in the backlog.
+Use the [changelog](CHANGELOG.md) for dated work and the [evidence index](docs/readiness.md) for verified scope. The November–January sections below preserve the original planning milestones. The implementation sequence prioritizes recovery and data integrity in Phase 1, device regressions and measurements in Phase 2, recruiting materials in Phase 3, and release verification in Phase 4. Optional feature ideas stay in the backlog.
 
 ## Success criteria (March 2027 checklist)
 
@@ -21,7 +21,7 @@ Use the [changelog](CHANGELOG.md) for dated work and the [evidence index](docs/r
 - [x] Publish bilingual introductions, interview material, observed timings and a replayable demo.
 - [ ] Check physical-device signing, screen-reader navigation and supported widget capabilities.
 - [ ] Repeat sync on installed clients with isolated accounts and verify recovery after reconnect.
-- [ ] Capture the final release-candidate manifest and write release notes.
+- [x] Capture the final release-candidate manifest and write release notes.
 - [ ] Maintain weekly updates through the freeze.
 
 ---
@@ -125,16 +125,15 @@ The 45-minute interview agenda links each topic to a test or recording. Allow ti
 
 ## Phase 4 — Freeze & ship the portfolio (March 2027)
 
-**Theme:** Stop adding features. Package for applications.
+Feature work is frozen for the March packet. The [release notes](docs/release-notes.md) describe the five app pairs. The [evidence index](docs/readiness.md) records the candidate, tested environments, remaining limitations and the checks to repeat after a fix.
 
-| Week focus | Actions |
-|------------|---------|
-| Early March | Feature freeze; bugfix only; tag `portfolio-2027.03` |
-| Mid March | Final screenshots; short release notes per app; update root README “Last verified” dates |
-| Late March | Readiness checklist (top of this file) all checked; practice walkthroughs in JP + EN |
-| After freeze | Only CI fixes / typo fixes until applications start (~May 2027) |
-
-**Do not** start a 7th app in March. Depth and clarity beat novelty.
+| Milestone | Outcome or remaining work |
+| --- | --- |
+| Freeze | Keep changes to fixes, evidence and packaging. Reserve `portfolio-2027.03` for the reviewed release. |
+| Evidence | [Verified iOS manifest](docs/screenshots/ios-manifest.md), [Android frames](docs/screenshots/README.md), bilingual introductions and per-app notes. |
+| Interview | [Timed scripts and independent review exercise](docs/walkthrough.md). Live delivery and a fresh reviewer's timing still need people. |
+| Distribution | [Focus Timer Android 16 preparation](docs/distribution.md). Play internal testing requires the owner's account, upload key and test phones. |
+| April | Review beta feedback and decide whether to submit. Add a store link only after publication. |
 
 ---
 

@@ -1,31 +1,39 @@
-# Portfolio evidence and open checks
+# Portfolio evidence · 1 January 2027
 
-[English](../README.md) · [日本語](../README.ja.md) · [Quick start](run.md) · [Interview guide](interview-qa.md) · [Change history](../CHANGELOG.md)
+[English](../README.md) · [日本語](../README.ja.md) · [Release notes](release-notes.md) · [Run an app](run.md) · [Interview guide](interview-qa.md)
 
-## What a reviewer can reproduce
+## Frozen candidate
 
-| Area | Evidence | Limit |
+The March interview packet uses [candidate `28f1a06`](https://github.com/wjdartmouth/mobile-dev-portfolio/tree/28f1a06ac8b74b0a5e9ca09a34f15dc4efa8500d). All four Actions runs below are associated with that revision. The manual simulator workflow checked out the candidate directly. Pull-request jobs used GitHub's test merge `adb8fe42195cd80700707a235850157121609c74` over `5c87b3f`. A GitHub comparison found zero file differences between the candidate and that test merge. Screenshot and documentation commits after this point leave app sources unchanged.
+
+| Check | Reproduction and result | Limits |
 | --- | --- | --- |
-| Android | [Seven checks on `d3df4ff`](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52957320999) include five Debug builds and JVM suites, one API 34 job for the five connected flows, and an isolated Firebase rules job. | Activity recreation retains the process. [Focus Timer](demos/README.md#focus-timer) separately demonstrates process death. |
-| iOS | [Ten schemes on the same revision](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/52957320996) cover five logic suites and five UI suites with unsigned simulator builds. CI checks for the embedded Focus Timer widget. | Widget installation, app groups, Live Activities and signed capabilities still need hardware. |
-| First launch | [Setup and timings](run.md) include a fresh Android clone and two CI launches under 15 minutes on prepared environments. | Tool installation and first dependency downloads can take longer. |
-| Recovery | [Captioned examples](demos/README.md) include a real process restart, a simulated server with two Room stores and a weather service that fails once. [Timer case study](timer-case-study.ja.md) covers clock changes. | The [provider checklist](sync-notes-sync.md) separates rule testing from signed CloudKit and installed Firestore clients. |
-| Visual review | [Android Japanese light and dark gallery](screenshots/README.md) links to English and iOS captures. | Existing [iOS frames](ios-screenshot-evidence.md) come from different runs. A single release-candidate manifest is still open. |
-| Accessibility | [Findings and follow-up](accessibility.md) cover localized control names, Android target sizes, scaled text and iOS audits. | The TalkBack probe was inconclusive. Check speech, focus order, remaining clipping and contrast manually. |
-| Performance | [Raw samples and trace notes](performance.md) document a paired timer interaction and two scrolling scenarios. [Thumbnail tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) check decoded size. | Shared virtual devices limit comparisons. Measure CPU, peak memory and frame deadlines on dedicated hardware. |
-| Interview | [18 questions](interview-qa.md), [presentation cues](walkthrough.md) and bilingual transcripts link back to the code. | The timing check uses estimated speaking rates. A presenter should adjust pauses and examples for the role. |
+| [Android CI](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071348952) | Seven jobs. Five clean Debug builds and JVM suites, five connected flows on a Pixel 6 API 34 emulator, and Auth/Firestore emulator rules. [Commands](testing.md) | A recreated activity can retain its process. The timer recording separately exercises process death. |
+| [iOS CI](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071349003) | Ten unsigned simulator schemes across the five apps, including the widget packaging check and a photo relaunch with simulated location denial. | Camera hardware, Live Activities, App Groups and widget installation require signed-device tests. |
+| [iOS screenshots](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071348897) | Five English Debug launches on macOS 15. [Manifest](screenshots/ios-manifest.md) records simulator, runtime, Xcode, hashes and sizes. [Method and earlier failure](ios-screenshot-evidence.md) | Pulse Weather uses an injected offline state. Sync Notes uses local storage. |
+| [Android recordings](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071348944) | Japanese timer restart, two Room stores with a simulated server and a fixed weather retry. [Twenty gallery frames](screenshots/README.md) cover Japanese light and dark modes and English at 1.0× and 1.3×. | The [captioned clips](demos/README.md) use the original verified takes. Timer readings vary between runs. |
+| [Android 16 installation](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071348944/job/164339343133) | Focus Timer upgraded from code 1 to 2 with 24:54 preserved. After uninstall and fresh install the clock advanced from 25:00 to 24:55 with notifications denied. [Build and permission checks](distribution.md) | Debug APKs use one CI signing key. Release bundle checks are unsigned. A Play-delivered update remains untested. |
 
-The build links above pin a passing Phase 2 baseline. See [Phase 3 checks](https://github.com/wjdartmouth/mobile-dev-portfolio/pull/15/checks) for the proposed changes, including the new Spot Journal decoder.
+Run `python3 scripts/verify-portfolio.py` from a clean checkout of the **packet** to check local links, gallery dimensions and the five iOS digests. Use `python3 scripts/check-room-upgrades.py` to repeat the SQL fixture checks for Focus Timer, Ledger Lite and Sync Notes. These passed for migration, rollback and row preservation. The SQL tests do not install an old SwiftData model or validate real-device migrations.
 
-## Credentials and personal data
+If a fix changes app code or the capture workflow, freeze a new commit. Run both platform suites, the recordings and the manual iOS screenshot workflow on that revision. Inspect each frame, replace the affected images and manifest, verify the packet, and update the links and date together.
 
-The [ignore rules](../.gitignore) cover service configuration, local environments, keystores, Apple signing material and generated recordings. The Phase 3 review checked representative paths with `git check-ignore` and searched tracked filenames and text for signing files, private-key headers and common cloud and GitHub token formats. No matches were found. This check covers the reviewed tree only. It cannot establish that older commits or arbitrary binary data are free of secrets.
+## Evidence for interviews
 
-Demo fixtures use synthetic records and local services. Keep account data and real personal photos out of screenshots and recordings. Follow the [Sync Notes setup](sync-notes-sync.md) for optional provider tests. The default build needs no service account.
+- **Recovery.** [Timer design case](timer-case-study.ja.md) and [Sync Notes provider boundaries](sync-notes-sync.md) explain the clocks and conflict policy. The Android upgrade test keeps one account-free installation on the same emulator.
+- **Accessibility.** [Recorded checks and open findings](accessibility.md) cover localized controls, target sizes and scaling. The TalkBack probe was inconclusive. Repeat speech, focus order, contrast and clipping on phones.
+- **Performance.** [Samples and traces](performance.md) include frequent missed frame deadlines in two Debug lists. The iOS [preview tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) check decoded size. Profile allocations, CPU and frames on dedicated hardware before inferring an improvement.
+- **Interview rehearsal.** Both [scripts](walkthrough.md) fit the 90-second and five-minute cue sheets in an automated timing pass with measured clips. At 120 English words or 260 Japanese characters per minute the long versions finished around 4:49 and 4:48. The live speaker and independent 30-second demo discovery exercise remain open. [Earlier launch timings](run.md) predate the Android SDK update.
 
-## Release candidate
+## Repository audit
 
-1. Freeze a commit and link both CI runs. Run the [manual iOS screenshot workflow](ios-screenshot-evidence.md) on that SHA, inspect all five manifest entries and refresh any changed Android frames.
-2. On signed hardware test the camera, location and notification permission paths, widget installation, app groups and Live Activities. Repeat the [screen-reader walkthrough](accessibility.md#manual-walkthrough-and-remaining-checks).
-3. With isolated accounts, repeat the two-client conflict, deletion, reconnect and account switch cases. Confirm that another account cannot see the first account's notes.
-4. Record the release SHA, dates, device matrix, open findings and short release notes per app. Keep private cloud data and distribution credentials out of the packet.
+Reviewed the full fetched Git history, including reachable remote-tracking branches and commit messages. Checked paths for service credentials, signing keys, database files, private exports, IDE settings and build products. Searched text for private-key headers, common provider tokens, embedded login URLs, quoted credentials and personal contact details. Address-like matches were release numbers, bot attribution or GitHub no-reply addresses. The five checked-in Gradle wrapper JARs have identical digests. No matching secrets or unexpected generated outputs were identified. Pattern matching cannot rule out arbitrary secrets, unreachable history, private forks or binary payloads.
+
+[Ignore rules](../.gitignore) exclude local environments, service configuration, keystores, profiles, bundles, diagnostics and raw captures. Verify with `git ls-files -ci --exclude-standard` and `git check-ignore -v` on example paths. Use synthetic records only. Keep signed products, account details, real photos and logs out of the public packet.
+
+## Remaining owner and device checks
+
+1. On signed hardware, verify camera, location, notifications, widget installation, App Groups and Live Activities. Complete the [screen-reader walkthrough](accessibility.md#manual-walkthrough-and-remaining-checks).
+2. With isolated accounts on two installed clients, exercise conflicting edits, offline deletion, reconnect and switching accounts. Check that one account cannot read another's notes.
+3. Run the [independent reviewer exercise](walkthrough.md) in both languages. Confirm the support and privacy URLs after merge.
+4. Before distribution, complete [Google Play internal testing](distribution.md), review signed upgrades and resolve beta feedback. No account enrollment, track upload, store submission or public release has occurred.
