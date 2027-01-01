@@ -9,6 +9,7 @@ This is a monorepo of five product ideas, each built twice: SwiftUI under `Apps/
 | `Apps/<App>/` | iOS sources plus an XcodeGen `project.yml`. No `.xcodeproj` is checked in. |
 | `Android/<App>/` | Standalone Gradle project (`./gradlew` lives in that folder). |
 | `docs/` | Architecture, testing commands, the accessibility checklist, screenshot folders, Sync Notes sync guide, iOS screenshot evidence, interview Q&A, performance protocol, and readiness index. |
+| `.github/workflows/release-checks.yml` | Run `bash scripts/check-release.sh` before review. [Offline checks and media updates](docs/testing.md#release-checks) |
 | `.github/workflows/android.yml` | Five Android builds and unit suites, connected tests and isolated Firebase rules. |
 | `.github/workflows/ios.yml` | iOS CI on `macos-15`: XCTest for all five apps, plus one UI scheme per app. |
 | `.github/workflows/demos.yml` | [Japanese demo recording and gallery](docs/demos/README.md) on manual dispatch or PR changes to `scripts/demos/`. Requires a disposable emulator. |

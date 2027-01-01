@@ -8,6 +8,8 @@ import struct
 import subprocess
 from urllib.parse import unquote, urlsplit
 
+from release_checks import check_localizations, check_media
+
 ROOT = Path(__file__).resolve().parents[1]
 GALLERY = ROOT / "docs/screenshots"
 APPS = {
@@ -88,3 +90,5 @@ if __name__ == "__main__":
     if manifest not in tracked:
         raise ValueError("Missing iOS capture manifest")
     check_gallery(GALLERY, manifest, tracked)
+    check_media(ROOT / "docs", APPS.values(), tracked)
+    check_localizations(ROOT, APPS, tracked)
