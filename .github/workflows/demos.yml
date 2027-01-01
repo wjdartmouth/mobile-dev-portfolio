@@ -22,6 +22,8 @@ jobs:
         with:
           packages: platform-tools platforms;android-34 build-tools;34.0.0 platforms;android-36 build-tools;35.0.0
       - uses: gradle/actions/setup-gradle@v4
+      - name: Check UI dump retries
+        run: python3 -m unittest discover -s scripts/demos -p test_capture.py
       - name: Build demo instrumentation in the disposable checkout
         run: |
           git rev-parse HEAD

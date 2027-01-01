@@ -4,7 +4,7 @@
 
 ## Frozen candidate
 
-The March interview packet uses [candidate `28f1a06`](https://github.com/wjdartmouth/mobile-dev-portfolio/tree/28f1a06ac8b74b0a5e9ca09a34f15dc4efa8500d). All four Actions runs below are associated with that revision. The manual simulator workflow checked out the candidate directly. Pull-request jobs used GitHub's test merge `adb8fe42195cd80700707a235850157121609c74` over `5c87b3f`. A GitHub comparison found zero file differences between the candidate and that test merge. Screenshot and documentation commits after this point leave app sources unchanged.
+The March interview packet uses [candidate `28f1a06`](https://github.com/wjdartmouth/mobile-dev-portfolio/tree/28f1a06ac8b74b0a5e9ca09a34f15dc4efa8500d). All four Actions runs below are associated with that revision. The manual simulator workflow checked out the candidate directly. Pull-request jobs used GitHub's test merge `adb8fe42195cd80700707a235850157121609c74` over `5c87b3f`. A GitHub comparison found zero file differences between the candidate and that test merge. Subsequent commits leave app sources unchanged.
 
 | Check | Reproduction and result | Limits |
 | --- | --- | --- |
@@ -15,6 +15,8 @@ The March interview packet uses [candidate `28f1a06`](https://github.com/wjdartm
 | [Android 16 installation](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53071348944/job/164339343133) | Focus Timer upgraded from code 1 to 2 with 24:54 preserved. After uninstall and fresh install the clock advanced from 25:00 to 24:55 with notifications denied. [Build and permission checks](distribution.md) | Debug APKs use one CI signing key. Release bundle checks are unsigned. A Play-delivered update remains untested. |
 
 Run `python3 scripts/verify-portfolio.py` from a clean checkout of the **packet** to check local links, gallery dimensions and the five iOS digests. Use `python3 scripts/check-room-upgrades.py` to repeat the SQL fixture checks for Focus Timer, Ledger Lite and Sync Notes. These passed for migration, rollback and row preservation. The SQL tests do not install an old SwiftData model or validate real-device migrations.
+
+A [later replay](https://github.com/wjdartmouth/mobile-dev-portfolio/actions/runs/53073932727/job/164347663808) on the documentation commit stopped before recording when UI Automator returned a null accessibility root. The recorder now requires a fresh dump before parsing XML. [Regression tests](../scripts/demos/test_capture.py) cover stale data, incomplete XML and a persistent failure. The gallery retains the original verified captures.
 
 If a fix changes app code or the capture workflow, freeze a new commit. Run both platform suites, the recordings and the manual iOS screenshot workflow on that revision. Inspect each frame, replace the affected images and manifest, verify the packet, and update the links and date together.
 
