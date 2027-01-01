@@ -1,194 +1,123 @@
-# Interview Q&A
+# Interview guide · 面接ガイド
 
-This is a rehearsal guide for a 30–45 minute walkthrough of the portfolio.
-Answers are intentionally tied to code and documentation in this repository.
-Where a capability has not been device-verified, the answer says so.
+[90-second and five-minute scripts / 発表原稿](walkthrough.md) · [Demos / 動画](demos/README.md) · [Run / 起動](run.md) · [Evidence / 検証記録](readiness.md)
 
-## Product and architecture
+**45-minute session / 45 分の進め方**　Spend 5 minutes on the product map, 10 on the timer, 12 on offline data, 8 on the two editors and 10 on verification and questions. Open one linked test at each handoff. アプリの全体像、時計、オフライン処理、入力画面、検証の順に進みます。各節でテストを一つ開き、失敗条件を説明します。
 
-### 1. What does this portfolio demonstrate?
+## 00–05 · Design / 設計
 
-**Answer.** Five product-shaped apps are implemented twice: SwiftUI on iOS and
-Jetpack Compose on Android. The shared product intent is deliberate, but each
-platform uses its native persistence, networking, widget, and background-work
-choices. The pillars are timer/background-adjacent UX, media and location,
-networking and caching, structured data/export, and local-first sync.
+### 1. Why five pairs of native apps? / 2 つの OS で同じ題材を扱う理由は？
 
-**日本語の要点:** 5つのアプリをiOSとAndroidで実装し、共通の要件と各OSらしい設計の
-両方を示しています。
+Holding the user problem constant makes differences in persistence, lifecycle and permissions easier to see. The timer has matching recovery examples in [Swift](../Apps/FocusTimer/Tests/TimerSessionTests.swift) and [Kotlin](../Android/FocusTimer/app/src/test/java/com/jianwang/portfolio/focustimer/domain/TimerSessionTest.kt).
 
-### 2. Why use MVVM and protocol-backed services here?
+同じ復元条件を両方のテストに与えると、OS ごとの時計や保存方法の違いを切り分けられます。仕様変更時は両方のテストを更新する必要があります。
 
-**Answer.** Views render state; view models coordinate user actions; services
-own networking, location, persistence, or sync. Protocols make the boundary
-replaceable for tests and previews. This keeps pure policies—such as weather
-decoding, ledger totals, timer transitions, and note merging—independent of
-SwiftData, Room, or a live network.
+### 2. What belongs in a view model? / ViewModel の責務は？
 
-**日本語の要点:** UIと副作用を分離し、プロトコルでテスト用の偽物を注入できる構成です。
+The [weather view model](../Apps/PulseWeather/Sources/ViewModels/WeatherViewModel.swift) coordinates selection, loading and errors. It takes a service and location lookup as dependencies. That makes a denied location followed by a successful city search repeatable.
 
-### 3. Why are there separate iOS and Android implementations?
+表示状態と操作の順番を担当します。通信と位置情報の取得を外から渡すと、権限を拒否された後の復旧も再現できます。
 
-**Answer.** A cross-platform abstraction would hide the platform tradeoffs this
-portfolio is meant to discuss. SwiftData and Room, WidgetKit and Glance, and
-CloudKit and Firestore have different lifecycle and operational models. The
-repository keeps the user-facing concept aligned while letting the code be
-idiomatic.
+### 3. SwiftData or Room? / 永続化の境界は？
 
-### 4. What is the testing strategy?
+A note and its pending flag must change together. [SwiftData](../Apps/SyncNotes/Sources/Services/Sync/NoteRepository.swift) uses a model context. [Room](../Android/SyncNotes/app/src/main/java/com/jianwang/portfolio/syncnotes/data/NoteRepository.kt) uses a DAO. Both leave the network outside the local write.
 
-**Answer.** Pure domain rules are tested on both platforms: timer cadence and
-formatting, Spot Journal save/search/pin rules, Open-Meteo decoding, Ledger
-Lite filtering/totals/CSV, and Sync Notes conflict resolution. GitHub Actions
-runs Android debug assembly plus JVM tests for all five apps, and iOS XCTest
-jobs on an unsigned simulator. Ledger Lite and Pulse Weather also have iOS UI
-smoke schemes.
+本文と未送信状態を一緒に保存します。保存後に回線が切れても、次回の同期で送信対象を特定できます。
 
-**Evidence boundary.** CI is not a signed-device test. The Focus Timer Android
-instrumentation test was run on the documented emulator but is not part of CI.
+## 05–15 · Focus Timer / 時間の復元
 
-## Offline, networking, and sync
+### 4. What broke when callbacks stopped? / 描画が止まると何がずれた？
 
-### 5. How does Pulse Weather behave when the network fails?
+Counting callbacks lost elapsed time. Calculate the difference to a monotonic end point on each redraw. In the [delayed tick test](../Apps/FocusTimer/Tests/TimerSessionTests.swift), a single update after 600.75 seconds displays 15:00.
 
-**Answer.** It uses Open-Meteo without an API key, decodes the response through a
-testable service, and keeps a local file cache. The UI can present cached data
-and an error/retry state instead of treating the network as the source of
-truth. The next hardening step is to record measured retry/backoff behavior
-and a connectivity-banner pass.
+残り時間をミリ秒で保持し、表示だけを切り上げます。一時停止して再開すると、次の表示変更まで 250 ミリ秒です。
 
-**日本語の要点:** ネットワーク障害時もキャッシュを表示し、再試行できる設計です。
-APIキーはリポジトリに置きません。
+### 5. How does a countdown survive termination? / 強制終了からどう戻す？
 
-### 6. Why is Pulse Weather's cache not SwiftData or Room?
+A running snapshot has a wall deadline. A paused snapshot has a fixed remainder. The [recording](demos/README.md#focus-timer) shows a changed process. The [iOS test](../Apps/FocusTimer/UITests/TimerTests.swift) confirms a paused value survives relaunch.
 
-**Answer.** The payload is a small replaceable snapshot rather than a relational
-domain that needs queries, migrations, or relationships. A file cache keeps
-the example focused and makes stale-while-revalidate behavior visible. I
-would move to a database if the product needed history, multiple cities, or
-fine-grained invalidation.
+復元時は保存した残り時間を上限にします。端末の日時を進めた場合には早く終了する可能性が残ります。[設計事例](timer-case-study.ja.md)
 
-### 7. Explain Sync Notes' conflict policy.
+### 6. What if a session expires overnight? / 翌朝まで戻らなかったら？
 
-**Answer.** The local-first path remains usable with cloud disabled. When two
-versions meet, the higher revision wins; equal revisions use `updatedAt`; an
-equal timestamp keeps the local value deterministically. The policy is
-documented and unit-tested, so it is explainable rather than an accidental
-side effect of transport order.
+Complete one session and wait at the next phase. [TimerSession.advance](../Apps/FocusTimer/Sources/Domain/TimerSession.swift) suppresses auto-start during recovery. The history key is the session ID, so replay can identify the same completion.
 
-**Trade-off.** Last-write-wins is simple but can overwrite independent field
-edits. Field-level merge would preserve more work but needs per-field clocks,
-deletion semantics, and a clearer conflict UI.
+復元時は 1 回だけ完了扱いにします。履歴の重複防止にはセッション ID を使います。[保存途中の終了を試す手順](testing.md#crash-recovery-and-external-displays)
 
-### 8. How would you enable cloud sync safely?
+### 7. How accurate is the widget? / ウィジェットはどこまで正確？
 
-**Answer.** iOS uses a CloudKit-ready layer and requires the developer to add
-their own container and signing capabilities. Android keeps Room as the source
-of truth and documents Firestore as an optional path. No Firebase config,
-production credential, or live cloud data belongs in this repository.
+[WidgetKit](../Apps/FocusTimer/Widgets/FocusHomeWidget.swift) can render a bounded countdown. Glance reads a snapshot on refresh. The OS controls refresh scheduling. CI verifies extension packaging. Delivery and Live Activities need signed-device checks.
 
-### 9. How would you demonstrate multi-device sync in an interview?
+更新時刻は OS に依存します。アプリ本体の残り時間、通知の配信、ウィジェットの表示を別々に検証します。[対象範囲](testing.md)
 
-**Answer.** Start with local mode on two simulators/emulators, create edits with
-known revision/timestamp values, then enable the optional provider only in a
-developer-owned project. Show the local record first, the transport boundary,
-the conflict decision, and the resulting UI. Record the exact environment and
-do not call an unsigned simulator run a real-device demonstration.
+## 15–27 · Offline data / オフライン処理
 
-## Platform craft and accessibility
+### 8. How do you settle a conflict? / 同時編集の勝者は？
 
-### 10. What is the strongest iOS-specific example?
+Compare revision, then timestamp, then mutation ID lexicographically. In the [recorded example](demos/README.md#sync-notes), revision 3 wins. Both stores agree. The library edit is lost, which is a real cost of choosing a whole note.
 
-**Answer.** Focus Timer combines SwiftUI state with local notifications,
-WidgetKit/App Groups, and a Live Activity path. The main app remains usable
-without the extension. The CI test action does not claim to sign or exercise
-the widget and Live Activity; those need the appropriate entitlements and
-Team ID.
+版番号、更新時刻、変更 ID の順に比較します。結果は一致しますが、敗れた編集内容は残りません。共同編集なら変更履歴や手動マージを検討します。
 
-### 11. What is the strongest Android-specific example?
+### 9. Can an old acknowledgement erase a new edit? / 古い応答で新しい編集が消えないか？
 
-**Answer.** Focus Timer uses Compose and a Glance widget, while Pulse Weather
-and Sync Notes provide practical background-work and caching discussions.
-Pulse Weather schedules a WorkManager refresh with exponential backoff and
-retries a failed fetch. Android CI still runs `assembleDebug` and JVM unit
-tests only, so that worker is not exercised as a background job in CI. Sync
-Notes does not yet use WorkManager for note sync.
+Acknowledge only the mutation that was sent. Keep a versioned deletion marker so an older note cannot silently reappear. [Recovery tests](../Android/SyncNotes/app/src/test/java/com/jianwang/portfolio/syncnotes/domain/SyncRecoveryTest.kt)
 
-### 12. What accessibility work is complete?
+削除にも版を付けて保持します。現在は期限を設けていないため、規模が大きくなれば、安全に削除できる条件を決める必要があります。
 
-**Answer.** The code includes labels/content descriptions, scalable text, and
-44-point iOS / 48-dp Android target intent. Android font scale 1.3 screenshots
-and a UI-automator content-description dump were recorded. The remaining gap
-is an honest one: there has not yet been a complete screen-by-screen VoiceOver
-run, Dynamic Type run, or TalkBack gesture walk.
+### 10. What does the simulated backend establish? / 模擬環境で何を確認できる？
 
-**日本語の要点:** コード上の対応とAndroidのフォント拡大確認は済んでいますが、
-VoiceOver/TalkBackの実機相当の通し確認は未完了です。
+[Two Room stores](../scripts/demos/NoteConflictDemo.kt) exercise reconciliation twice in one emulator. [Firebase emulators](sync-notes-sync.md#verification-scope) test isolation separately. Signed CloudKit delivery and real two-device reconnect remain open.
 
-### 13. What would you verify before calling accessibility done?
+同一プロセスで競合解決を検証し、別のテストでアカウント間のアクセス制御を確認します。実機間の配送は別途確認が必要です。
 
-**Answer.** On iOS, run VoiceOver and Dynamic Type across the primary flows,
-including the map, editor, charts, and timer. On Android, run TalkBack through
-the same flows, test font scale and display size, and inspect focus order.
-Record device, OS, build, date, and known exceptions in
-[docs/accessibility.md](accessibility.md).
+### 11. Can a late Tokyo response replace Osaka? / 東京の応答が後から届いたら？
 
-## Performance, evidence, and security
+The selected request owns the result. [iOS tests](../Apps/PulseWeather/Tests/WeatherRecoveryTests.swift) delay Tokyo until Osaka finishes. [Android tests](../Android/PulseWeather/app/src/test/java/com/jianwang/portfolio/pulseweather/data/ForecastFilesTest.kt) also cover a late worker.
 
-### 14. How would you measure performance rather than guess?
+選択中の地点とリクエストの世代を確認します。通信のキャンセルが間に合わない場合にも、古い応答から現在の選択を守ります。
 
-**Answer.** Establish a repeatable scenario first: cold launch, weather refresh,
-Ledger Lite list scroll, and Spot Journal image loading. Capture Instruments
-signposts/time profiler data on iOS and a Macrobenchmark or equivalent timing
-note on Android. Compare a baseline and a change, with device, OS, build, and
-sample count recorded. Current repository status: this measurement pass is
-still open; no performance number is claimed.
+### 12. How does retry work without GPS? / 現在地が使えない場合は？
 
-### 15. What evidence does the screenshot workflow provide?
+Choose a city manually. Keep its last successful forecast and timestamp visible when refresh fails. [Retry](demos/README.md#pulse-weather) reuses the selected coordinates. An uncached city needs its own empty or error state.
 
-**Answer.** The manual macOS workflow builds and installs unsigned simulator
-apps, captures PNGs, and writes a manifest with commit, Xcode, simulator,
-per-app status, dimensions, and SHA-256. A screenshot is evidence only when
-its row is `status=ok` and the workflow succeeds. The workflow has not yet
-been run after its provenance improvements. Committed `ios.png` frames now
-exist for all five apps: the earlier three from `macos-15`, and Pulse Weather
-plus Sync Notes from a 29 Dec 2026 macOS simulator capture on iPhone 27.2 /
-iOS 27.2 with Xcode 27.2.
+手動検索した地点の座標で再試行します。保存データがなければ別の都市の気温を流用しません。
 
-### 16. What is the security posture?
+## 27–35 · Editing data / 入力と保存
 
-**Answer.** Network demos use no API key, Firebase is optional, and
-`google-services.json`, local properties, signing material, and production
-credentials are excluded. Cloud instructions describe setup without changing
-live data. A final pre-freeze pass should still audit the ignore rules and
-history for accidental secrets.
+### 13. Why store minor units? / 金額の単位は？
 
-## Ownership and trade-offs
+Store USD 1.15 as 115 cents and JPY 115 as 115 yen. Group by currency first. The [Android flow](../Android/LedgerLite/app/src/androidTest/java/com/jianwang/portfolio/ledgerlite/EntryFlowTest.kt) reads back the cents after activity recreation.
 
-### 17. Why not build a sixth app now?
+同じ整数でも通貨で意味が変わります。旧 iOS データの通貨が不明な場合は利用者の確認まで未指定のまま残します。[移行方針](testing.md#ledger-precision-and-upgrades)
 
-**Answer.** Five paired apps already cover the core interview surface. A sixth
-app is lower value than closing evidence gaps: broader UI smoke coverage,
-Sync Notes WorkManager hooks, performance measurements, accessibility
-verification, bilingual docs, and a workflow-backed iOS screenshot pack. Ledger Lite
-and Pulse Weather already have iOS UI smoke schemes, and Pulse Weather already
-has WorkManager refresh. I would add a sixth app only if it demonstrates
-depth that the existing five cannot.
+### 14. Can I journal without sharing location? / 位置情報を拒否しても保存できる？
 
-### 18. What would you ship next?
+Yes. The [iOS flow](../Apps/SpotJournal/UITests/JournalTests.swift) saves a bundled photo and title with simulated denial and reopens the entry. It does not exercise the real camera prompt.
 
-**Answer.** First run and review the iOS screenshot workflow. Next document a
-small, reproducible performance/instrumentation baseline. Then complete the
-device accessibility pass and package release notes, verified dates, and a
-final readiness checklist. The order reduces the risk of polishing claims
-that have not been observed.
+位置情報は任意です。iOS ではタイトルが必須です。Android では本文または写真だけでも保存できます。[入力規則](testing.md)
 
-## Walkthrough close
+### 15. Why decode a separate preview? / 一覧で写真をどう扱う？
 
-A concise closing statement is:
+[ImageIO](../Apps/SpotJournal/Sources/Services/JournalThumbnail.swift) bounds the long edge for list rows and pins. At 3× the limits are 192 and 132 pixels. [Tests](../Apps/SpotJournal/Tests/JournalThumbnailTests.swift) check dimensions and corrupt input. Peak memory still needs profiling.
 
-> “The portfolio is intentionally honest about its evidence. CI proves
-> unsigned simulator builds and domain tests; the screenshot manifest proves
-> exactly which simulator images were captured; optional cloud paths are
-> local-first and credential-free by default; the remaining work is measured
-> device accessibility, performance evidence, and final packaging.”
+一覧とピンでは表示用に縮小し、編集用の画像を残します。サイズの上限とメモリの削減量は別々に検証します。
+
+## 35–45 · Evidence and next steps / 検証と次の判断
+
+### 16. What can accessibility automation miss? / 自動検査の限界は？
+
+The [audit](accessibility.md) checks localized controls and exposed bounds. A named 48 dp target can still be hard to reach in reading order. Walk the editor and error recovery with VoiceOver and TalkBack.
+
+ラベルと大きさが正しくても、読み上げ順やエラー後のフォーカス移動には実機での確認が必要です。
+
+### 17. Did the timer get faster? / タイマーは速くなった？
+
+The Android median moved from 179.63 to 147.88 ms across five samples per build. The [trace](performance.md) also shows startup scheduler delay. Fixed run order and a shared host limit causal claims.
+
+中央値は下がりましたが、起動時の CPU 待ちも観測しました。実機で実行順を入れ替え、操作と起動を分けて測ります。
+
+### 18. What would you verify before release? / 公開前の優先事項は？
+
+Run account-switch and offline deletion scenarios on two installed clients with synthetic accounts. Confirm [rules](../Android/SyncNotes/firestore.rules) reject cross-account reads and stale writes. Keep signing files outside Git. Then repeat the [device checklist](readiness.md).
+
+アカウント切り替え時のデータ混在と、削除済みメモの復活を優先して確認します。署名、権限ダイアログ、読み上げも実機で確認します。

@@ -4,14 +4,12 @@ Domain policies are pure (no SwiftData, Room, or UI). View models and repositori
 
 ## Android (required CI path)
 
-From the app directory, JDK 17:
+Run from the repository root with [JDK 17 and the Android SDK](run.md#android).
 
 ```bash
-cd Android/FocusTimer && ./gradlew :app:assembleDebug :app:testDebugUnitTest
-cd Android/PulseWeather && ./gradlew :app:assembleDebug :app:testDebugUnitTest
-cd Android/LedgerLite && ./gradlew :app:assembleDebug :app:testDebugUnitTest
-cd Android/SyncNotes && ./gradlew :app:assembleDebug :app:testDebugUnitTest
-cd Android/SpotJournal && ./gradlew :app:assembleDebug :app:testDebugUnitTest
+for app in FocusTimer PulseWeather LedgerLite SyncNotes SpotJournal; do
+  (cd "Android/$app" && ./gradlew :app:assembleDebug :app:testDebugUnitTest) || break
+done
 ```
 
 Reports land in `app/build/reports/tests/testDebugUnitTest/`. GitHub Actions (`.github/workflows/android.yml`) runs the same two tasks for every app on Ubuntu with Temurin 17. SDK setup uses `android-actions/setup-android@v4` and installs `platform-tools`, `platforms;android-34`, and `build-tools;34.0.0`. It does not request the removed `tools` package.
@@ -21,9 +19,9 @@ What the tests lock in:
 | App | Cases |
 |-----|--------|
 | Focus Timer | Elapsed-time recovery (see below), long-break cadence, zero completed count, break → focus, `0` / `65` / `3660` duration formatting, minute → seconds |
-| Pulse Weather | Open-Meteo forecast + geocoding fixtures, missing `results` / `precipitation_probability` / current weather, codes 0 Clear, 61 Rain, 95 Thunderstorm, unknown → Unknown |
-| Ledger Lite | Blank search, category + case-insensitive search, totals, category buckets sorted by total, CSV comma handling |
-| Sync Notes | Higher revision wins, equal revision uses `updatedAt`, equal timestamp keeps local, missing local loses, deleted remote wins only when revision or time wins |
+| Pulse Weather | Request ordering, cache selection, Open-Meteo forecast and geocoding fixtures, missing `results` / `precipitation_probability` / current weather, codes 0 Clear, 61 Rain, 95 Thunderstorm, unknown → Unknown |
+| Ledger Lite | USD and JPY parsing, blank search, category and case-insensitive search, per-currency totals, category buckets sorted by total, CSV comma handling |
+| Sync Notes | Order by revision, update time and mutation ID. Check tombstones, retry and stale acknowledgements. [Recorded two-store example](demos/README.md#sync-notes) |
 | Spot Journal | Blank draft rejected; title, note, or photo can save; blank title uses the untitled fallback; whitespace query keeps order; case-insensitive title / note / place match; a pin needs both coordinates, including `(0, 0)` |
 
 Android CSV still replaces commas with spaces (the exporter that shipped). iOS CSV quotes commas, quotes, and newlines. Tests follow each platform’s exporter.
@@ -45,10 +43,10 @@ The workflow:
 | App | CI command | Why |
 |-----|------------|-----|
 | FocusTimer | `xcodebuild test -scheme FocusTimer` | Logic tests (`FocusTimerTests`). The test action also compiles the app and widget. It does not install the widget or launch a Live Activity. |
-| PulseWeather | `xcodebuild test -scheme PulseWeather` | Logic tests over the Open-Meteo decoder. No host app. |
+| PulseWeather | `xcodebuild test -scheme PulseWeather` | Decoder, disk cache, denied location, retry and late responses. No host app. |
 | LedgerLite | `xcodebuild test -scheme LedgerLite` | Logic tests over filter, totals, and CSV. No host app. |
-| SyncNotes | `xcodebuild test -scheme SyncNotes` | Logic tests over last-write-wins. The test action also builds the app without signing. It does not contact CloudKit. |
-| SpotJournal | `xcodebuild test -scheme SpotJournal` | Logic tests (`SpotJournalTests`) for save, search, order, pins, and photo scale. No host app. |
+| SyncNotes | `xcodebuild test -scheme SyncNotes` | Conflict ordering, retries and deletion recovery. The test action also builds the app without signing. It does not contact CloudKit. |
+| SpotJournal | `xcodebuild test -scheme SpotJournal` | Logic tests (`SpotJournalTests`) for save, search, order, pins, photo scale and thumbnail decoding. No host app. |
 | LedgerLite UI | `xcodebuild test -scheme LedgerLiteUI` | UI smoke test. Separate scheme so a launch failure does not fail `LedgerLiteTests`. The test forces English and expects the “Ledger Lite” navigation bar plus accessibility id `ledger-root`. |
 | PulseWeather UI | `xcodebuild test -scheme PulseWeatherUI` | UI smoke test. Separate scheme so a launch failure does not fail `PulseWeatherTests`. The test forces English and expects the “Pulse Weather” navigation bar plus the “Search city” search field. |
 | FocusTimer UI | `xcodebuild test -scheme FocusTimerUI` | Wait for a real countdown tick, pause, terminate, relaunch and verify the saved time. CI checks the embedded widget executable and extension point separately. |
@@ -145,8 +143,8 @@ WidgetKit uses a bounded system countdown. Glance reads the persisted
 snapshot on refresh. Both OSes may defer refresh. Android uses an inexact
 idle-eligible alarm, subject to permissions, Doze, reboot and force-stop.
 Relaunch reconciles the active alarm. Pause, reset and skip cancel the old
-request. Live Activities require a supported signed device. These are manual
-checks pending signed and emulator runs.
+request. Live Activities require a supported signed device. Alarm delivery and widget installation still require manual checks. The
+[Android recording](demos/README.md#focus-timer) verifies process recovery.
 
 ### Ledger precision and upgrades
 

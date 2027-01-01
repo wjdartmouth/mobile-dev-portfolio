@@ -11,7 +11,7 @@ fun PulseWeatherTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme())
             darkColorScheme(primary = Color(0xFF5B9BD5), secondary = Color(0xFFFFC857))
-        else lightColorScheme(primary = Color(0xFF2E6EB5), secondary = Color(0xFFE39B2D), background = Color(0xFFF3F7FB)),
+        else lightColorScheme(primary = Color(0xFF2E6EB5), secondary = Color(0xFF794600), background = Color(0xFFF3F7FB)),
         content = content
     )
 }
